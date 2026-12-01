@@ -325,6 +325,11 @@ table.alt td{white-space:nowrap}table.alt td.atx{white-space:normal;text-align:l
 .xform input[type=text]{flex:1;font-family:var(--mono)}.xform input::placeholder{font-family:'Inter',sans-serif;color:#666}.xform input:focus,.xform select:focus{border-color:rgba(255,255,255,.25)}
 .xform select option{background:#111}
 .xpage .tablewrap{min-height:0;max-height:440px}
+#p-callouts td a:not(.btn){color:#ccc;text-decoration:none}#p-callouts td a:not(.btn):hover{color:var(--green)}
+#p-callouts th:nth-child(2),#p-callouts td:nth-child(2),#p-callouts th:nth-child(3),#p-callouts td:nth-child(3){text-align:left}
+#p-callouts td.coth{white-space:normal;min-width:200px;max-width:380px;color:#bdbdbd;font-size:12px;line-height:1.45}
+.coimg{display:inline-block;width:20px;height:20px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:8px;background:rgba(255,255,255,.05)}
+.cobar{display:inline-block;width:56px;height:6px;vertical-align:middle;margin-left:8px}
 .angrid{display:grid;gap:16px;align-items:start}.angrid.n1{grid-template-columns:1fr}.angrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.angrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.angrid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1500px){.angrid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:1100px){.angrid.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.angrid{grid-template-columns:1fr!important}}
 .angrid.n1 .ancol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:0}.angrid.n1 .ancol>.anh,.angrid.n1 .ancol>.anp,.angrid.n1 .ancol>svg,.angrid.n1 .ancol>.empty{grid-column:1/-1}
@@ -376,6 +381,7 @@ table.heat td:first-child,table.heat th:first-child{padding-left:0}
 #p-launch td input[type=checkbox],#p-launch th input[type=checkbox]{width:16px;height:16px;accent-color:var(--green);vertical-align:-3px}
 #p-launch tr.tot td{border-top:1px solid var(--line2);color:#ccc}#p-launch td a{color:#ccc;text-decoration:none}#p-launch td a:hover{color:var(--green)}
 #p-launch th:first-child,#p-launch td:first-child,#lnWallets th:nth-child(2),#lnWallets td:nth-child(2),#lnPlan th:nth-child(2),#lnPlan td:nth-child(2),#lnLog th:nth-child(2),#lnLog td:nth-child(2){text-align:left}
+#lnSplitSrc{min-width:220px;max-width:100%}#lnSplitSrc option{background:#111}
 @media(max-width:700px){.searchbar{flex-wrap:wrap}.searchbar input{flex:1 1 100%;min-width:0}}
 .rank{display:inline-block;min-width:22px;color:#555;font-family:var(--mono);font-size:11px}
 
@@ -683,6 +689,20 @@ table.heat td:first-child,table.heat th:first-child{padding-left:0}
   <div class="card"><div class="card-h"><h2>My coins</h2><span class="sub" id="mySub"></span><div class="spacer"></div><button class="btn" id="myGo">Refresh</button></div><div id="myBody"></div></div>
 </section>
 
+<!-- =============================================================== CALLOUTS -->
+<section class="page xpage" id="p-callouts">
+  <div class="glass toolbar"><button class="btn primary" id="coGo">Start spotting</button><span class="sub" id="coStatus">Off. Nothing is fetched until you press Start.</span></div>
+  <div class="wl-warn" id="coWarn" style="display:none"></div>
+  <div class="card"><div class="card-h"><h2>Callout spotter</h2><span class="sub">pump.fun callouts that pick up views fast after they're posted · also in Settings</span></div>
+    <div class="card-b"><div class="fgrid" id="coGrid"></div>
+      <div class="wl-row" style="margin-top:12px"><label class="sub"><input type="checkbox" id="coSol"> Solana coins only</label><input type="text" class="xin" id="coProxy" placeholder="Callout proxy URL (optional, only needed if pump.fun blocks this browser)" spellcheck="false" autocomplete="off" style="flex:1;min-width:240px;font-family:var(--mono)"></div>
+      <p class="note">A callout is spotted when it has at least the set number of views while it's still inside the window after its post time (e.g. posted 1 min ago with 20+ views). Each poll reads pump.fun's public feed of new callouts, newest first, back to the start of the window. Once started, spotting keeps running on other pages, and each spot is also listed on the Alerts page as “Callout spotted” (with its own on/off and sound). Spotted callouts stay listed after they age out and are kept in this browser. Monitoring only: nothing here places a trade.</p></div></div>
+  <div class="card"><div class="card-h"><h2>Triggered</h2><span class="sub" id="coTrigSub"></span><div class="spacer"></div><button class="btn" id="coClear">Clear</button></div>
+    <div class="tablewrap" id="coTrig"></div></div>
+  <div class="card"><div class="card-h"><h2>Watching</h2><span class="sub" id="coWatchSub"></span></div>
+    <div class="tablewrap" id="coWatch"></div></div>
+</section>
+
 <!-- =============================================================== WALLET INTEL -->
 <section class="page xpage" id="p-intel">
   <div class="glass toolbar"><button class="btn primary xConnect">Connect</button><span class="sub">Wallet rankings from this session's trades · ☆ follows a wallet on the Watch page · <span id="inSub"></span></span></div>
@@ -778,6 +798,8 @@ table.heat td:first-child,table.heat th:first-child{padding-left:0}
   <div class="card"><div class="card-h"><h2>1 · Wallets</h2><span class="sub" id="lnWalSub"></span><div class="spacer"></div><button class="btn" id="lnRefresh">Refresh balances</button></div>
     <div class="tablewrap" style="max-height:300px" id="lnWallets"></div>
     <div class="card-b"><div class="wl-row"><button class="btn" id="lnFund">Fund selected from trading wallet</button><button class="btn" id="lnFundShort">Fund only what the plan is short</button><button class="btn" id="lnCollect">Collect SOL back to trading wallet</button></div>
+      <div class="wl-row" style="margin-top:10px"><span class="sub">Source wallet</span><select class="xin mono" id="lnSplitSrc"></select><span class="sub">Keep in source</span><input class="xin mono" id="lnSplitKeep" type="number" step="any" min="0" value="0" style="width:86px"><span class="sub">SOL</span><button class="btn" id="lnSplit">Split evenly across selected wallets</button></div>
+      <p class="note" style="margin-top:8px">Deposit into one wallet, pick it as the source, tick the wallets to fill, then Split. The source keeps a little SOL back (rent minimum plus 0.001) for fees.</p>
       <p class="note" style="margin-top:8px">Tick the wallets that should create coins. With “Automatic”, coins are spread across the ticked wallets in order: 5 coins and 5 wallets means one coin each. Wallets come from the Wallet Lab list, so load your saved file there first.</p></div></div>
   <div class="card"><div class="card-h"><h2>2 · Launch settings</h2><span class="sub">apply to every coin unless the coin sets its own</span></div>
     <div class="card-b"><div class="fgrid" id="lnGrid"></div>
@@ -3208,6 +3230,7 @@ const ALERT_T = {
   devbuy:{label:"Dev buyback", tone:560}, whale:{label:"Whale entry", tone:880}, dump:{label:"Dump", tone:260},
   repump:{label:"Re-pump", tone:990}, price:{label:"Price alert", tone:1320}, follow:{label:"Followed wallet", tone:700},
 };
+ALERT_T.callout = {label:"Callout spotted", tone:1480};   // fired by the Callout spotter page (cspot)
 const RAW_SUPPLY = TOTAL_SUPPLY * 10 ** DECIMALS;
 const xe = {
   w: new Map(), L: new Map(), alerts: [], tape: [], wfeed: [], bundles: [], lastSig: new Map(), clock: 0, dirty: {},
@@ -3996,6 +4019,228 @@ Object.assign(XRENDER, {alerts:() => alertsPg.render(true), watch:() => watchPg.
 setInterval(() => { alertsPg.render(); watchPg.render(); intel.render(); an.render(); stx.render(); tools.render(); }, 1000);
 
 /* ============================================================================
+ * CALLOUT SPOTTER: pump.fun callouts (public calls users post on a coin), read
+ *   from the public feed of new callouts. A callout is spotted when it reaches
+ *   the view threshold while still inside the window after its post time
+ *   (default 20 views within 5 minutes). Off until started; once started it
+ *   keeps polling on every page so spots fire in the background. Direct fetch
+ *   first; if the browser is blocked (CORS) or pump.fun errors, the optional
+ *   proxy (same paths) is tried, and whichever worked is tried first next time.
+ * ========================================================================== */
+Object.assign(DEFAULTS, {
+  callout_views:     {v:20, label:"Callout spotter: views to trigger", hint:"a callout is spotted when it has this many views inside the window"},
+  callout_window_min:{v:5,  label:"Callout spotter: window (minutes)", hint:"counted from the callout's post time (max 60)"},
+  callout_poll_s:    {v:15, label:"Callout spotter: poll every (s)", hint:"minimum 5; slows down by itself after errors"},
+  callout_sol_only:  {v:1,  label:"Callout spotter: Solana coins only", hint:"1 = on, 0 = off"},
+  callout_proxy:     {v:"", label:"Callout proxy URL (optional)", hint:"only needed if the browser can't read pump.fun directly (CORS). Base URL that mirrors /home-feed/new and /callout/<id>", str:true},
+});
+for (const k of ["callout_views", "callout_window_min", "callout_poll_s", "callout_sol_only", "callout_proxy"]) if (!(k in CFG)) CFG[k] = DEFAULTS[k].v;
+alertsPg.tagCls.callout = "m";
+const CO_API = "https://frontend-api-v3.pump.fun";
+const cspot = {
+  on: lsGet("pw.callouts.on") === true,
+  mode: lsGet("pw.callouts.mode") === "proxy" ? "proxy" : "direct",
+  recs: new Map(),            // calloutId → live record (with view samples)
+  trig: [], trigIds: new Set(), trigDirty: false,
+  busy: false, timer: null, backoff: 0, lastAt: 0, nextAt: 0, pages: 0, lastN: 0, polls: 0, err: "", directErr: "", used: "", dirty: true, at: 0,
+  /* ---------- small helpers (every API value is treated as untrusted) */
+  num(v) { if (v == null || v === "" || typeof v === "boolean") return null; const n = Number(v); return isFinite(n) ? n : null; },
+  str(v, max = 200) { return typeof v === "string" ? v.slice(0, max) : typeof v === "number" && isFinite(v) ? String(v) : ""; },
+  url(v) { return typeof v === "string" && v.length < 800 && /^https?:\/\/[^\s"'<>]+$/i.test(v) ? v : ""; },
+  ms(v) { if (typeof v === "number" && isFinite(v)) return v < 1e12 ? v * 1000 : v; const t = typeof v === "string" ? Date.parse(v) : NaN; return isFinite(t) ? t : null; },
+  n0(v) { return !isNum(v) ? "?" : Math.abs(v) >= 1000 ? compact(v) : String(Math.round(v)); },
+  usd(v) { return isNum(v) && v > 0 ? "$" + compact(v) : "?"; },
+  trunc(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; },
+  thr() { const v = +CFG.callout_views; return v >= 1 ? v : 20; },
+  winMs() { const v = +CFG.callout_window_min; return (v > 0 ? Math.min(v, 60) : 5) * 60000; },
+  pollMs() { return Math.max(5, +CFG.callout_poll_s || 15) * 1000; },
+  solOnly() { return +CFG.callout_sol_only !== 0; },
+  proxy() { const p = String(CFG.callout_proxy || "").trim().replace(/\/+$/, "").replace(/\/home-feed\/new$/i, ""); return /^https?:\/\/[^\s"'<>]+$/i.test(p) ? p : ""; },
+  /* ---------- network: simple GETs only (no custom headers, so no CORS preflight) */
+  async get(url) {
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const r = await fetch(url, {signal:ctrl.signal, headers:{Accept:"application/json"}});
+      if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; const ra = r.headers.get("Retry-After"); if (ra) { const s = /^\d+$/.test(ra.trim()) ? +ra : (Date.parse(ra) - Date.now()) / 1000; if (s > 0) e.retry = Math.min(600, s); } throw e; }
+      return await r.json();
+    } finally { clearTimeout(t); }
+  },
+  async api(path) {                      // direct first (or proxy first if that's what worked last time)
+    const px = this.proxy(), order = !px ? ["direct"] : this.mode === "proxy" ? ["proxy", "direct"] : ["direct", "proxy"];
+    let err = null, limited = null;
+    for (const m of order) {
+      try {
+        const j = await this.get((m === "proxy" ? px : CO_API) + path);
+        if (m === "direct") this.directErr = "";
+        if (this.mode !== m) { this.mode = m; lsSet("pw.callouts.mode", m); }
+        this.used = m; return j;
+      } catch (e) {
+        err = e; if (e?.status === 429) limited = e;
+        if (m === "direct") this.directErr = e?.status ? "HTTP " + e.status : e?.name === "AbortError" ? "timed out" : "blocked by the browser (CORS) or offline";
+      }
+    }
+    throw limited || err;
+  },
+  /* ---------- feed parsing */
+  parse(c) {
+    const p = c && typeof c === "object" ? c.position : null, co = p && typeof p === "object" ? p.callout : null;
+    const id = co && typeof co === "object" ? this.str(co.calloutId, 120) : ""; if (!id) return null;
+    const ts = this.ms(co.calloutTimestamp); if (ts == null) return null;
+    const mint = this.str(c.coinMint, 80), chain = this.str(c.chain, 30).toLowerCase();
+    return {id, ts, mint, chain, sol:chain ? chain === "solana" : isAddr(mint),
+      name:this.str(c.coinName, 80), sym:this.str(c.symbol, 30), img:this.url(c.coinImage), mcap:this.num(c.marketCap),
+      user:this.str(p.userName, 60), wallet:this.str(p.walletAddress, 80), followers:this.num(p.followerCount),
+      callMcap:this.num(co.calledOutAtMcap), thesis:this.str(co.thesis, 400),
+      views:this.num(co.viewCount) ?? 0};   // viewCount is left out until the first view
+  },
+  ingest(x, now) {
+    const win = this.winMs(), age = now - x.ts; let r = this.recs.get(x.id);
+    if (!r) { if (age > win || age < -120000) return; r = Object.assign(x, {samples:[], trig:this.trigIds.has(x.id)}); this.recs.set(x.id, r); }
+    else { for (const k of ["mcap", "views", "followers", "callMcap", "thesis", "img", "sym", "name"]) if (x[k] != null && x[k] !== "") r[k] = k === "views" ? Math.max(r.views || 0, x.views) : x[k]; }
+    r.seen = now;
+    const S = r.samples, last = S[S.length - 1];
+    if (!last || last[1] !== r.views || now - last[0] > 30000) { S.push([now, r.views]); if (S.length > 40) S.splice(0, S.length - 40); }
+    r.vpm = this.vpm(r);
+    if (r.trig) { const e = this.trig.find(t => t.id === r.id); if (e) { e.views = r.views; e.vpm = r.vpm; if (r.mcap != null) e.mcap = r.mcap; this.trigDirty = true; } }
+    else if (age <= win && r.views >= this.thr() && (r.sol || !this.solOnly())) this.trigger(r, now, age);
+  },
+  vpm(r) {                               // views per minute: slope over the last ~2 min, else average since posting
+    const S = r.samples; if (!S.length) return null; const L = S[S.length - 1];
+    const F = S.find(s => L[0] - s[0] <= 120000);
+    if (F && L[0] - F[0] >= 20000) return (L[1] - F[1]) / ((L[0] - F[0]) / 60000);
+    const mins = (L[0] - r.ts) / 60000; return mins > 0.05 ? L[1] / mins : null;
+  },
+  trigger(r, now, age) {
+    r.trig = true; this.trigIds.add(r.id);
+    const e = {id:r.id, ts:r.ts, mint:r.mint, chain:r.chain, sol:r.sol, name:r.name, sym:r.sym, img:r.img, user:r.user, wallet:r.wallet, followers:r.followers,
+      callMcap:r.callMcap, mcap:r.mcap, thesis:r.thesis, views:r.views, vpm:r.vpm, trigAt:now, trigAge:Math.max(0, age), trigViews:r.views};
+    this.trig.unshift(e); if (this.trig.length > 200) this.trig.length = 200;
+    this.trigDirty = true; this.notify(e);
+  },
+  notify(e) {
+    const T = xe.o.types.callout, who = e.user || (e.wallet ? fmt.short(e.wallet) : "someone");
+    const text = `<b>${esc(who)}</b> · <b>${this.n0(e.trigViews)}</b> views ${fmt.age(e.trigAge / 1000)} after posting${e.thesis ? ": " + esc(this.trunc(e.thesis, 120)) : ""}`;
+    if (e.sol && isAddr(e.mint)) {
+      xe.fire("callout", {mint:e.mint, mcap:isNum(e.mcap) && solUsd ? e.mcap / solUsd : undefined, price:null}, Date.now() / 1000, text, 0);
+      const a = xe.alerts[0]; if (a && a.type === "callout" && a.mint === e.mint && !a.sym && e.sym) a.sym = e.sym;
+    } else if (T?.on && T.snd && xe.o.sound && !xe.quiet()) beep(T.tone);   // other chains: no token page to link, sound only
+  },
+  saveTrig() { lsSet("pw.callouts.trig", this.trig.slice(0, 200).map(e => ({...e, thesis:typeof e.thesis === "string" ? e.thesis.slice(0, 160) : e.thesis, img:typeof e.img === "string" && e.img.length <= 300 ? e.img : ""}))); },
+  prune(now) {
+    const win = this.winMs();
+    for (const [id, r] of this.recs) if (now - r.ts > win + (r.trig ? 600000 : 60000)) this.recs.delete(id);
+    if (this.recs.size > 3000) [...this.recs.values()].sort((p, q) => p.ts - q.ts).slice(0, this.recs.size - 3000).forEach(r => this.recs.delete(r.id));
+  },
+  /* ---------- polling */
+  async poll() {
+    if (!this.on || this.busy) return; this.busy = true; clearTimeout(this.timer); this.timer = null; this.dirty = true;
+    const t0 = Date.now(), win = this.winMs(), chain = this.solOnly() ? "chain=solana" : "";
+    let tok = "", pages = 0, n = 0, unk = false;
+    try {
+      while (pages < 20 && this.on) {
+        const q = [chain, tok ? "pageToken=" + encodeURIComponent(tok) : ""].filter(Boolean).join("&");
+        const j = await this.api("/home-feed/new" + (q ? "?" + q : "")); pages++;
+        const coins = Array.isArray(j?.coins) ? j.coins : []; let oldest = Infinity, pn = 0;
+        if (!Array.isArray(j?.coins)) unk = true;
+        for (const c of coins) { const x = this.parse(c); if (!x) continue; n++; pn++; if (x.ts < oldest) oldest = x.ts; this.ingest(x, Date.now()); }
+        const next = typeof j?.nextPageToken === "string" ? j.nextPageToken : "";
+        if (coins.length && !pn) unk = true;
+        if (unk || !next || next === tok || !coins.length || oldest < t0 - win) break;
+        tok = next;
+      }
+      if (pages >= 20) await this.recheck(t0);
+      this.err = unk ? "pump.fun's feed format wasn't recognised" : ""; this.backoff = 0;
+    } catch (e) {
+      this.err = e?.status === 429 ? "rate limited by pump.fun (HTTP 429)" : e?.name === "AbortError" ? "request timed out" : e?.status ? "HTTP " + e.status : "couldn't reach pump.fun";
+      this.backoff = e?.retry ? e.retry * 1000 : Math.min(120000, Math.max(this.pollMs(), this.backoff) * 2);
+    } finally {
+      this.busy = false; this.lastAt = Date.now(); this.pages = pages; this.lastN = n; this.polls++;
+      this.prune(this.lastAt); if (this.trigDirty) { this.trigDirty = false; this.saveTrig(); }
+      this.dirty = true; this.schedule(); this.render();
+    }
+  },
+  async recheck(t0) {                    // page cap hit: re-read a few close-to-threshold callouts the walk didn't reach
+    const win = this.winMs(), thr = this.thr();
+    const C = [...this.recs.values()].filter(r => !r.trig && r.seen < t0 && t0 - r.ts <= win && r.views >= thr * .5 && (r.sol || !this.solOnly())).sort((p, q) => q.views - p.views).slice(0, 5);
+    for (const r of C) {
+      if (!this.on) break;
+      const j = await this.api("/callout/" + encodeURIComponent(r.id)).catch(e => { if (e?.status === 429) throw e; return null; });
+      const co = j && typeof j === "object" ? j.callout : null; if (!co || typeof co !== "object") continue;
+      this.ingest({...r, views:this.num(co.viewCount) ?? 0, mcap:this.num(co.marketCap) ?? r.mcap, thesis:"", img:"", sym:"", name:""}, Date.now());
+    }
+  },
+  schedule() { clearTimeout(this.timer); this.timer = null; if (!this.on) return; const d = this.backoff || this.pollMs(); this.nextAt = Date.now() + d; this.timer = setTimeout(() => this.poll(), d); },
+  start() { this.on = true; lsSet("pw.callouts.on", true); this.backoff = 0; this.err = ""; this.render(true); this.poll(); },
+  stop() { this.on = false; lsSet("pw.callouts.on", false); clearTimeout(this.timer); this.timer = null; this.dirty = true; this.render(true); },
+  /* ---------- page */
+  coin(e) {
+    const img = this.url(e.img), label = esc(e.sym || e.name || (e.mint ? fmt.short(e.mint) : "?"));
+    const link = e.sol && isAddr(e.mint) ? `<a href="#/token/${esc(e.mint)}" title="${esc(e.name || e.mint)}">${label}</a>` : label;
+    return (img ? `<img class="coimg" src="${esc(img)}" alt="" loading="lazy" width="20" height="20" referrerpolicy="no-referrer">` : `<span class="coimg"></span>`) +
+      `<span class="sym">${link}</span>${e.sol ? "" : `<span class="tag no">${esc(e.chain || "other chain")}</span>`}`;
+  },
+  caller(e) {
+    const id = e.wallet || e.user, nm = esc(e.user || (e.wallet ? fmt.short(e.wallet) : "unknown"));
+    const f = isNum(e.followers) ? ` <span class="sub">${this.n0(e.followers)} followers</span>` : "";
+    return (id ? `<a href="https://pump.fun/profile/${esc(encodeURIComponent(id))}" target="_blank" rel="noopener">${nm} ↗</a>` : nm) + f;
+  },
+  mc(e) {
+    const ch = isNum(e.callMcap) && e.callMcap > 0 && isNum(e.mcap) ? xui.pct(e.mcap / e.callMcap - 1, 0) : "";
+    return `${this.usd(e.callMcap)} → ${this.usd(e.mcap)}${ch ? " " + ch : ""}`;
+  },
+  acts(e) {
+    const m = esc(e.mint), pf = e.mint ? `<a class="btn xs" href="https://pump.fun/coin/${esc(encodeURIComponent(e.mint))}" target="_blank" rel="noopener">pump.fun ↗</a>` : "";
+    return e.sol && isAddr(e.mint) ? `<a class="btn xs" href="#/token/${m}">Token page</a> <a class="btn xs" href="#/trade/${m}">Trade</a> ${pf}` : pf;
+  },
+  row(e, cells) { return `<tr${e.sol && isAddr(e.mint) ? ` data-mint="${esc(e.mint)}"` : ""}>${cells.map((c, i) => `<td${i === 2 ? ` class="coth" title="${esc(e.thesis || "")}"` : i > 2 ? ' class="mono"' : ""}>${c}</td>`).join("")}</tr>`; },
+  thesis(e) { return e.thesis ? esc(this.trunc(e.thesis, 110)) : '<span class="sub">no text</span>'; },
+  renderSet() {
+    xui.fields("coGrid", [{k:"callout_views", label:"Views to trigger", u:"views"}, {k:"callout_window_min", label:"Window after posting", u:"min"}, {k:"callout_poll_s", label:"Poll every", u:"s"}], CFG,
+      () => { saveCfg(); syncSettingsInputs(); this.dirty = true; });
+    this.syncSet();
+  },
+  syncSet() {
+    $("coGrid").querySelectorAll("input[data-k]").forEach(i => { if (document.activeElement !== i && +i.value !== +CFG[i.dataset.k]) i.value = CFG[i.dataset.k]; });
+    $("coSol").checked = this.solOnly(); if (document.activeElement !== $("coProxy")) $("coProxy").value = CFG.callout_proxy || "";
+  },
+  render(force) {
+    if (route.page !== "callouts" || (!force && !this.dirty && Date.now() - this.at < 2000)) return; this.dirty = false; this.at = Date.now();
+    const now = Date.now(), thr = this.thr(), win = this.winMs(), px = this.proxy(), solOnly = this.solOnly();
+    $("coGo").textContent = this.on ? "Stop" : "Start spotting"; $("coGo").classList.toggle("primary", !this.on); $("coGo").classList.toggle("on", this.on);
+    const st = [];
+    if (!this.on) st.push(this.polls ? "Stopped" : "Off. Nothing is fetched until you press Start.");
+    else st.push(this.busy ? "Polling…" : this.lastAt ? `Running · next poll in ${Math.max(0, Math.ceil((this.nextAt - now) / 1000))}s` : "Starting…");
+    if (this.lastAt) st.push(`last poll ${fmt.age((now - this.lastAt) / 1000)} ago`, `${this.pages} page${this.pages === 1 ? "" : "s"} (${this.lastN} callouts)`, `${this.recs.size} tracked`, `mode ${this.used || this.mode}`);
+    $("coStatus").innerHTML = esc(st.join(" · ")) + (this.err ? ` · <span class="dn">${esc(this.err)}${this.backoff ? `, retrying in ${Math.round(this.backoff / 1000)}s` : ""}</span>` : "");
+    const warn = this.on && this.directErr && !px ? `<b>pump.fun didn't answer this browser directly (${esc(this.directErr)}).</b> Set “Callout proxy URL” in Settings (or in the box below) to a proxy that mirrors pump.fun's /home-feed/new, then spotting will go through it.`
+      : this.on && this.directErr && px && this.err ? `<b>Both direct and proxy requests failed.</b> Direct: ${esc(this.directErr)}. Check the “Callout proxy URL” setting.` : "";
+    $("coWarn").innerHTML = warn; $("coWarn").style.display = warn ? "" : "none";
+    this.syncSet();
+    $("coTrigSub").textContent = `${this.trig.length} spotted · rule: ${thr}+ views within ${win / 60000} min of posting${solOnly ? " · Solana only" : ""}`;
+    $("coTrig").innerHTML = xui.table(["Coin", "Caller", "Callout", "Posted", "Spotted at", "Views", "Views/min", "MCap at call → now", ""], this.trig.map(e => this.row(e, [
+      this.coin(e), this.caller(e), this.thesis(e), isNum(e.ts) ? fmt.age((now - e.ts) / 1000) + " ago" : "?",
+      `${isNum(e.trigAge) ? fmt.age(e.trigAge / 1000) : "?"} <span class="sub">${isNum(e.trigAt) ? fmt.time(e.trigAt / 1000) : ""}</span>`,
+      `${this.n0(e.views)} <span class="sub">${this.n0(e.trigViews)} at spot</span>`, isNum(e.vpm) ? e.vpm.toFixed(1) : "?", this.mc(e), this.acts(e)])),
+      this.on ? `Nothing spotted yet. A callout shows here once it has ${thr}+ views within ${win / 60000} min of being posted.` : "Press Start spotting to watch pump.fun callouts.");
+    const W = [...this.recs.values()].filter(r => !r.trig && now - r.ts <= win && (r.sol || !solOnly)).sort((p, q) => q.views - p.views || q.ts - p.ts);
+    $("coWatchSub").textContent = `${W.length} callout${W.length === 1 ? "" : "s"} inside the window, most viewed first${W.length > 100 ? " (top 100 shown)" : ""}`;
+    $("coWatch").innerHTML = xui.table(["Coin", "Caller", "Callout", "Posted", "Views", "Views/min", "MCap at call → now", ""], W.slice(0, 100).map(r => { const f = Math.min(1, r.views / thr);
+      return this.row(r, [this.coin(r), this.caller(r), this.thesis(r), `${fmt.age((now - r.ts) / 1000)} ago <span class="sub">${fmt.age((win - (now - r.ts)) / 1000)} left</span>`,
+        `${this.n0(r.views)} / ${thr}<span class="pgbar rk cobar"><i class="${f >= .75 ? "amb" : ""}" style="width:${(f * 100).toFixed(0)}%"></i></span>`, isNum(r.vpm) ? r.vpm.toFixed(1) : "?", this.mc(r), this.acts(r)]); }),
+      this.on ? (this.lastAt ? "No live callouts inside the window right now." : "Loading callouts…") : "Not running.");
+  },
+};
+cspot.trig = (lsGet("pw.callouts.trig") || []).filter(e => e && typeof e === "object" && typeof e.id === "string" && isNum(e.ts)).slice(0, 200);
+cspot.trigIds = new Set(cspot.trig.map(e => e.id));
+$("coGo").onclick = () => cspot.on ? cspot.stop() : cspot.start();
+$("coSol").onchange = e => { CFG.callout_sol_only = e.target.checked ? 1 : 0; saveCfg(); syncSettingsInputs(); cspot.render(true); };
+$("coProxy").oninput = e => { CFG.callout_proxy = e.target.value.trim(); saveCfg(); syncSettingsInputs(); cspot.dirty = true; };
+$("coClear").onclick = () => { if (!cspot.trig.length || confirm("Clear the list of spotted callouts?")) { cspot.trig = []; cspot.saveTrig(); cspot.render(true); } };
+XPAGES.push("callouts"); XTITLES.callouts = "Callouts"; XRENDER.callouts = () => { cspot.renderSet(); cspot.render(true); };
+setInterval(() => cspot.render(), 1000);
+setTimeout(() => { if (cspot.on) cspot.poll(); }, 800);   // auto-resume if it was left on (after the router is set up)
+
+/* ============================================================================
  * TRADE BUILDER: pump.fun trades built, signed and sent from this browser.
  *   Bonding curve  → buy_exact_quote_in_v3 / sell_v3   (17 accounts)
  *   PumpSwap pool  → buy_exact_quote_in_v2 / sell_v2   (17 accounts, SOL wrapped
@@ -4623,6 +4868,44 @@ const launch = {
     this.busy = null; this.refreshBalances(); trade.refreshBal();
     this.say(fail ? `Collected from ${ok} of ${list.length}. Stopped: ${esc(fail)}` : `Collected SOL from ${ok} wallet${ok === 1 ? "" : "s"}.`, fail ? "dn" : "up");
   },
+  /* ---------- split: one wallet (trading or a loaded Wallet Lab key) shares its SOL evenly across the ticked wallets */
+  splitSources() { return this.wallets().filter(w => w.trading ? !!tw.address : !!w.bytes); },
+  splitMath(bal, n, keep, rent) {   // all lamports as BigInt: sendTx adds no priority fee, so each transaction costs one 5000-lamport signature
+    const nTx = BigInt(Math.ceil(n / 12)), fees = nTx * BigInt(LAUNCH_COST.sig), floor = rent + 1000000n, leave = keep > floor ? keep : floor;   // the source never drops below rent-exempt + 0.001 SOL
+    const spend = bal - fees - leave, each = n > 0 && spend > 0n ? spend / BigInt(n) : 0n;
+    return {nTx:Number(nTx), fees, leave, spend, each, total:each * BigInt(n), remaining:bal - fees - each * BigInt(n)};
+  },
+  async split() {
+    if (this.busy) return; const src = this.splitSrc || "", sol = v => fmt.sol(Number(v) / LAMPORTS);
+    const sw = this.splitSources().find(w => w.address === src);
+    if (!sw) return this.say("Pick a source wallet first. Only the trading wallet and Wallet Lab wallets with a loaded key can be used.", "amb");
+    if (sw.trading && !tw.unlocked) return this.say("The trading wallet is locked. Unlock it on the Trade page first.", "amb");
+    const targets = this.picked().filter(w => w.address !== src).map(w => w.address), n = targets.length;
+    if (!n) return this.say("Tick the wallets to fill first (the source wallet itself is skipped).", "amb");
+    const keepSol = Math.min(1e9, Math.max(0, +$("lnSplitKeep").value || 0)), keep = BigInt(Math.round(keepSol * LAMPORTS)), rent = BigInt(RENT_EMPTY);
+    let bal; try { bal = BigInt((await trpc("getBalance", [src, {commitment:"processed"}])).value); } catch (err) { return this.say("Couldn't read the source balance: " + esc(err.message), "dn"); }
+    if (this.busy) return;   // something else started while the balance was being read
+    this.bal.set(src, bal); const M = this.splitMath(bal, n, keep, rent);
+    if (M.each <= 0n) return this.say(`${fmt.short(src)} holds ${sol(bal)} SOL: not enough to split after ${sol(M.fees)} SOL of fees and ${sol(M.leave)} SOL kept in the source.`, "amb");
+    const empty = targets.filter(a => !(this.bal.get(a) > 0n)).length;
+    if (empty && M.each < rent) return this.say(`Each wallet would get ${sol(M.each)} SOL, below the ${sol(rent)} SOL a new Solana wallet must start with (${empty} of the ticked wallets are empty). Deposit more, tick fewer wallets or lower Keep in source.`, "amb");
+    if (!confirm(`Split SOL from ${fmt.short(src)}${sw.trading ? " (trading wallet)" : ""} across ${n} wallet${n === 1 ? "" : "s"}?\n\n` +
+      `• Source balance: ${sol(bal)} SOL\n• Each wallet gets: ${sol(M.each)} SOL (${M.each} lamports)\n• Total sent: ${sol(M.total)} SOL\n• Est. fees: ${(Number(M.fees) / LAMPORTS).toFixed(6)} SOL (${M.nTx} transaction${M.nTx === 1 ? "" : "s"})\n• Left in source: ${sol(M.remaining)} SOL\n\n` +
+      targets.slice(0, 15).map(a => `• ${fmt.short(a)}`).join("\n") + (n > 15 ? `\n• …and ${n - 15} more` : "") + "\n\nAnyone can see on-chain that these wallets were funded from the same source.")) return;
+    this.busy = "split"; this.renderPlan(); let done = 0, fail = "";
+    try { for (let i = 0; i < n; i += 12) { const part = targets.slice(i, i + 12); this.say(`Splitting SOL (${Math.min(i + 12, n)} of ${n})…`);
+      await this.sendTx(src, [txb.cuLimit(12000), ...part.map(a => txb.transfer(src, a, M.each))], "The transfer"); done += part.length; } }
+    catch (err) { fail = err.message; }
+    this.busy = null; this.renderPlan(); await this.refreshBalances(); trade.refreshBal();
+    this.say(fail ? `Split confirmed for ${done} of ${n} wallet${n === 1 ? "" : "s"}. Stopped: ${esc(fail)}${/confirmed/i.test(fail) ? " It may still land: press Refresh balances and untick the wallets already filled before trying again." : ""}` : `Sent ${sol(M.each)} SOL to each of ${n} wallet${n === 1 ? "" : "s"} (${sol(M.total)} SOL in total).`, fail ? "dn" : "up");
+  },
+  renderSplit() {   // source picker: trading wallet plus every Wallet Lab wallet whose key is loaded; the choice lives in memory only
+    const el = $("lnSplitSrc"); if (!el) return; const srcs = this.splitSources();
+    if (this.splitSrc && !srcs.some(w => w.address === this.splitSrc)) this.splitSrc = "";
+    const html = `<option value="">Choose a source wallet</option>` + srcs.map(w => { const b = this.bal.get(w.address), lock = w.trading && !tw.unlocked;
+      return `<option value="${w.address}" ${w.address === this.splitSrc ? "selected" : ""} ${lock ? "disabled" : ""}>${fmt.short(w.address)} · ${b != null ? fmt.sol(Number(b) / LAMPORTS) + " SOL" : "? SOL"}${w.trading ? (lock ? " · trading wallet, locked" : " · trading wallet") : ""}</option>`; }).join("");
+    if (html !== this.splitHtml && document.activeElement !== el) { el.innerHTML = html; this.splitHtml = html; }
+  },
   async sellBag(i, pct) {
     const e = this.log[i]; if (!e || this.busy) return; this.busy = "sell"; this.say(`Checking the sale of ${esc(e.symbol)}…`);
     try {
@@ -4647,6 +4930,7 @@ const launch = {
         <td class="mono">${b != null ? fmt.sol(Number(b) / LAMPORTS) + " SOL" : "—"}</td><td class="mono ${short ? "dn" : ""}">${need ? fmt.sol(Number(need) / LAMPORTS) + " SOL" + (short ? ` · short ${fmt.sol(Number(need - b) / LAMPORTS)}` : "") : "—"}</td><td class="mono">${n || "—"}</td><td class="sub">${this.acc.get(w.address) === false ? "new to pump.fun" : ""}</td></tr>`; }).join("")}</tbody></table>`
       : `<div class="empty">No wallets loaded. Create or load some in the <a href="#/wallets">Wallet Lab</a>, or set up the trading wallet on the <a href="#/trade">Trade</a> page.</div>`;
     $("lnWalSub").textContent = ws.length ? `${this.sel.size} of ${ws.length} selected${this.balAt ? " · balances as of " + fmt.time(this.balAt / 1000) : " · press Refresh balances"}` : "";
+    this.renderSplit();
   },
   renderDrafts() {
     const ws = this.wallets(), fld = (d, k, label, ph, extra = "") => `<label><span>${label}</span><input type="text" data-k="${k}" value="${esc(d[k])}" placeholder="${ph}" spellcheck="false" autocomplete="off" ${extra}></label>`;
@@ -4675,7 +4959,7 @@ const launch = {
     $("lnPlanSub").textContent = P.rows.length ? `${P.ready.length} of ${P.rows.length} ready · creation is account rent pump.fun's program requires (about ${sol(BigInt(LAUNCH_COST.create))} SOL), plus ${sol(BigInt(LAUNCH_COST.ata))} for your token account when you buy` : "";
     const nGo = P.ready.filter(r => !(r.short > 0n)).length;
     $("lnGo").textContent = this.busy === "launch" ? "Launching…" : nGo ? `Launch ${nGo} coin${nGo === 1 ? "" : "s"}` : "Launch";
-    for (const id of ["lnGo", "lnDry", "lnUpload", "lnFund", "lnFundShort", "lnCollect"]) $(id).disabled = !!this.busy;
+    for (const id of ["lnGo", "lnDry", "lnUpload", "lnFund", "lnFundShort", "lnCollect", "lnSplit"]) $(id).disabled = !!this.busy;
   },
   renderLog() {
     const st = {sending:["sending", "y"], confirmed:["live", "ok"], failed:["failed", "no"], expired:["not confirmed", "no"], error:["not sent", "no"]}, loaded = new Set(this.wallets().filter(w => w.bytes || (w.trading && !w.locked)).map(w => w.address));
@@ -4720,6 +5004,8 @@ $("lnRefresh").onclick = () => launch.refreshBalances();
 $("lnFund").onclick = () => launch.fund("each");
 $("lnFundShort").onclick = () => launch.fund("short");
 $("lnCollect").onclick = () => launch.collect();
+$("lnSplit").onclick = () => launch.split();
+$("lnSplitSrc").onchange = e => { launch.splitSrc = e.target.value; };
 $("lnUpload").onclick = () => launch.uploadAll();
 $("lnDry").onclick = () => launch.dryAll();
 $("lnGo").onclick = () => launch.launchAll();

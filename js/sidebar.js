@@ -102,6 +102,7 @@
         { label: 'Alerts',       href: '/PumpFunQuant.html#/alerts',    match: ['/PumpFunQuant.html'], p: 'alerts' },
         { label: 'Watch',        href: '/PumpFunQuant.html#/watch',     match: ['/PumpFunQuant.html'], p: 'watch' },
         { label: 'Wallet intel', href: '/PumpFunQuant.html#/intel',     match: ['/PumpFunQuant.html'], p: 'intel' },
+        { label: 'Callouts',     href: '/PumpFunQuant.html#/callouts',  match: ['/PumpFunQuant.html'], p: 'callouts' },
         { label: 'Analyze',      href: '/PumpFunQuant.html#/analyze',   match: ['/PumpFunQuant.html'], p: 'analyze' },
         { label: 'Analytics',    href: '/PumpFunQuant.html#/analytics', match: ['/PumpFunQuant.html'], p: 'analytics' },
         { label: 'Tools',        href: '/PumpFunQuant.html#/tools',     match: ['/PumpFunQuant.html'], p: 'tools' },
