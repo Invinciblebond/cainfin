@@ -1,5 +1,5 @@
 /*!
- * Cain Finance — visit beacon
+ * Cain Finance - visit beacon
  *
  * Passive traffic/statistics collection. Sends to the analytics worker:
  *   - one "pageview" event when the page loads

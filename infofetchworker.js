@@ -1,7 +1,7 @@
 
-// Cain Finance — infofetchworker
+// Cain Finance - infofetchworker
 // Cloudflare Worker that proxies Byreal's public pool-data API.
-// FIX: batch endpoint was silently failing ID matching — now uses parallel
+// FIX: batch endpoint was silently failing ID matching - now uses parallel
 // per-pool detail calls which are confirmed working.
 //
 // Deploy:
@@ -85,7 +85,7 @@ function normalizePool(raw, id) {
   const fee24h    = d.feeUsd24h      ?? null;  // absolute USD fees last 24h
   const fee7d     = d.feeUsd7d       ?? null;
  
-  // feeApr24h is Byreal's own annualised fee APR — the value shown as
+  // feeApr24h is Byreal's own annualised fee APR - the value shown as
   // "Est. APR" in their UI (confirmed in PoolInfoDetail swagger schema).
   // It is already a decimal ratio, e.g. 0.1202 = 12.02%. Multiply × 100
   // to get a display percentage string.
@@ -96,7 +96,7 @@ function normalizePool(raw, id) {
     if (!isNaN(n)) apr = (n * 100).toFixed(2); // e.g. "12.02"
   }
  
-  // feeTier: fixFeeRate units — 1000 = 0.1%, 10000 = 1%
+  // feeTier: fixFeeRate units - 1000 = 0.1%, 10000 = 1%
   let feeTier = null;
   const fr = d.feeRate?.fixFeeRate;
   if (fr != null) {
@@ -104,7 +104,7 @@ function normalizePool(raw, id) {
     if (!isNaN(pct)) feeTier = pct.toFixed(2).replace(/\.?0+$/, '') + '%';
   }
  
-  // Resolve pool address — use the address Byreal returned, fall back to the
+  // Resolve pool address - use the address Byreal returned, fall back to the
   // request ID so the caller can always match by the key they sent.
   const resolvedId = d.poolAddress || id;
  

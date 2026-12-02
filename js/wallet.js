@@ -1,18 +1,18 @@
-// Cain Finance — Global Wallet Manager
+// Cain Finance - Global Wallet Manager
 // Stack: ethers.js + WalletConnect EthereumProvider + Solana (Phantom/injected)
 // No AppKit. No RainbowKit. No framework.
 
 const WC_PROJECT_ID = '7b29dd4fac8b976e50bac0af4e31310a';
 
 // Bug E (handoff doc): the public mainnet RPC is heavily rate-limited and will
-// intermittently 429 in production. Point this at your own RPC — e.g. a
+// intermittently 429 in production. Point this at your own RPC - e.g. a
 // /balance route on the Jupiter Cloudflare Worker, or an Infura Solana
 // endpoint. Defaults to the public endpoint so nothing breaks out of the box.
 const SOLANA_RPC_URL = window.CAIN_SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
 
 // ─── Guard against double-init (graceful, no throw) ────────────────────────
 if (window.__CAIN_WALLET_INIT__) {
-  console.warn('[CainWallet] wallet.js already loaded — skipping re-init');
+  console.warn('[CainWallet] wallet.js already loaded - skipping re-init');
 } else {
   window.__CAIN_WALLET_INIT__ = true;
   bootCainWallet();
@@ -38,14 +38,14 @@ let activeSolanaProvider = null; // Phantom OR wrapped Wallet-Standard (MetaMask
 
 // ─── Init ──────────────────────────────────────────────────────────────────
 async function initWallet() {
-  // ALWAYS wire the button first — guarantees clicking opens the modal even
+  // ALWAYS wire the button first - guarantees clicking opens the modal even
   // on a fresh visit (no cache) and before any provider/CDN has loaded.
   // (This was the root cause of the "nothing happens on click" bug.)
   const cached = localStorage.getItem('cain_address');
   const cachedChain = localStorage.getItem('cain_chain');
   syncUI(cached || null, cachedChain);
 
-  // Wire up injected (MetaMask) + Solana (Phantom) listeners immediately —
+  // Wire up injected (MetaMask) + Solana (Phantom) listeners immediately -
   // these do NOT depend on WalletConnect, so they work even if WC init fails.
   attachInjectedListeners();
 
@@ -68,7 +68,7 @@ async function initWalletConnect(retries = 6) {
     if (retries > 0) {
       setTimeout(() => initWalletConnect(retries - 1), 500);
     } else {
-      console.warn('[CainWallet] WalletConnect CDN never loaded — WC disabled');
+      console.warn('[CainWallet] WalletConnect CDN never loaded - WC disabled');
       wcInitFailed = true;
     }
     return;
@@ -83,7 +83,7 @@ async function initWalletConnect(retries = 6) {
       showQrModal: true, // QR / mobile: WC renders its own modal (label = "QR / Mobile")
       metadata: {
         name: 'Cain Finance',
-        description: 'Earn on your assets — by Plume',
+        description: 'Earn on your assets - by Plume',
         url: 'https://cain.finance',
         icons: ['https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png'],
       },
@@ -371,14 +371,14 @@ async function connectMetaMaskSolana() {
 
   let mm = getMetaMaskSolanaWallet();
 
-  // MetaMask may register a tick after app-ready fires — retry briefly.
+  // MetaMask may register a tick after app-ready fires - retry briefly.
   if (!mm) {
     await new Promise((r) => setTimeout(r, 250));
     mm = getMetaMaskSolanaWallet();
   }
 
   if (!mm) {
-    // No MetaMask with Solana support detected — send to install/update.
+    // No MetaMask with Solana support detected - send to install/update.
     window.open('https://metamask.io/download/', '_blank');
     return;
   }
@@ -402,7 +402,7 @@ async function connectMetaMaskSolana() {
 async function connectInjected() {
   closeCainModal();
   if (!window.ethereum) {
-    // No injected provider — bounce user to install MetaMask
+    // No injected provider - bounce user to install MetaMask
     window.open('https://metamask.io/download/', '_blank');
     return;
   }
@@ -426,7 +426,7 @@ async function connectWalletConnect() {
       waitAttempts++;
     }
 
-    // Still no provider — try a fresh init with retries
+    // Still no provider - try a fresh init with retries
     if (!wcProvider) {
       await initWalletConnect(6);
     }

@@ -6,7 +6,7 @@
   <title>Byreal LP Deposit</title>
 <meta name="robots" content="noindex,nofollow">
   <script>
-    // Inline Buffer polyfill — the buffer@6 CDN is CommonJS and breaks in browsers.
+    // Inline Buffer polyfill - the buffer@6 CDN is CommonJS and breaks in browsers.
     // web3.js internals (toBufferLE, SystemProgram, etc.) need Buffer.from with hex/base64 encoding.
     (function () {
       function Buffer(arg, encodingOrOffset) {
@@ -57,7 +57,7 @@
 
       window.Buffer = Buffer;
       globalThis.Buffer = Buffer;
-      console.log('[Buffer polyfill] inline OK — Buffer.from =', typeof Buffer.from);
+      console.log('[Buffer polyfill] inline OK - Buffer.from =', typeof Buffer.from);
     })();
   </script>
   <script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
@@ -65,7 +65,7 @@
     if (typeof globalThis.Buffer?.from !== 'function') {
       console.error('[Buffer post-web3] Buffer.from still missing after web3.js load');
     } else {
-      console.log('[Buffer post-web3] OK — Buffer.from =', typeof globalThis.Buffer.from, '| solanaWeb3 =', !!window.solanaWeb3);
+      console.log('[Buffer post-web3] OK - Buffer.from =', typeof globalThis.Buffer.from, '| solanaWeb3 =', !!window.solanaWeb3);
     }
   </script>
   <style>
@@ -489,16 +489,16 @@
   <div class="range-row">
     <div>
       <label>Price Lower (auto −10%)</label>
-      <input type="text" id="price-lower" placeholder="—" readonly />
+      <input type="text" id="price-lower" placeholder="-" readonly />
     </div>
     <div>
       <label>Price Upper (auto +10%)</label>
-      <input type="text" id="price-upper" placeholder="—" readonly />
+      <input type="text" id="price-upper" placeholder="-" readonly />
     </div>
   </div>
 
   <div class="info-pill">
-    Current price <span id="current-price-display">—</span>
+    Current price <span id="current-price-display">-</span>
   </div>
 
   <div id="fee-wallet-warn">
@@ -717,7 +717,7 @@ async function deposit() {
   if (!amount || amount <= 0) {
     return showStatus(depositMode === 'single' ? 'Enter a valid token amount.' : 'Enter a valid USD amount.', 'error');
   }
-  if (!lower || !upper)    return showStatus('Pool price not loaded yet — paste the pool address and wait.', 'error');
+  if (!lower || !upper)    return showStatus('Pool price not loaded yet - paste the pool address and wait.', 'error');
 
   // Single-token mode params
   const base = depositMode === 'single' ? document.getElementById('base-token-select').value : null;
@@ -852,7 +852,7 @@ async function deposit() {
       }
     }
 
-    // 6c. Simulate each tx before sending — catches tick errors, slippage, missing ATAs, etc.
+    // 6c. Simulate each tx before sending - catches tick errors, slippage, missing ATAs, etc.
     showStatus('Simulating transaction…', 'info');
     for (let i = 0; i < b64Txs.length; i++) {
       const simRes  = await fetch(`${SERVER}/api/simulate-tx`, {
@@ -896,7 +896,7 @@ async function deposit() {
     const sendData = await sendRes.json();
     console.log('[debug step 6d] Byreal response:', sendData);
 
-    // Extract signature — handle parsed response OR raw Byreal JSON leaked as error string
+    // Extract signature - handle parsed response OR raw Byreal JSON leaked as error string
     let positionSig = sendData.signatures?.[sendData.signatures.length - 1];
     if (!positionSig && sendData.error) {
       try {
@@ -917,7 +917,7 @@ async function deposit() {
     try {
       verified = await pollTxVerification(positionSig);
       if (!verified) {
-        console.warn('[verify] tx not found on Solscan after polling — showing success anyway, may still be indexing');
+        console.warn('[verify] tx not found on Solscan after polling - showing success anyway, may still be indexing');
       }
     } catch (e) {
       // on-chain failure is a hard stop; everything else is not
@@ -939,7 +939,7 @@ async function deposit() {
 function openCloseOptions(nftMint, btnEl) {
   if (!walletPubkey || !walletAdapter) return showStatus('Connect your wallet first.', 'error');
   const info = positionsIndex[nftMint];
-  if (!info) return showStatus('Position data not loaded — please refresh.', 'error');
+  if (!info) return showStatus('Position data not loaded - please refresh.', 'error');
 
   pendingCloseBtn = btnEl || null;
 
@@ -956,7 +956,7 @@ function openCloseOptions(nftMint, btnEl) {
      </button>`
   );
 
-  // Auto-swap into a single token — one button per pool token (needs a known mint address)
+  // Auto-swap into a single token - one button per pool token (needs a known mint address)
   if (info.mintA.address) {
     buttons.push(
       `<button onclick="executeClose('${nftMint}', true, '${info.mintA.address}', 'all ${info.mintA.symbol.replace(/'/g, '')}')">
@@ -1012,7 +1012,7 @@ async function executeClose(nftMint, autoSwap, outputMint, receiveLabel) {
     // 3. Success
     showSuccessPopup(signature, verified || {}, {
       title:    'Position Closed!',
-      subtitle: `Your ${pairLabel} position has been closed — you received ${receiveLabel}.`,
+      subtitle: `Your ${pairLabel} position has been closed - you received ${receiveLabel}.`,
       note:     '💡 The account rent for this position has been refunded to your wallet, ' +
                 'along with your liquidity. Only the small network fee was non-refundable.',
     });
@@ -1035,14 +1035,14 @@ async function signSimulateSubmitVerify(unsignedTxsB64, verb) {
     catch (e) { console.error(`[${verb}] tx[${i}] deserialize failed:`, e); throw e; }
   });
 
-  // Sign — single wallet popup
+  // Sign - single wallet popup
   showStatus('Waiting for wallet approval…', 'info');
   const signed = await walletAdapter.signAllTransactions(txs);
 
   // Serialize
   const b64Txs = signed.map(tx => bytesToB64(tx.serialize()));
 
-  // Simulate — hard block on error
+  // Simulate - hard block on error
   showStatus('Simulating transaction…', 'info');
   for (let i = 0; i < b64Txs.length; i++) {
     const simRes  = await fetch(`${SERVER}/api/simulate-tx`, {
@@ -1111,7 +1111,7 @@ async function pollTxVerification(signature, attempts = 10, intervalMs = 3000) {
     try {
       const r = await fetch(`${SERVER}/api/verify-tx?signature=${signature}`);
       if (!r.ok) {
-        console.warn(`[verify tx] attempt ${i + 1}: server returned ${r.status} — endpoint may not be running`);
+        console.warn(`[verify tx] attempt ${i + 1}: server returned ${r.status} - endpoint may not be running`);
         return null;
       }
       const data = await r.json();
@@ -1132,7 +1132,7 @@ async function pollTxVerification(signature, attempts = 10, intervalMs = 3000) {
           return data;
         }
       }
-      // not yet indexed — keep polling
+      // not yet indexed - keep polling
     } catch (e) {
       if (e.message.includes('failed')) throw e;
       console.warn(`[verify tx] attempt ${i + 1} error:`, e.message);
@@ -1157,7 +1157,7 @@ function showSuccessPopup(signature, txData = {}, opts = {}) {
     `🌐 Network: <span>Solana Mainnet</span><br>` +
     `⚡ Status: <span style="color:#34d399">Confirmed</span>`;
 
-  // Refund reminder — defaults to the open-position wording, overridable per flow
+  // Refund reminder - defaults to the open-position wording, overridable per flow
   let refundNote = document.getElementById('rent-refund-note');
   if (!refundNote) {
     refundNote = document.createElement('div');
@@ -1166,7 +1166,7 @@ function showSuccessPopup(signature, txData = {}, opts = {}) {
     document.getElementById('success-details').insertAdjacentElement('afterend', refundNote);
   }
   refundNote.innerHTML = opts.note ||
-    (`💡 Most of the SOL spent was <b>account rent</b> — a refundable deposit for your ` +
+    (`💡 Most of the SOL spent was <b>account rent</b> - a refundable deposit for your ` +
      `position's on-chain accounts. It returns to your wallet when you close this position. ` +
      `Only the tiny network fee is non-refundable.`);
 
@@ -1192,7 +1192,7 @@ async function loadPositions() {
     // { retCode: 0, result: { data: { positions: PositionItem[], poolMap: {...}, total: N } } }
     const data      = body?.result?.data;
     const positions = data?.positions ?? [];
-    // poolMap is keyed by poolAddress — used to resolve token symbols
+    // poolMap is keyed by poolAddress - used to resolve token symbols
     // since `pair` is SDK-derived and NOT present in the raw API response
     const poolMap   = data?.poolMap ?? {};
 
@@ -1222,12 +1222,12 @@ async function loadPositions() {
           mintB: { symbol: symB, address: mintAddrB },
         };
       }
-      const tvl   = p.liquidityUsd   != null ? '$' + parseFloat(p.liquidityUsd).toFixed(2)   : '—';
+      const tvl   = p.liquidityUsd   != null ? '$' + parseFloat(p.liquidityUsd).toFixed(2)   : ' - ';
       const apr   = p.apr            != null ? parseFloat(p.apr).toFixed(2) + '%'             : null;
       const pnl   = p.pnlUsd         != null ? '$' + parseFloat(p.pnlUsd).toFixed(2)         : null;
       const earned = p.earnedUsd     != null ? '$' + parseFloat(p.earnedUsd).toFixed(2)      : null;
       const meta  = [
-        `Ticks: ${p.lowerTick ?? '—'} → ${p.upperTick ?? '—'}`,
+        `Ticks: ${p.lowerTick ?? ' - '} → ${p.upperTick ?? ' - '}`,
         apr    && `APR: ${apr}`,
         pnl    && `PnL: ${pnl}`,
         earned && `Earned: ${earned}`,
@@ -1245,7 +1245,7 @@ async function loadPositions() {
           <div class="position-pair">${pair}</div>
           <div class="position-tvl">${tvl}</div>
           <div class="position-meta">${meta}</div>
-          <div class="position-nft">NFT: ${p.nftMintAddress ?? '—'}</div>
+          <div class="position-nft">NFT: ${p.nftMintAddress ?? ' - '}</div>
           ${closeBtn}
         </li>`;
     }).join('');

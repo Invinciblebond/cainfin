@@ -1,6 +1,6 @@
 ---
 title: How Cain Vaults Source Yield
-subtitle: A plain-language look at where the returns come from — and where they don't.
+subtitle: A plain-language look at where the returns come from - and where they don't.
 author: Cain Research
 date: 2026-06-20
 categories: [Strategy, Education]
@@ -25,6 +25,6 @@ Just as important is what we *don't* do:
 2. We don't take on leverage the vault can't unwind cleanly.
 3. We don't hide the source of yield behind abstractions.
 
-The result is a return that's lower-drama by design — built for people playing the long game rather than the next farm.
+The result is a return that's lower-drama by design - built for people playing the long game rather than the next farm.
 
 For the exact parameters of any live vault, see the [Vaults](/solusdcvault.html) page.

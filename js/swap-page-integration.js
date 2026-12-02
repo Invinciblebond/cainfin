@@ -1,4 +1,4 @@
-// Cain Finance — Swap Page Integration Layer
+// Cain Finance - Swap Page Integration Layer
 // Connects the existing swap UI to the Jupiter Meta-Aggregator engine (swap.js).
 //
 // Load order in the page:
@@ -22,10 +22,10 @@
 
   // ─── Patch fetchOrder ─────────────────────────────────────────────────
   // swap.js's fetchOrder has two problems this fixes:
-  // 1. It uses SOLANA_TOKENS (only USDC+SOL) — live registry tokens fail silently.
+  // 1. It uses SOLANA_TOKENS (only USDC+SOL) - live registry tokens fail silently.
   // 2. It treats data.error as fatal, discarding valid outAmount data.
   //    Jupiter returns error:"Insufficient funds" on valid 200 quotes when
-  //    taker balance is low — the price is real, only the tx build failed.
+  //    taker balance is low - the price is real, only the tx build failed.
   function patchFetchOrder() {
     const PROXY = 'https://cain-jupiter-proxy.doffecul.workers.dev';
     let _seq = 0;
@@ -111,11 +111,11 @@
       }
       const order = window.cainSwap._pendingOrder;
       if (!order?.transaction || !order?.requestId) {
-        throw new Error('No executable order — get a fresh quote');
+        throw new Error('No executable order - get a fresh quote');
       }
       if (Date.now() - order.fetchedAt > QUOTE_TTL_MS) {
         window.cainSwap._pendingOrder = null;
-        throw new Error('Quote expired — please refresh and try again');
+        throw new Error('Quote expired - please refresh and try again');
       }
 
       const { VersionedTransaction } = window.solanaWeb3;
@@ -150,7 +150,7 @@
 
       if (!res.ok) throw new Error(result.error || `Execute failed (${res.status})`);
       if (result.status !== 'Success') {
-        const codes = {'-1':'Order expired','-2':'Invalid transaction','-3':'Invalid message','-1000':'Failed to land — try again','-2003':'Quote expired','-2004':'Swap rejected'};
+        const codes = {'-1':'Order expired','-2':'Invalid transaction','-3':'Invalid message','-1000':'Failed to land - try again','-2003':'Quote expired','-2004':'Swap rejected'};
         throw new Error(codes[String(result.code)] || result.error || 'Swap failed to land');
       }
       return { signature: result.signature, inputAmountResult: result.inputAmountResult, outputAmountResult: result.outputAmountResult };
@@ -230,7 +230,7 @@
         '1 ' + fromSym + ' = ' + (out / val).toFixed(4) + ' ' + toSym;
       const impactEl = document.getElementById('d-impact');
       if (impactEl) {
-        impactEl.textContent = q.feeBps != null ? (q.feeBps / 100).toFixed(2) + '% fee' : '—';
+        impactEl.textContent = q.feeBps != null ? (q.feeBps / 100).toFixed(2) + '% fee' : ' - ';
         impactEl.style.color = '#4ade80';
       }
       const minEl = document.getElementById('d-min');
@@ -276,7 +276,7 @@
     const hopNote = document.querySelector('#route-results .route-option.best span[style*="margin-left:auto"]');
     if (hopNote) hopNote.textContent = `${routerLabel} · best price`;
 
-    // Jupiter already returns the single best route — hide the demo alt row
+    // Jupiter already returns the single best route - hide the demo alt row
     const alt = document.querySelectorAll('#route-results .route-option')[1];
     if (alt) alt.style.display = 'none';
   }
@@ -314,7 +314,7 @@
       if (msg.includes('User rejected') || msg.includes('rejected')) {
         cta.textContent = 'Cancelled';
       } else if (msg.includes('expired')) {
-        cta.textContent = 'Quote expired — refreshing';
+        cta.textContent = 'Quote expired - refreshing';
         setTimeout(() => onAmountChange(), 600);
         return;
       } else {
@@ -387,7 +387,7 @@
       const ddBal = conn.querySelector('.wallet-bal');
       if (ddBal) ddBal.textContent = w.balance != null
         ? `${w.balance} ${isSol ? 'SOL' : 'ETH'}`
-        : '—';
+        : ' - ';
     } else {
       disc.style.display = 'inline-block';
       conn.style.display = 'none';
@@ -409,7 +409,7 @@
     renderHistory();
     syncSwapWalletUI();
 
-    // Keep wallet UI in sync — does NOT re-fetch prices (only fetches on input change).
+    // Keep wallet UI in sync - does NOT re-fetch prices (only fetches on input change).
     window.__cainSwapObs = setInterval(() => {
       syncSwapWalletUI();
     }, 3000);

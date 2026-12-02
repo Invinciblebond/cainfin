@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cain Finance — Earn</title>
+<title>Cain Finance - Earn</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Cain, LP Yield Aggregator On Solana">
 <meta property="og:title" content="Cain">
@@ -133,7 +133,7 @@
   @keyframes shimmer { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
   .bal-delta { margin-top:10px; font-size:13px; color:var(--green); font-family:var(--mono); letter-spacing:0.04em; }
 
-  /* Orbit decoration around balance — animated ring with traveling node */
+  /* Orbit decoration around balance - animated ring with traveling node */
   .orbit { position:absolute; top:50%; right:-90px; transform:translateY(-50%);
     width:340px; height:340px; pointer-events:none; opacity:.85; }
   .orbit-ring { position:absolute; inset:0; border-radius:50%;
@@ -479,7 +479,7 @@
       <span class="steps-progress">0 / 3 completed</span>
     </div>
     <div class="steps-grid">
-      <div class="step"><div class="step-num">I</div><div><h4>Connect your wallet</h4><p>Link a supported Solana wallet — Phantom, Backpack, Solflare. One click and you're in.</p></div></div>
+      <div class="step"><div class="step-num">I</div><div><h4>Connect your wallet</h4><p>Link a supported Solana wallet - Phantom, Backpack, Solflare. One click and you're in.</p></div></div>
       <div class="step"><div class="step-num">II</div><div><h4>Claim from the faucet</h4><p>Grab complimentary tokens daily. Test every vault risk-free before committing capital.</p></div></div>
       <div class="step"><div class="step-num">III</div><div><h4>Deposit into a vault</h4><p>Pick a strategy and let Cain auto-compound yield across real-world and on-chain markets.</p></div></div>
     </div>
@@ -492,7 +492,7 @@
     <div>
       <div class="section-label reveal">Featured Strategies</div>
       <h2 class="section-title reveal reveal-1">Hand-Picked <em>Opportunities</em></h2>
-      <p class="section-sub reveal reveal-2">Curated by Cain's research team — the highest-conviction vaults across real-world assets and Solana's deepest liquidity.</p>
+      <p class="section-sub reveal reveal-2">Curated by Cain's research team - the highest-conviction vaults across real-world assets and Solana's deepest liquidity.</p>
     </div>
   </div>
 
@@ -504,12 +504,12 @@
       </div>
       <p class="fc-desc">Investment-grade short-duration payment receivables. Designed for consistent, risk-adjusted income with institutional underwriting.</p>
       <div class="fc-stats">
-        <div class="fc-stat"><div class="lab">APR</div><div class="val gold" id="pool-0-apr">—</div></div>
-        <div class="fc-stat"><div class="lab">TVL</div><div class="val" id="pool-0-tvl">—</div></div>
+        <div class="fc-stat"><div class="lab">APR</div><div class="val gold" id="pool-0-apr">-</div></div>
+        <div class="fc-stat"><div class="lab">TVL</div><div class="val" id="pool-0-tvl">-</div></div>
       </div>
       <div class="fc-meta">
-        <span>Fees 7d: <strong id="pool-0-fee7d">—</strong></span>
-        <span>Vol 24h: <strong id="pool-0-vol">—</strong></span>
+        <span>Fees 7d: <strong id="pool-0-fee7d">-</strong></span>
+        <span>Vol 24h: <strong id="pool-0-vol">-</strong></span>
       </div>
       <div class="fc-footer"><span class="live-dot"></span><span id="pool-0-meta">Loading live data…</span></div>
     </a>
@@ -521,12 +521,12 @@
       </div>
       <p class="fc-desc">Cain's flagship real-world yield vault. Passive exposure to a diversified portfolio of top yield-generating assets, auto-compounded daily.</p>
       <div class="fc-stats">
-        <div class="fc-stat"><div class="lab">APR</div><div class="val gold" id="pool-1-apr">—</div></div>
-        <div class="fc-stat"><div class="lab">TVL</div><div class="val" id="pool-1-tvl">—</div></div>
+        <div class="fc-stat"><div class="lab">APR</div><div class="val gold" id="pool-1-apr">-</div></div>
+        <div class="fc-stat"><div class="lab">TVL</div><div class="val" id="pool-1-tvl">-</div></div>
       </div>
       <div class="fc-meta">
-        <span>Fees 7d: <strong id="pool-1-fee7d">—</strong></span>
-        <span>Vol 24h: <strong id="pool-1-vol">—</strong></span>
+        <span>Fees 7d: <strong id="pool-1-fee7d">-</strong></span>
+        <span>Vol 24h: <strong id="pool-1-vol">-</strong></span>
       </div>
       <div class="fc-footer"><span class="live-dot"></span><span id="pool-1-meta">Loading live data…</span></div>
     </a>
@@ -765,8 +765,8 @@ document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
       '<td><div class="pool-name"><div class="pool-token-icon '+r.cls+'">'+r.letter+'</div>' +
       '<div><div id="row-'+r.i+'-name">'+r.name+'</div><div class="pool-cat">'+r.cat+'</div></div></div></td>' +
       '<td><span class="pair-pill" id="row-'+r.i+'-token">'+r.name+'</span></td>' +
-      '<td><span class="apy-val" id="row-'+r.i+'-apy">—</span></td>' +
-      '<td class="tvl-val" id="row-'+r.i+'-tvl">—</td>' +
+      '<td><span class="apy-val" id="row-'+r.i+'-apy">-</span></td>' +
+      '<td class="tvl-val" id="row-'+r.i+'-tvl">-</td>' +
       '<td class="td-right"><a href="/vault?pool='+r.pool+'" class="pool-action" onclick="event.stopPropagation();">Deposit</a></td>';
     tb.appendChild(tr);
   });
@@ -800,10 +800,10 @@ document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
   function applyCard(i,pool){
     if (!pool || pool.ok===false){ setText('pool-'+i+'-meta','Live data unavailable'); return; }
-    setText('pool-'+i+'-apr', pool.apr ? pool.apr+'%' : '—');
+    setText('pool-'+i+'-apr', pool.apr ? pool.apr+'%' : ' - ');
     var tvl = fmtUSD(pool.tvl); if (tvl) setText('pool-'+i+'-tvl', tvl);
-    setText('pool-'+i+'-fee7d', fmtUSD(pool.fee7d) || '—');
-    setText('pool-'+i+'-vol', fmtUSD(pool.volume24h) || '—');
+    setText('pool-'+i+'-fee7d', fmtUSD(pool.fee7d) || ' - ');
+    setText('pool-'+i+'-vol', fmtUSD(pool.volume24h) || ' - ');
     var pair = pairOf(pool);
     setText('pool-'+i+'-meta', (pair ? pair+' · ' : '') + 'Live via Byreal');
   }
@@ -813,8 +813,8 @@ document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
     if (pair){ setText('row-'+i+'-name',pair); setText('row-'+i+'-token',pair); }
     if (pool.apr!=null) setText('row-'+i+'-apy', Number(pool.apr).toFixed(2)+'%');
     else if (pool.feeTier) setText('row-'+i+'-apy', pool.feeTier);
-    else setText('row-'+i+'-apy','—');
-    setText('row-'+i+'-tvl', fmtUSD(pool.tvl) || '—');
+    else setText('row-'+i+'-apy',' - ');
+    setText('row-'+i+'-tvl', fmtUSD(pool.tvl) || ' - ');
   }
 
   // Single fetch for all pools (featured cards + table rows)

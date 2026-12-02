@@ -537,7 +537,7 @@
 <div class="flex h-full">
 
 <!-- Sidebar -->
-<!-- Sidebar: shared markup lives in /js/sidebar.js — edit that one file to update every page. -->
+<!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
 <!-- Main Content -->
@@ -593,25 +593,25 @@
   <div class="summary-bar" id="summary-bar" style="display:none;">
     <div class="summary-item">
       <div class="summary-label">Total Pooled</div>
-      <div class="summary-val" id="sum-tvl">—</div>
+      <div class="summary-val" id="sum-tvl">-</div>
     </div>
     <div class="summary-item">
       <div class="summary-label">Total PnL</div>
-      <div class="summary-val" id="sum-pnl">—</div>
+      <div class="summary-val" id="sum-pnl">-</div>
     </div>
     <div class="summary-item">
       <div class="summary-label">Uncollected Fees</div>
-      <div class="summary-val green" id="sum-fees">—</div>
+      <div class="summary-val green" id="sum-fees">-</div>
     </div>
     <div class="summary-item" style="margin-left:auto;">
       <div class="summary-label">Positions</div>
-      <div class="summary-val" id="sum-count">—</div>
+      <div class="summary-val" id="sum-count">-</div>
     </div>
   </div>
 
   <!-- REFRESH -->
   <div class="refresh-row" id="refresh-row" style="display:none;">
-    <span class="info-tip" title="Recently opened positions can take a moment to appear — hit Refresh if yours isn't showing yet.">ⓘ</span>
+    <span class="info-tip" title="Recently opened positions can take a moment to appear - hit Refresh if yours isn't showing yet.">ⓘ</span>
     <button class="refresh-btn" id="refresh-btn">
       <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
       Refresh
@@ -628,7 +628,7 @@
   <div class="close-modal">
     <button class="close-modal-x" onclick="hideCloseOptions()">✕</button>
     <div class="close-modal-title">Close position</div>
-    <div id="close-subtitle" class="close-modal-sub">—</div>
+    <div id="close-subtitle" class="close-modal-sub">-</div>
     <div id="close-options-inner" class="close-options"></div>
   </div>
 </div>
@@ -659,7 +659,7 @@ function bytesToB64(bytes) {
   return btoa(bin);
 }
 function fmtUSD(n, decimals = 2) {
-  if (n == null || isNaN(Number(n))) return '—';
+  if (n == null || isNaN(Number(n))) return ' - ';
   n = Number(n);
   const abs = Math.abs(n);
   let s;
@@ -669,7 +669,7 @@ function fmtUSD(n, decimals = 2) {
   return n < 0 ? '-' + s : s;
 }
 function fmtPct(n) {
-  if (n == null || isNaN(Number(n))) return '—';
+  if (n == null || isNaN(Number(n))) return ' - ';
   n = Number(n);
   return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
 }
@@ -837,7 +837,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
   const decB   = pool.mintB?.decimals ?? pool.quoteMint?.decimals ?? 6;
   const decAdj = Math.pow(10, decA - decB);
   const feeRaw = pool.feeRate?.fixFeeRate ?? pool.config?.tradeFeeRate ?? pool.ammConfig?.tradeFeeRate ?? null;
-  const feeTier = feeRaw != null ? (feeRaw / 10000).toFixed(2) + '%' : '—';
+  const feeTier = feeRaw != null ? (feeRaw / 10000).toFixed(2) + '%' : ' - ';
 
   // Tick → display price (adjusted for token decimals)
   const lTick  = p.lowerTick ?? null;
@@ -928,7 +928,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
       </div>
       <div class="metric-cell">
         <div class="metric-label">Fee APR</div>
-        <div class="metric-val ${aprNum > 0 ? 'green' : 'muted'}">${aprNum > 0 ? aprNum.toFixed(2) + '%' : '—'}</div>
+        <div class="metric-val ${aprNum > 0 ? 'green' : 'muted'}">${aprNum > 0 ? aprNum.toFixed(2) + '%' : ' - '}</div>
         <div class="metric-sub">Fees ÷ TVL, ann.</div>
       </div>
       <div class="metric-cell">
@@ -938,7 +938,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
       </div>
       <div class="metric-cell">
         <div class="metric-label">Pool Price</div>
-        <div class="metric-val">${curPrice != null ? curPrice.toFixed(4) : '—'}</div>
+        <div class="metric-val">${curPrice != null ? curPrice.toFixed(4) : ' - '}</div>
         <div class="metric-sub">${symA}/${symB}</div>
       </div>
     </div>
@@ -947,7 +947,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
     <div class="range-section">
       <div class="range-label-row">
         <span>Range</span>
-        <span>${minPrice != null ? minPrice.toFixed(4) : '—'} → ${maxPrice != null ? maxPrice.toFixed(4) : '—'} ${symA}/${symB}</span>
+        <span>${minPrice != null ? minPrice.toFixed(4) : ' - '} → ${maxPrice != null ? maxPrice.toFixed(4) : ' - '} ${symA}/${symB}</span>
       </div>
       <div class="range-track-wrap">
         <div class="range-track">
@@ -957,8 +957,8 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
         </div>
       </div>
       <div class="range-prices-row">
-        <span>Min: ${minPrice != null ? minPrice.toFixed(4) : '—'}</span>
-        <span>Max: ${maxPrice != null ? maxPrice.toFixed(4) : '—'}</span>
+        <span>Min: ${minPrice != null ? minPrice.toFixed(4) : ' - '}</span>
+        <span>Max: ${maxPrice != null ? maxPrice.toFixed(4) : ' - '}</span>
       </div>
     </div>
 
@@ -1060,7 +1060,7 @@ function openCloseOptions(nftMint, btnEl) {
   if (!nftMint) { showToast('Position NFT address missing', 'red'); return; }
   if (!connectedPubkey()) { showToast('Connect your wallet first', 'red'); return; }
   const info = positionsIndex[nftMint];
-  if (!info) { showToast('Position data not loaded — try refreshing', 'red'); return; }
+  if (!info) { showToast('Position data not loaded - try refreshing', 'red'); return; }
   pendingCloseBtn = btnEl || null;
 
   document.getElementById('close-subtitle').textContent = info.pair;
@@ -1119,7 +1119,7 @@ async function executeClose(nftMint, autoSwap, outputMint, receiveLabel) {
       }).then(r => r.json());
       if (sim.err) {
         const insuf = sim.logs?.find(l => l.includes('insufficient lamports'));
-        if (insuf) throw new Error('Insufficient SOL for account rent — add a little SOL and retry.');
+        if (insuf) throw new Error('Insufficient SOL for account rent - add a little SOL and retry.');
         throw new Error('Simulation failed: ' + JSON.stringify(sim.err));
       }
     }

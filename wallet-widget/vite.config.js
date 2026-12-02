@@ -10,7 +10,7 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills';
 //     → dist/cain-wallet-widget.css       → copy to site /css/
 //
 // Wallet Adapter pulls in @solana/web3.js which expects Node globals
-// (Buffer / process) in the browser — the polyfill plugin provides them.
+// (Buffer / process) in the browser - the polyfill plugin provides them.
 
 export default defineConfig({
   plugins: [

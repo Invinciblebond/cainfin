@@ -1,4 +1,4 @@
-// Cain Finance — Jupiter Proxy (Cloudflare Worker)
+// Cain Finance - Jupiter Proxy (Cloudflare Worker)
 // Swap v2 (/order + /execute), token search, Lend v1 (Earn + Borrow), and a
 // restricted Solana JSON-RPC forwarder. Holds all API keys server-side.
 //
@@ -160,7 +160,7 @@ export default {
         return json({ error: 'Lend route not allowed' }, 404, origin);
       }
 
-      // ─── POST /rpc — restricted Solana JSON-RPC forwarder ─────────
+      // ─── POST /rpc - restricted Solana JSON-RPC forwarder ─────────
       // Lets the frontend send signed lend transactions + poll status
       // without exposing a private RPC URL in the browser.
       if (url.pathname === '/rpc' && request.method === 'POST') {

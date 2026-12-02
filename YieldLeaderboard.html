@@ -3,15 +3,15 @@
 <link rel="apple-touch-icon" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Cain — Solana Yield Leaderboard</title>
+<title>Cain - Solana Yield Leaderboard</title>
 <meta property="og:url" content="https://cain.finance/YieldLeaderboard">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cain Finance">
-<meta property="og:title" content="Cain — Solana Yield Leaderboard">
+<meta property="og:title" content="Cain - Solana Yield Leaderboard">
 <meta property="og:description" content="Every Solana yield pool ranked by TVL and live APY, with Cain">
 <meta property="og:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cain — Solana Yield Leaderboard">
+<meta name="twitter:title" content="Cain - Solana Yield Leaderboard">
 <meta name="twitter:description" content="Every Solana yield pool ranked by TVL and live APY, with Cain">
 <meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <link rel="canonical" href="https://cain.finance/YieldLeaderboard">
@@ -52,7 +52,7 @@
 <body class="h-full font-sans">
 <div class="app-shell">
 
-<!-- Sidebar: shared markup lives in /js/sidebar.js — edit that one file to update every page. -->
+<!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
 <main class="cain-main dot-grid">
@@ -87,7 +87,7 @@
       <div class="page-head">
         <div>
           <h2 class="page-title">Solana Yield Leaderboard</h2>
-          <p class="page-sub">Live APY and TVL for every tracked Solana pool — <span style="color:#888;">DefiLlama</span>, benchmarked against Cain's <span style="color:#888;">Byreal</span> pools.</p>
+          <p class="page-sub">Live APY and TVL for every tracked Solana pool - <span style="color:#888;">DefiLlama</span>, benchmarked against Cain's <span style="color:#888;">Byreal</span> pools.</p>
         </div>
       </div>
 
@@ -95,22 +95,22 @@
       <div class="card-grid grid-4" style="margin-bottom:8px;">
         <div class="card">
           <div class="stat-label">Pools tracked</div>
-          <div class="stat-value num" id="s-count">—</div>
+          <div class="stat-value num" id="s-count">-</div>
           <div class="stat-sub">Solana chain</div>
         </div>
         <div class="card">
           <div class="stat-label">Total TVL</div>
-          <div class="stat-value num" id="s-tvl">—</div>
+          <div class="stat-value num" id="s-tvl">-</div>
           <div class="stat-sub">Across tracked pools</div>
         </div>
         <div class="card">
           <div class="stat-label">Median APY</div>
-          <div class="stat-value num" id="s-median">—</div>
+          <div class="stat-value num" id="s-median">-</div>
           <div class="stat-sub">Pools over $1M TVL</div>
         </div>
         <div class="card">
           <div class="stat-label">Cain pools</div>
-          <div class="stat-value num" id="s-cain">—</div>
+          <div class="stat-value num" id="s-cain">-</div>
           <div class="stat-sub">Byreal CLMM</div>
         </div>
       </div>
@@ -201,7 +201,7 @@
           </div>
         </div>
         <div class="site-footer-base">
-          <span>Cain Finance — LP yield aggregator on Solana.</span>
+          <span>Cain Finance - LP yield aggregator on Solana.</span>
           <a href="/faucet" style="display:inline;">Faucet</a>
         </div>
       </footer>
@@ -223,13 +223,13 @@
 
   /* ── Formatting ───────────────────────────────────────────────────────── */
   function usd(n) {
-    if (n == null || isNaN(n)) return '—';
+    if (n == null || isNaN(n)) return ' - ';
     if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
     if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
     if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
     return '$' + n.toFixed(0);
   }
-  function pct(n) { return (n == null || isNaN(n)) ? '—' : n.toFixed(2) + '%'; }
+  function pct(n) { return (n == null || isNaN(n)) ? ' - ' : n.toFixed(2) + '%'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
   }); }
@@ -252,7 +252,7 @@
     document.getElementById('s-count').textContent  = pools.length.toLocaleString();
     document.getElementById('s-tvl').textContent    = usd(totalTvl);
     document.getElementById('s-median').textContent = pct(median);
-    document.getElementById('s-cain').textContent   = cain.length || '—';
+    document.getElementById('s-cain').textContent   = cain.length || ' - ';
   }
 
   /* ── Render: Cain benchmark cards ─────────────────────────────────────── */
@@ -347,7 +347,7 @@
     ]).then(function (res) {
       if (res[0] && res[0].__err) {
         document.getElementById('pool-body').innerHTML =
-          '<tr><td colspan="7" class="state state-error">Could not load DefiLlama pools — ' + esc(res[0].__err.message) + '</td></tr>';
+          '<tr><td colspan="7" class="state state-error">Could not load DefiLlama pools - ' + esc(res[0].__err.message) + '</td></tr>';
         return;
       }
       pools = res[0] || [];

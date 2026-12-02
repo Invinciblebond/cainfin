@@ -1,10 +1,10 @@
 /* ============================================================================
- * js/sidebar.js — Cain Finance shared sidebar
+ * js/sidebar.js - Cain Finance shared sidebar
  * ----------------------------------------------------------------------------
  * SINGLE SOURCE OF TRUTH. Edit the NAV array below and every page that loads
  * this file updates. Do not hand-edit the <aside> markup in page HTML any more.
  *
- * Usage — in each page, where the old <aside id="sidebar"> block used to be:
+ * Usage - in each page, where the old <aside id="sidebar"> block used to be:
  *
  *     <script src="/js/sidebar.js"></script>
  *
@@ -19,15 +19,15 @@
 (function () {
   'use strict';
 
-  /* Capture immediately — document.currentScript is only valid while this
+  /* Capture immediately - document.currentScript is only valid while this
      script is executing synchronously during parse. */
   var thisScript = document.currentScript;
 
   /* ── Nav items ────────────────────────────────────────────────────────────
-   * label  — text shown next to the icon (hidden when collapsed)
-   * href   — link target; omit for a non-navigating button (e.g. More)
-   * match  — pathnames that should light this item up as the active page
-   * icon   — inner SVG markup, drawn in a 24x24 stroke viewBox
+   * label - text shown next to the icon (hidden when collapsed)
+   * href - link target; omit for a non-navigating button (e.g. More)
+   * match - pathnames that should light this item up as the active page
+   * icon - inner SVG markup, drawn in a 24x24 stroke viewBox
    * ------------------------------------------------------------------------ */
   var NAV = [
     {
@@ -81,7 +81,7 @@
       icon: '<path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>'
     },
     {
-      /* Pump.fun Quant — the PumpWatch app (ported 1:1 from QuantProjectPump)
+      /* Pump.fun Quant - the PumpWatch app (ported 1:1 from QuantProjectPump)
          lives on one page and routes by hash, so each child carries `p`, its
          route key. Children whose page is already open link to the bare hash,
          keeping the live stream alive instead of reloading the page.
@@ -108,12 +108,13 @@
         { label: 'Tools',        href: '/PumpFunQuant.html#/tools',     match: ['/PumpFunQuant.html'], p: 'tools' },
         { label: 'Trade',        href: '/PumpFunQuant.html#/trade',     match: ['/PumpFunQuant.html'], p: 'trade' },
         { label: 'Launch',       href: '/PumpFunQuant.html#/launch',    match: ['/PumpFunQuant.html'], p: 'launch' },
-        { label: 'Wallet Lab',   href: '/PumpFunQuant.html#/wallets',   match: ['/PumpFunQuant.html'], p: 'wallets' }
+        { label: 'Wallet Lab',   href: '/PumpFunQuant.html#/wallets',   match: ['/PumpFunQuant.html'], p: 'wallets' },
+        { label: 'Airdrop',      href: '/PumpFunQuant.html#/airdrop',   match: ['/PumpFunQuant.html'], p: 'airdrop' }
       ]
     },
     {
       label: 'More',
-      /* No href — opens a submenu in place rather than navigating. Any child
+      /* No href - opens a submenu in place rather than navigating. Any child
          page being open lights "More" up and expands the group. */
       match: ['/YieldLeaderboard.html', '/MarketInfo.html', '/WalletSearch.html'],
       icon: '<path d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>',
@@ -133,7 +134,7 @@
 
   /* ── Which item is the current page? ──────────────────────────────────────
    * Production serves this site from Cloudflare with .html stripped, so the
-   * live URL for Swap.html is /Swap — hitting /Swap.html 307-redirects to it.
+   * live URL for Swap.html is /Swap - hitting /Swap.html 307-redirects to it.
    * A local static server serves the opposite. Both forms therefore have to
    * resolve to the same key, or the active item silently stops highlighting
    * on one of the two.
@@ -194,7 +195,7 @@
     var body = svg(item.icon, active ? ICON_ACTIVE : ICON_IDLE) +
                '<span class="sidebar-label">' + item.label + '</span>';
 
-    /* Group with children — a button that opens a submenu, never a link. */
+    /* Group with children - a button that opens a submenu, never a link. */
     if (item.children && item.children.length) {
       var openNow = active;   /* a child page is open, so start expanded */
       var links = item.children.map(function (c) {
@@ -305,7 +306,7 @@ rows +
     '#sidebar.collapsed .sidebar-group.open .sidebar-submenu{display:block;position:absolute;left:calc(100% + 6px);top:0;min-width:200px;max-height:calc(100vh - 16px);overflow-y:auto;padding:6px;background:#111;border:1px solid rgba(255,255,255,0.1);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.7);z-index:300}',
     '#sidebar.collapsed .sidebar-sublink{padding-left:12px}',
     /* The rail clips with overflow:hidden for the collapse animation, which
-       would also clip the flyout — lift it only while one is open. */
+       would also clip the flyout - lift it only while one is open. */
     '#sidebar.submenu-open{overflow:visible}'
   ].join('\n');
 
@@ -387,7 +388,7 @@ rows +
     document.addEventListener('click', function (e) {
       groups.forEach(function (g) {
         if (!g.classList.contains('open')) return;
-        /* Leave an expanded group alone unless the rail is collapsed — inline
+        /* Leave an expanded group alone unless the rail is collapsed - inline
            submenus are not overlays and should stay put while browsing. */
         var el = document.getElementById('sidebar');
         if (!el || !el.classList.contains('collapsed')) return;

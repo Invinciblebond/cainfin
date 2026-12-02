@@ -1,8 +1,8 @@
 /* ============================================================================
- * css/cain-page.css — shared shell styling for Cain Finance sub-pages
+ * css/cain-page.css - shared shell styling for Cain Finance sub-pages
  * ----------------------------------------------------------------------------
  * Lifted from index / Swap / Lending so new pages inherit the same look without
- * copy-pasting it again. Sidebar styling is NOT here — /js/sidebar.js owns that.
+ * copy-pasting it again. Sidebar styling is NOT here - /js/sidebar.js owns that.
  * ========================================================================== */
 
 * { box-sizing: border-box; }
@@ -276,7 +276,7 @@ body {
 .src-tag { font-size: 10px; color: #444; letter-spacing: .3px; }
 
 /* ============================================================================
- * Wallet connect — copied VERBATIM from index.html (lines 289-424) so the
+ * Wallet connect - copied VERBATIM from index.html (lines 289-424) so the
  * Connect button, its dropdown and the wallet-adapter modal look and behave
  * identically on every page. Do not diverge from index.html here; if that page
  * changes its wallet styling, re-copy this block rather than hand-editing it.
@@ -421,7 +421,7 @@ body {
 /* ── Site footer ────────────────────────────────────────────────────────────
  * Real <a href> links in the served HTML. The sidebar is injected by
  * /js/sidebar.js, so without this a crawler fetching the page source finds no
- * internal links at all — Googlebot does render JS, but that is a delayed
+ * internal links at all - Googlebot does render JS, but that is a delayed
  * second pass and a poor thing to depend on for discovery.
  * ========================================================================== */
 .site-footer {

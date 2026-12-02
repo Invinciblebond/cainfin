@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
 <style id="cain-token-css">
-/* $CAIN live price — styles for this page only (same tokens as the rest of Cain). */
+/* $CAIN live price - styles for this page only (same tokens as the rest of Cain). */
 [hidden] { display: none !important; }
 
 .ct-num { font-variant-numeric: tabular-nums; }
@@ -704,7 +704,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 
 <div class="flex h-full">
 
-<!-- Sidebar: shared markup lives in /js/sidebar.js — edit that one file to update every page. -->
+<!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
 <main class="flex-1 flex flex-col h-full overflow-y-auto dot-grid">
@@ -735,7 +735,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
         if (!fromFaucet && document.referrer) {
           try {
             if (new URL(document.referrer).pathname.indexOf('/faucet') === 0) fromFaucet = true;
-          } catch (e) { /* malformed referrer — ignore */ }
+          } catch (e) { /* malformed referrer - ignore */ }
         }
         if (fromFaucet) {
           var el = document.getElementById('faucet-promo');
@@ -793,7 +793,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     </div>
   </header>
 
-  <!-- $CAIN hero — variant B (main). Live values come from /js/cain-token.js. -->
+  <!-- $CAIN hero - variant B (main). Live values come from /js/cain-token.js. -->
   <section class="cain-content px-8 pt-4" data-ab-only="b" data-ct-status>
     <div class="ct-glass ct-hero">
       <div class="ct-hero-pitch">
@@ -811,7 +811,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
           <span class="ct-label">Fees Earnt</span>
           <span class="ct-chip" data-ct="statusLabel">Loading</span>
         </div>
-        <div class="ct-big"><b data-ct="feesSol">—</b><span>SOL</span></div>
+        <div class="ct-big"><b data-ct="feesSol">-</b><span>SOL</span></div>
         <div class="ct-sub-row">
           <span class="ct-usd" data-ct="feesUsdApprox"></span>
           <span class="ct-delta" data-ct="fees24hLine"></span>
@@ -819,13 +819,13 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
         <div class="ct-pricebox">
           <div>
             <div class="ct-mini-label" style="margin-bottom:4px;">$CAIN price</div>
-            <span class="ct-p" data-ct="priceUsd">—</span><span class="ct-change" data-ct="change24h" data-ct-tone="changeTone"></span>
+            <span class="ct-p" data-ct="priceUsd">-</span><span class="ct-change" data-ct="change24h" data-ct-tone="changeTone"></span>
           </div>
           <svg class="ct-spark" data-ct-spark viewBox="0 0 120 36" preserveAspectRatio="none" role="img" aria-label="$CAIN price over the last 24 hours"></svg>
         </div>
         <div class="ct-trust">
-          <span><span data-ct="holders">—</span> holders</span><span aria-hidden="true">·</span>
-          <span>Dev sells: <b data-ct="devSellCount" data-ct-tone="devSellTone" style="font-weight:600;">—</b></span><span aria-hidden="true">·</span>
+          <span><span data-ct="holders">-</span> holders</span><span aria-hidden="true">·</span>
+          <span>Dev sells: <b data-ct="devSellCount" data-ct-tone="devSellTone" style="font-weight:600;">-</b></span><span aria-hidden="true">·</span>
           <a class="ct-link" href="/CainToken.html">Verify on-chain</a>
         </div>
       </div>
@@ -879,7 +879,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     </div>
     </div>
 
-    <!-- $CAIN price widget — variant A (control). -->
+    <!-- $CAIN price widget - variant A (control). -->
     <aside class="ct-widget" data-ab-only="a" data-ct-status aria-label="$CAIN live price">
       <div class="ct-widget-top">
         <div class="ct-widget-token">
@@ -895,16 +895,16 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       </div>
       <div data-ct-show="notPre">
         <div class="ct-widget-price">
-          <span class="ct-price" data-ct="priceUsd">—</span>
+          <span class="ct-price" data-ct="priceUsd">-</span>
           <span class="ct-change" data-ct="change24h" data-ct-tone="changeTone"></span>
           <span class="ct-muted" style="font-size:11px;">24h</span>
         </div>
         <svg class="ct-spark" data-ct-spark viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="$CAIN price over the last 24 hours" style="margin-top:8px;"></svg>
       </div>
       <div class="ct-widget-stats">
-        <div><div class="ct-mini-label">Market cap</div><div class="ct-val" data-ct="mcapCompact">—</div></div>
-        <div><div class="ct-mini-label">Holders</div><div class="ct-val" data-ct="holders">—</div></div>
-        <div><div class="ct-mini-label">Fees earnt</div><div class="ct-val" data-ct="feesSolUnit">—</div></div>
+        <div><div class="ct-mini-label">Market cap</div><div class="ct-val" data-ct="mcapCompact">-</div></div>
+        <div><div class="ct-mini-label">Holders</div><div class="ct-val" data-ct="holders">-</div></div>
+        <div><div class="ct-mini-label">Fees earnt</div><div class="ct-val" data-ct="feesSolUnit">-</div></div>
       </div>
       <div class="ct-widget-actions">
         <a class="ct-btn ct-btn-green" data-ct-show="notPre" data-ct-href="pumpfunHref" href="https://pump.fun/coin/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump" target="_blank" rel="noopener">Buy $CAIN</a>
@@ -1046,7 +1046,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       {id:1,href:'/sp500lp.html',bg:'#000',img:'https://i.postimg.cc/P5zN3JyD/spyx-usdc-sw-ap-200x200.png',alt:'Alpha',name:'Alpha',cat:'Diversified Index',desc:"Cain’s flagship real-world yield vault, providing passive exposure to a diversified portfolio of Cain’s top yield-generating assets"}
     ];var ct=document.getElementById('featured-cards');cards.forEach(function(c){
       var a=document.createElement('a');a.className='featured-card';a.id='pool-card-'+c.id;a.href=c.href;a.style.cssText='text-decoration:none;color:inherit;display:block;';
-      a.innerHTML='<div class="liquidGlass-effect"></div><div class="liquidGlass-tint"></div><div class="liquidGlass-shine"></div><div class="liquidGlass-content"><div class="vault-header"><div class="vault-icon" style="background:'+c.bg+'"><img src="'+c.img+'" alt="'+c.alt+'" /></div><div><div class="vault-name">'+c.name+'</div><div class="vault-cat">'+c.cat+'</div></div></div><div class="vault-desc">'+c.desc+'</div><div class="vault-stats"><div class="vs-item"><label>APR</label><div class="vs-val green" id="pool-'+c.id+'-apr">—</div></div><div class="vs-item"><label>TVL</label><div class="vs-val" id="pool-'+c.id+'-tvl">—</div></div></div><div style="display:flex;gap:16px;margin-top:10px;padding-top:8px;"><span style="font-size:11px;color:#555;">Fees 7d: <span id="pool-'+c.id+'-fee7d" style="color:#999;">—</span></span><span style="font-size:11px;color:#555;">Vol 24h: <span id="pool-'+c.id+'-vol" style="color:#999;">—</span></span></div><div id="pool-'+c.id+'-meta" style="font-size:10px;color:#3a3a3a;margin-top:14px;letter-spacing:0.04em;">Loading live data…</div></div>';
+      a.innerHTML='<div class="liquidGlass-effect"></div><div class="liquidGlass-tint"></div><div class="liquidGlass-shine"></div><div class="liquidGlass-content"><div class="vault-header"><div class="vault-icon" style="background:'+c.bg+'"><img src="'+c.img+'" alt="'+c.alt+'" /></div><div><div class="vault-name">'+c.name+'</div><div class="vault-cat">'+c.cat+'</div></div></div><div class="vault-desc">'+c.desc+'</div><div class="vault-stats"><div class="vs-item"><label>APR</label><div class="vs-val green" id="pool-'+c.id+'-apr">-</div></div><div class="vs-item"><label>TVL</label><div class="vs-val" id="pool-'+c.id+'-tvl">-</div></div></div><div style="display:flex;gap:16px;margin-top:10px;padding-top:8px;"><span style="font-size:11px;color:#555;">Fees 7d: <span id="pool-'+c.id+'-fee7d" style="color:#999;">-</span></span><span style="font-size:11px;color:#555;">Vol 24h: <span id="pool-'+c.id+'-vol" style="color:#999;">-</span></span></div><div id="pool-'+c.id+'-meta" style="font-size:10px;color:#3a3a3a;margin-top:14px;letter-spacing:0.04em;">Loading live data…</div></div>';
       ct.appendChild(a);
     });})();
     </script>
@@ -1075,7 +1075,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
           var ds=r.dots.map(function(d){return '<div class="ad" style="background:'+d.bg+';color:'+d.c+';">'+d.l+'</div>';}).join('')+(r.pill?'<span class="count-pill">'+r.pill+'</span>':'');
           var tr=document.createElement('tr');tr.setAttribute('data-pool-index',r.i);
           if(r.pool){tr.style.cursor='pointer';tr.addEventListener('click',function(){location.href='/vault?pool='+r.pool;});}
-          tr.innerHTML='<td><div class="row-flex"><div class="row-logo '+r.cls+'">'+r.letter+'</div><div><div class="rv-name" id="row-'+r.i+'-name">'+r.name+'</div><div class="rv-cat">'+r.cat+'</div></div></div></td><td><span class="token-badge" id="row-'+r.i+'-token">'+r.token+'</span></td><td><span class="apy-plain" id="row-'+r.i+'-apy">—</span></td><td class="tvl-val" id="row-'+r.i+'-tvl">—</td><td><div class="asset-dots">'+ds+'</div></td><td><div class="nets"><div class="nd nd-pu">S</div></div></td><td><div class="nets"><div class="nd nd-gr">☁</div></div></td>';
+          tr.innerHTML='<td><div class="row-flex"><div class="row-logo '+r.cls+'">'+r.letter+'</div><div><div class="rv-name" id="row-'+r.i+'-name">'+r.name+'</div><div class="rv-cat">'+r.cat+'</div></div></div></td><td><span class="token-badge" id="row-'+r.i+'-token">'+r.token+'</span></td><td><span class="apy-plain" id="row-'+r.i+'-apy">-</span></td><td class="tvl-val" id="row-'+r.i+'-tvl">-</td><td><div class="asset-dots">'+ds+'</div></td><td><div class="nets"><div class="nd nd-pu">S</div></div></td><td><div class="nets"><div class="nd nd-gr">☁</div></div></td>';
           tb.appendChild(tr);
         });})();
         </script>
@@ -1273,13 +1273,13 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 (function () {
   var POOLS_PROXY = 'https://infofetchworker.doffecul.workers.dev';
 
-  // Featured cards — fetched separately via /pool?id= (same as vault pages)
+  // Featured cards - fetched separately via /pool?id= (same as vault pages)
   var FEATURED_POOLS = [
     { id: '9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq', card: 0 }, // solusdcvault
     { id: '27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy', card: 1 }, // sp500lp
   ];
 
-  // Table rows [2]..[9] — fetched via /pools?ids= batch endpoint
+  // Table rows [2]..[9] - fetched via /pools?ids= batch endpoint
   var POOL_IDS = [
     'DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX', // row 2
     'Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa', // row 3
@@ -1323,11 +1323,11 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       setText('pool-' + i + '-meta', 'Live data unavailable · check console');
       return;
     }
-    setText('pool-' + i + '-apr', pool.apr ? pool.apr + '%' : '—');
+    setText('pool-' + i + '-apr', pool.apr ? pool.apr + '%' : ' - ');
     var tvl = fmtUSD(pool.tvl);
     if (tvl) setText('pool-' + i + '-tvl', tvl);
-    setText('pool-' + i + '-fee7d', fmtUSD(pool.fee7d) || '—');
-    setText('pool-' + i + '-vol', fmtUSD(pool.volume24h) || '—');
+    setText('pool-' + i + '-fee7d', fmtUSD(pool.fee7d) || ' - ');
+    setText('pool-' + i + '-vol', fmtUSD(pool.volume24h) || ' - ');
     var pair = pairOf(pool);
     setText('pool-' + i + '-meta',
       (pair ? pair + ' · ' : '') + 'Live data via Byreal · click to open vault');
@@ -1353,10 +1353,10 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     } else if (pool.feeTier) {
       setText('row-' + i + '-apy', pool.feeTier);
     } else {
-      setText('row-' + i + '-apy', '—');
+      setText('row-' + i + '-apy', ' - ');
     }
     var tvl = fmtUSD(pool.tvl);
-    setText('row-' + i + '-tvl', tvl || '—');
+    setText('row-' + i + '-tvl', tvl || ' - ');
   }
 
   // ── Featured cards: fetch each pool individually via /pool?id= ──
@@ -1542,7 +1542,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 </script>
 <script id="cain-token-js">
 /* ============================================================================
- * $CAIN live data — runs entirely in the browser, no backend and no API keys.
+ * $CAIN live data - runs entirely in the browser, no backend and no API keys.
  * ----------------------------------------------------------------------------
  * Same keyless sources the rest of the site already uses:
  *   • Solana reads   → WalletConnect public RPC (same WC_RPC as the wallet
@@ -1814,7 +1814,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 
   /* Claims and dev buys/sells. Fee claims are signed by the coin's creator,
      so scanning the creator's (and the dev wallet's) own transactions is a
-     short list — not every trade. Progress is cached in this browser. */
+     short list - not every trade. Progress is cached in this browser. */
   function scanKey() { return 'cain_ct_scan_v1:' + CFG.mint; }
   function scanWallets() {
     if (!S.addr || !S.addr.vault) return Promise.resolve();
@@ -1941,9 +1941,9 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 
   /* ── Formatting ─────────────────────────────────────────────────────── */
   function fx(v, dp) { return Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
-  function usd(v, dp) { return isNum(v) ? '$' + fx(v, dp == null ? 2 : dp) : '—'; }
+  function usd(v, dp) { return isNum(v) ? '$' + fx(v, dp == null ? 2 : dp) : ' - '; }
   function usdK(v) {
-    if (!isNum(v)) return '—';
+    if (!isNum(v)) return ' - ';
     var a = Math.abs(v);
     if (a >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
     if (a >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
@@ -1951,22 +1951,22 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     return '$' + v.toFixed(2);
   }
   function tiny(v, pre) {
-    if (!isNum(v)) return '—';
+    if (!isNum(v)) return ' - ';
     if (v >= 1) return (pre || '') + fx(v, 2);
     if (v === 0) return (pre || '') + '0';
     return (pre || '') + v.toFixed(Math.min(12, Math.max(4, Math.ceil(-Math.log10(v)) + 3)));
   }
-  function sol(v, dp) { return isNum(v) ? fx(v, dp == null ? 3 : dp) + ' SOL' : '—'; }
-  function int(v) { return isNum(v) ? Math.round(v).toLocaleString('en-US') : '—'; }
+  function sol(v, dp) { return isNum(v) ? fx(v, dp == null ? 3 : dp) + ' SOL' : ' - '; }
+  function int(v) { return isNum(v) ? Math.round(v).toLocaleString('en-US') : ' - '; }
   function kfmt(v) {
-    if (!isNum(v)) return '—';
+    if (!isNum(v)) return ' - ';
     var a = Math.abs(v);
     if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
     if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
     if (a >= 1e3) return (v / 1e3).toFixed(1) + 'K';
     return String(Math.round(v));
   }
-  function pct(v, dp) { return isNum(v) ? fx(v, dp == null ? 1 : dp) + '%' : '—'; }
+  function pct(v, dp) { return isNum(v) ? fx(v, dp == null ? 1 : dp) + '%' : ' - '; }
   function ago(ms) {
     if (!ms) return '';
     var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
@@ -2006,13 +2006,13 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       updatedLine: S.lastOkAt ? 'Numbers refresh every 20 seconds, read straight from Solana. Updated ' + ago(S.lastOkAt) + '.' : 'Connecting to live data…',
 
       priceUsd: tiny(n.priceUsd, '$'),
-      priceSol: isNum(n.priceSol) ? tiny(n.priceSol) + ' SOL' : '—',
+      priceSol: isNum(n.priceSol) ? tiny(n.priceSol) + ' SOL' : ' - ',
       change24h: isNum(n.change) ? (n.change >= 0 ? '▲ ' : '▼ ') + fx(Math.abs(n.change), 1) + '%' : '',
       change24hLong: isNum(n.change) ? (n.change >= 0 ? '▲ ' : '▼ ') + fx(Math.abs(n.change), 1) + '% · 24h' : '',
       changeTone: isNum(n.change) ? (n.change >= 0 ? 'up' : 'down') : '',
       hasChange: isNum(n.change),
 
-      mcapUsd: isNum(n.mcapUsd) ? usd(n.mcapUsd, 0) : '—',
+      mcapUsd: isNum(n.mcapUsd) ? usd(n.mcapUsd, 0) : ' - ',
       mcapCompact: usdK(n.mcapUsd),
       ath: usdK(n.athUsd),
       athWhen: isNum(n.athAt) && n.athUsd ? 'market cap · ' + day(n.athAt) : 'market cap',
@@ -2021,11 +2021,11 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       holders: int(n.holders),
       top10: pct(n.top10),
 
-      feesSol: isNum(n.feesSol) ? fx(n.feesSol, 3) : '—',
+      feesSol: isNum(n.feesSol) ? fx(n.feesSol, 3) : ' - ',
       feesSolUnit: sol(n.feesSol),
       feesUsdApprox: isNum(n.feesUsd) ? '≈ ' + usd(n.feesUsd) : '',
       fees24hLine: isNum(n.fees24Sol) ? '≈ +' + sol(n.fees24Sol) + ' in the last 24h' : '',
-      fees24hSol: isNum(n.fees24Sol) ? '≈ ' + sol(n.fees24Sol) : '—',
+      fees24hSol: isNum(n.fees24Sol) ? '≈ ' + sol(n.fees24Sol) : ' - ',
       fees24hUsd: isNum(n.fees24Usd) ? '≈ ' + usd(n.fees24Usd) + ' · 0.30% of 24h volume' : '0.30% of every trade on the curve',
       claimedSol: sol(n.claimedSol),
       unclaimedSol: sol(n.unclaimedSol),
@@ -2045,8 +2045,8 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       devPctLine: pct(n.devPct, 2) + ' of supply',
       devBought: int(n.devBought),
       devSold: int(n.devSold),
-      devSells: isNum(n.devSells) ? n.devSells + (n.devSells === 1 ? ' sell' : ' sells') : '—',
-      devSellCount: isNum(n.devSells) ? String(n.devSells) : '—',
+      devSells: isNum(n.devSells) ? n.devSells + (n.devSells === 1 ? ' sell' : ' sells') : ' - ',
+      devSellCount: isNum(n.devSells) ? String(n.devSells) : ' - ',
       devSellTone: isNum(n.devSells) ? (n.devSells === 0 ? 'up' : 'down') : '',
 
       hasLastTrade: !!n.lastTrade,
@@ -2056,7 +2056,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 
       mint: CFG.mint, mintShort: short(CFG.mint),
       dev: CFG.dev, devShort: short(CFG.dev),
-      vault: a.vault || '—', curveAddr: a.curve || '—',
+      vault: a.vault || ' - ', curveAddr: a.curve || ' - ',
       creatorMismatch: !!(a.creator && a.creator !== CFG.dev),
 
       pumpfunHref: pf, profileHref: CFG.profile,
@@ -2161,7 +2161,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     this.draw();
   };
   FeesChart.prototype.fmt = function (v) {
-    return this.unit === 'usd' ? (isNum(S.solUsd) ? usd(v * S.solUsd) : '—') : sol(v);
+    return this.unit === 'usd' ? (isNum(S.solUsd) ? usd(v * S.solUsd) : ' - ') : sol(v);
   };
   FeesChart.prototype.draw = function () {
     var pts = this.points, n = pts.length;

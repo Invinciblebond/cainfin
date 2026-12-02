@@ -11,6 +11,7 @@
 //
 // Routes (GET only):
 //   GET /home-feed/new?pageToken=..&chain=..   -> frontend-api-v3.pump.fun/home-feed/new
+//   GET /coins?offset&limit&sort&order&includeNsfw, GET /coins/currently-live?offset&limit&includeNsfw -> same paths (Airdrop scanner)
 //   GET /callout/:id                           -> frontend-api-v3.pump.fun/callout/:id
 //   GET /callout/list/:id?limit=..&sortBy=..&sortOrder=..
 //                                              -> frontend-api-v3.pump.fun/callout/list/:id
@@ -175,6 +176,23 @@ export default {
         }
         const qs = out.toString(); // URLSearchParams URL-encodes values
         return proxy(`${UPSTREAM}/home-feed/new${qs ? `?${qs}` : ''}`, origin);
+      }
+
+      // ─── GET /coins and /coins/currently-live (Airdrop scanner) ──
+      if (path === '/coins' || path === '/coins/currently-live') {
+        const out = new URLSearchParams();
+        for (const k of ['offset', 'limit']) {
+          const v = q.get(k);
+          if (v !== null && v !== '') { if (!/^[0-9]{1,4}$/.test(v)) return json({ error: 'Invalid ' + k }, 400, origin); out.set(k, v); }
+        }
+        const sort = q.get('sort');
+        if (sort !== null && sort !== '') { if (!/^[a-z_]{2,40}$/.test(sort)) return json({ error: 'Invalid sort' }, 400, origin); out.set('sort', sort); }
+        const order = q.get('order');
+        if (order !== null && order !== '') { if (!SORT_ORDER.has(order)) return json({ error: 'Invalid order' }, 400, origin); out.set('order', order); }
+        const nsfw = q.get('includeNsfw');
+        if (nsfw !== null && nsfw !== '') { if (nsfw !== 'true' && nsfw !== 'false') return json({ error: 'Invalid includeNsfw' }, 400, origin); out.set('includeNsfw', nsfw); }
+        const qs = out.toString();
+        return proxy(`${UPSTREAM}${path}${qs ? `?${qs}` : ''}`, origin);
       }
 
       // ─── GET /callout/list/:id ───────────────────────────────────

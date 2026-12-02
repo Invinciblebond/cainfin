@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * build-blog.js — Cain Finance blog manifest generator
+ * build-blog.js - Cain Finance blog manifest generator
  * ----------------------------------------------------
  * Scans blog/posts/*.md, reads the YAML-ish frontmatter at the top of each
  * file, and writes blog/posts.json (sorted newest-first). The blog index and

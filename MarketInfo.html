@@ -3,15 +3,15 @@
 <link rel="apple-touch-icon" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Cain — Market Info</title>
+<title>Cain - Market Info</title>
 <meta property="og:url" content="https://cain.finance/MarketInfo">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cain Finance">
-<meta property="og:title" content="Cain — Market Info">
+<meta property="og:title" content="Cain - Market Info">
 <meta property="og:description" content="Crypto prices, Solana TVL, stablecoin float and the largest Polymarket wallets.">
 <meta property="og:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cain — Market Info">
+<meta name="twitter:title" content="Cain - Market Info">
 <meta name="twitter:description" content="Crypto prices, Solana TVL, stablecoin float and the largest Polymarket wallets.">
 <meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <link rel="canonical" href="https://cain.finance/MarketInfo">
@@ -60,14 +60,14 @@
 <body class="h-full font-sans">
 <div class="app-shell">
 
-<!-- Sidebar: shared markup lives in /js/sidebar.js — edit that one file to update every page. -->
+<!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
 <main class="cain-main dot-grid">
 
   <header class="cain-topbar">
     <div style="flex:1;">
-      <span class="src-tag" id="updated-at">—</span>
+      <span class="src-tag" id="updated-at">-</span>
     </div>
     <div class="cain-topbar-actions">
       <button class="btn" id="refresh-btn" style="padding:7px 14px;font-size:12px;">Refresh</button>
@@ -82,7 +82,7 @@
       <div class="page-head">
         <div>
           <h2 class="page-title">Market Info</h2>
-          <p class="page-sub">Prices, Solana TVL, stablecoin float and the largest Polymarket wallets — all read live in your browser.</p>
+          <p class="page-sub">Prices, Solana TVL, stablecoin float and the largest Polymarket wallets - all read live in your browser.</p>
         </div>
       </div>
 
@@ -108,13 +108,13 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
           <div>
             <div class="stat-label">Current TVL</div>
-            <div class="stat-value num" id="tvl-now">—</div>
-            <div class="stat-sub" id="tvl-chg">—</div>
+            <div class="stat-value num" id="tvl-now">-</div>
+            <div class="stat-sub" id="tvl-chg">-</div>
           </div>
           <div style="text-align:right;">
             <div class="stat-label">Peak in range</div>
-            <div class="stat-value num" style="font-size:18px;" id="tvl-peak">—</div>
-            <div class="stat-sub" id="tvl-peak-date">—</div>
+            <div class="stat-value num" style="font-size:18px;" id="tvl-peak">-</div>
+            <div class="stat-sub" id="tvl-peak-date">-</div>
           </div>
         </div>
         <div class="chart-box"><canvas id="tvl-chart"></canvas></div>
@@ -129,12 +129,12 @@
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
               <div>
                 <div class="stat-label">Total float</div>
-                <div class="stat-value num" id="stable-total">—</div>
-                <div class="stat-sub" id="stable-chg">—</div>
+                <div class="stat-value num" id="stable-total">-</div>
+                <div class="stat-sub" id="stable-chg">-</div>
               </div>
               <div style="text-align:right;">
                 <div class="stat-label">Assets</div>
-                <div class="stat-value num" style="font-size:18px;" id="stable-count">—</div>
+                <div class="stat-value num" style="font-size:18px;" id="stable-count">-</div>
               </div>
             </div>
             <div class="table-scroll">
@@ -201,7 +201,7 @@
           </div>
         </div>
         <div class="site-footer-base">
-          <span>Cain Finance — LP yield aggregator on Solana.</span>
+          <span>Cain Finance - LP yield aggregator on Solana.</span>
           <a href="/faucet" style="display:inline;">Faucet</a>
         </div>
       </footer>
@@ -220,7 +220,7 @@
   var tvlSeries = [], tvlChart = null, rangeDays = 365;
 
   function usd(n, dp) {
-    if (n == null || isNaN(n)) return '—';
+    if (n == null || isNaN(n)) return ' - ';
     var a = Math.abs(n);
     if (a >= 1e12) return '$' + (n / 1e12).toFixed(dp == null ? 2 : dp) + 'T';
     if (a >= 1e9)  return '$' + (n / 1e9).toFixed(dp == null ? 2 : dp) + 'B';
@@ -229,10 +229,10 @@
     return '$' + n.toFixed(2);
   }
   function price(n) {
-    if (n == null || isNaN(n)) return '—';
+    if (n == null || isNaN(n)) return ' - ';
     return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n < 10 ? 4 : 2, maximumFractionDigits: n < 10 ? 4 : 2 });
   }
-  function signed(n) { return (n == null || isNaN(n)) ? '—' : (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
+  function signed(n) { return (n == null || isNaN(n)) ? ' - ' : (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
 
@@ -256,7 +256,7 @@
         '</div>';
     });
 
-    /* Tokenised gold stands in for spot XAU — real metal feeds are all gated. */
+    /* Tokenised gold stands in for spot XAU - real metal feeds are all gated. */
     if (gold) {
       var gch = parseFloat(gold.priceChangePercent);
       html += '' +
@@ -371,7 +371,7 @@
       return '<tr>' +
         '<td style="color:#fff;font-weight:500;">' + esc(r.symbol) + '</td>' +
         '<td class="t-right num">' + usd(r.cur) + '</td>' +
-        '<td class="t-right num ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? '—' : signed(d)) + '</td>' +
+        '<td class="t-right num ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? ' - ' : signed(d)) + '</td>' +
       '</tr>';
     }).join('');
   }
@@ -393,7 +393,7 @@
     }).join('');
   }
 
-  /* ── Load — every feed fires in parallel, each cached by CainData ─────── */
+  /* ── Load - every feed fires in parallel, each cached by CainData ─────── */
   function load() {
     document.getElementById('updated-at').textContent = 'Loading…';
 
@@ -413,7 +413,7 @@
 
       if (tvl && tvl.length) { tvlSeries = tvl; renderTvl(); }
       else {
-        document.getElementById('tvl-now').textContent = '—';
+        document.getElementById('tvl-now').textContent = ' - ';
         document.getElementById('tvl-chg').textContent = 'TVL data unavailable';
       }
 
@@ -433,7 +433,7 @@
       document.querySelectorAll('.range-btn').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
       rangeDays = Number(b.dataset.days);
-      renderTvl();   /* redraw from the series already in memory — no refetch */
+      renderTvl();   /* redraw from the series already in memory - no refetch */
     });
   });
   document.getElementById('refresh-btn').addEventListener('click', function () {

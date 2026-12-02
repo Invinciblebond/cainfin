@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cain Finance — Blog</title>
+<title>Cain Finance - Blog</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Cain Finance blog post.">
 <meta property="og:type" content="article">
@@ -262,7 +262,7 @@ function mdToHtml(md){
   let cats = Array.isArray(meta.categories) ? meta.categories : (meta.categories ? [meta.categories] : (post && post.categories) || []);
   const thumb = meta.thumbnail || (post && post.thumbnail) || '';
 
-  document.title = `${title} — Cain Finance`;
+  document.title = `${title} - Cain Finance`;
 
   const catHtml = cats.map(c=>`<span class="pc-cat">${esc(c)}</span>`).join('');
   const bylineParts = [author?`<strong>${esc(author)}</strong>`:'', fmtDate(date)].filter(Boolean).join('<span class="byline-dot"></span>');

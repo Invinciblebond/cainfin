@@ -1,4 +1,4 @@
-# Cain Finance Blog — how to post
+# Cain Finance Blog - how to post
 
 The blog is fully static. A post is just one Markdown file. To publish, add the
 file, regenerate the manifest, and push.
@@ -22,7 +22,7 @@ file, regenerate the manifest, and push.
    ---
 
    Your article body here. Use **bold**, _italic_, [links](https://cain.finance),
-   ## headings, lists, > quotes, `code`, tables — all standard Markdown.
+   ## headings, lists, > quotes, `code`, tables - all standard Markdown.
    ```
 
    | Field      | Required | Notes                                              |
@@ -62,5 +62,5 @@ file, regenerate the manifest, and push.
 
 - Thumbnails are loaded by URL (e.g. a postimg/imgur/CDN link). If the link
   breaks, the card falls back to a styled gold placeholder automatically.
-- `blog/posts.json` is generated — don't hand-edit it; just run the script.
+- `blog/posts.json` is generated - don't hand-edit it; just run the script.
 - No build server is required; the script just rewrites one JSON file locally.

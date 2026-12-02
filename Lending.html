@@ -3,26 +3,26 @@
 <link rel="apple-touch-icon" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Cain — Lending</title>
+<title>Cain - Lending</title>
 <meta property="og:url" content="https://cain.finance/Lending">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cain Finance">
-<meta property="og:title" content="Cain — Lending">
-<meta property="og:description" content="Lend and borrow on Solana via Jupiter Lend — powered by Cain.">
+<meta property="og:title" content="Cain - Lending">
+<meta property="og:description" content="Lend and borrow on Solana via Jupiter Lend - powered by Cain.">
 <meta property="og:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cain — Lending">
-<meta name="twitter:description" content="Lend and borrow on Solana via Jupiter Lend — powered by Cain.">
+<meta name="twitter:title" content="Cain - Lending">
+<meta name="twitter:description" content="Lend and borrow on Solana via Jupiter Lend - powered by Cain.">
 <meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <link rel="canonical" href="https://cain.finance/Lending">
-<meta name="description" content="Lend and borrow on Solana via Jupiter Lend — powered by Cain.">
+<meta name="description" content="Lend and borrow on Solana via Jupiter Lend - powered by Cain.">
 <meta name="theme-color" content="#060606">
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <!-- Wallet Adapter widget styles -->
 <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
-<!-- @solana/web3.js — deserialize + sign lend transactions (no Connection) -->
+<!-- @solana/web3.js - deserialize + sign lend transactions (no Connection) -->
 <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
 <script>window.solanaWeb3 = solanaWeb3;</script>
 <!-- Lend engine -->
@@ -250,7 +250,7 @@
 <div class="app-shell">
 
 <!-- ══ SIDEBAR ══ -->
-<!-- Sidebar: shared markup lives in /js/sidebar.js — edit that one file to update every page. -->
+<!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
 <!-- ══ MAIN ══ -->
@@ -298,7 +298,7 @@
       <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:26px;">
         <div>
           <h2 style="font-size:26px; font-weight:700; letter-spacing:-0.5px; margin:0 0 6px;">Lending</h2>
-          <p style="font-size:12px; color:#555; margin:0;">Earn yield on deposits or borrow against collateral — powered by <span style="color:#888; font-weight:500;">Jupiter Lend</span>.</p>
+          <p style="font-size:12px; color:#555; margin:0;">Earn yield on deposits or borrow against collateral - powered by <span style="color:#888; font-weight:500;">Jupiter Lend</span>.</p>
         </div>
         <div class="lend-tabs">
           <button class="lend-tab active" id="tab-earn" onclick="switchTab('earn')">Earn</button>
@@ -372,19 +372,19 @@
   <div class="lend-modal-inner">
     <button class="lm-close" onclick="closeLendModal()">✕</button>
     <div class="lm-title" id="lm-title">Deposit</div>
-    <div class="lm-sub" id="lm-sub">—</div>
+    <div class="lm-sub" id="lm-sub">-</div>
 
     <div class="amount-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <span style="font-size:11px; color:#444; text-transform:uppercase; letter-spacing:0.07em;" id="lm-amount-label">Amount</span>
         <span style="font-size:11px; color:#444;">
           <button class="max-btn" onclick="lmSetMax()">MAX</button>
-          <span style="margin-left:6px;">Avail: <span id="lm-avail" style="color:#666;">—</span></span>
+          <span style="margin-left:6px;">Avail: <span id="lm-avail" style="color:#666;">-</span></span>
         </span>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         <input id="lm-input" type="number" placeholder="0.00" oninput="lmValidate()">
-        <span style="font-size:14px; font-weight:600; color:#888; flex-shrink:0;" id="lm-symbol">—</span>
+        <span style="font-size:14px; font-weight:600; color:#888; flex-shrink:0;" id="lm-symbol">-</span>
       </div>
       <div style="margin-top:6px; font-size:12px; color:#3a3a3a;" id="lm-usd">$0.00</div>
     </div>
@@ -402,7 +402,7 @@
 
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
-// Cain Lending page — UI layer over window.cainLend (js/lend.js)
+// Cain Lending page - UI layer over window.cainLend (js/lend.js)
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ── Shell helpers ──
@@ -502,7 +502,7 @@ function renderEarnPositions() {
     emptyEl.style.display = ''; tableEl.style.display = 'none'; return;
   }
   if (!active.length) {
-    emptyEl.textContent = 'No deposits yet — pick a market below to start earning';
+    emptyEl.textContent = 'No deposits yet - pick a market below to start earning';
     emptyEl.style.display = ''; tableEl.style.display = 'none'; return;
   }
   const body = document.getElementById('earn-positions-body');
@@ -571,7 +571,7 @@ function renderBorrowPositions() {
     emptyEl.style.display = ''; tableEl.style.display = 'none'; return;
   }
   if (!active.length) {
-    emptyEl.textContent = 'No borrow positions — open one from the markets below';
+    emptyEl.textContent = 'No borrow positions - open one from the markets below';
     emptyEl.style.display = ''; tableEl.style.display = 'none'; return;
   }
   const body = document.getElementById('borrow-positions-body');
@@ -609,8 +609,8 @@ async function loadMarkets() {
     renderEarnMarkets();
     renderBorrowMarkets();
   } catch (e) {
-    document.getElementById('earn-markets-loading').textContent = 'Failed to load markets — ' + e.message;
-    document.getElementById('borrow-markets-loading').textContent = 'Failed to load vaults — ' + e.message;
+    document.getElementById('earn-markets-loading').textContent = 'Failed to load markets - ' + e.message;
+    document.getElementById('borrow-markets-loading').textContent = 'Failed to load vaults - ' + e.message;
   }
 }
 
@@ -778,7 +778,7 @@ async function openBorrowModal(vaultIdx, positionId, mode) {
     title: m.title,
     sub: `${v.supplyToken.uiSymbol || v.supplyToken.symbol} / ${v.borrowToken.uiSymbol || v.borrowToken.symbol} · ${pos ? 'Position #' + pos.id : 'New position'}`,
     symbol: sym,
-    availUi: availUi || '—',
+    availUi: availUi || ' - ',
     price: Number(tok.price || 0),
     details: `
       <div class="lm-detail"><span>Max LTV</span><span class="val">${ltvPct(v.collateralFactor).toFixed(0)}%</span></div>
@@ -786,7 +786,7 @@ async function openBorrowModal(vaultIdx, positionId, mode) {
       <div class="lm-detail"><span>Borrow rate</span><span class="val" style="color:#f87171;">${ratePct(v.borrowRate).toFixed(2)}%</span></div>
       ${mode === 'borrow' ? `<div class="lm-detail"><span>Minimum borrow</span><span class="val">${minBorrowUi} ${esc(v.borrowToken.uiSymbol || v.borrowToken.symbol)}</span></div>` : ''}`,
     note: [
-      isWsol && mode === 'depositCol' ? 'This vault uses wrapped SOL — your SOL is wrapped automatically first (one extra signature).' : '',
+      isWsol && mode === 'depositCol' ? 'This vault uses wrapped SOL - your SOL is wrapped automatically first (one extra signature).' : '',
       mode === 'repay' ? 'Repaying your full debt clears interest dust automatically.' : '',
       mode === 'withdrawCol' ? 'Withdrawing your full collateral closes out the position (debt must be repaid first).' : '',
     ].filter(Boolean).join('<br>'),
@@ -851,7 +851,7 @@ async function lmSubmit() {
       });
       sig = res.signature;
       const verb = { depositCol: 'Deposited', borrow: 'Borrowed', repay: 'Repaid', withdrawCol: 'Withdrew' }[c.mode];
-      label = `${verb} ${amount} — position #${res.nftId ?? c.positionId}`;
+      label = `${verb} ${amount} - position #${res.nftId ?? c.positionId}`;
     }
 
     window.cainLend.record({ label, sig });

@@ -3,25 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cain Finance — Shop</title>
+<title>Cain Finance - Shop</title>
 <meta property="og:url" content="https://cain.finance/shop">
 <meta property="og:site_name" content="Cain Finance">
 <meta name="twitter:description" content="Support Cain Finance and unlock perks: free swaps, Discord roles, and supporter tags.">
 <link rel="canonical" href="https://cain.finance/shop">
 <meta name="description" content="Support Cain Finance and unlock perks: free swaps, Discord roles, and supporter tags.">
-<meta property="og:title" content="Cain Finance — Shop">
+<meta property="og:title" content="Cain Finance - Shop">
 <meta property="og:description" content="Support Cain Finance and unlock perks: free swaps, Discord roles, and supporter tags.">
 <meta property="og:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cain Finance — Shop">
+<meta name="twitter:title" content="Cain Finance - Shop">
 <meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <link rel="icon" type="image/png" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/blog/blog.css">
-<!-- @solana/web3.js — for VersionedTransaction / SystemProgram.transfer (same as byreal.html) -->
+<!-- @solana/web3.js - for VersionedTransaction / SystemProgram.transfer (same as byreal.html) -->
 <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
 <script>window.solanaWeb3 = solanaWeb3;</script>
 <style>
@@ -154,7 +154,7 @@
 <header class="hero-wrap" style="text-align:center;">
   <span class="eyebrow" style="margin-left:auto;margin-right:auto;"><span class="eyebrow-dot"></span>Support Cain</span>
   <h1 class="hero-title">Back the protocol. <em>Unlock perks.</em></h1>
-  <p class="hero-sub" style="margin-left:auto;margin-right:auto;">Support Cain Finance with a one-time contribution and unlock free swaps, Discord roles, and supporter status. Paid on-chain — straight from your wallet.</p>
+  <p class="hero-sub" style="margin-left:auto;margin-right:auto;">Support Cain Finance with a one-time contribution and unlock free swaps, Discord roles, and supporter status. Paid on-chain - straight from your wallet.</p>
 </header>
 
 <!-- TIERS -->
@@ -295,7 +295,7 @@ addEventListener('scroll', () => {
 
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
-//  Cain Shop — on-chain payment
+//  Cain Shop - on-chain payment
 //  Uses the SAME transfer method as byreal.html:
 //   detectWallet → /api/blockhash → SystemProgram.transfer → signAllTransactions
 //   → /api/send-fee-tx → /api/verify-tx
@@ -457,10 +457,10 @@ addEventListener('scroll', () => {
       } catch (_) {}
       await new Promise(res => setTimeout(res, 1500));
     }
-    return null; // unknown — still likely indexing
+    return null; // unknown - still likely indexing
   }
 
-  // ── Buy flow — the SAME send method as byreal.html's fee transfer ──
+  // ── Buy flow - the SAME send method as byreal.html's fee transfer ──
   window.buyTier = async function (tierKey) {
     if (busy) return;
     const tier = TIERS[tierKey];
@@ -538,7 +538,7 @@ addEventListener('scroll', () => {
       showModal('success', 'Payment received', 'Thank you for supporting Cain! Your ' + tier.label + ' tier is confirmed. Join the Discord to claim your perks.', { signature });
     } catch (e) {
       const msg = (e && e.message) ? e.message : String(e);
-      // user-rejected is common — make it friendly
+      // user-rejected is common - make it friendly
       if (/reject|denied|cancel/i.test(msg)) {
         showModal('error', 'Cancelled', 'You cancelled the transaction. No funds were sent.');
       } else {

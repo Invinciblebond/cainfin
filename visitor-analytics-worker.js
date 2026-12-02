@@ -1,5 +1,5 @@
 /**
- * Cain Finance — visitor analytics relay worker
+ * Cain Finance - visitor analytics relay worker
  *
  * Receives beacons from /js/visit-beacon.js, enriches them with the
  * server-side signals the browser cannot see (real IP, Cloudflare geo/ASN,
@@ -126,11 +126,11 @@ function buildEmbed(p, request) {
 
   // ---- network / location -------------------------------------------------
   push(fields, 'IP', code(ip), true);
-  push(fields, 'Location', geo || '—', true);
+  push(fields, 'Location', geo || ' - ', true);
   push(
     fields,
     'Coords',
-    cf.latitude && cf.longitude ? `${cf.latitude}, ${cf.longitude}` : '—',
+    cf.latitude && cf.longitude ? `${cf.latitude}, ${cf.longitude}` : ' - ',
     true
   );
   push(
@@ -140,14 +140,14 @@ function buildEmbed(p, request) {
       ? `${cf.asOrganization} (AS${cf.asn || '?'})`
       : cf.asn
       ? `AS${cf.asn}`
-      : '—',
+      : ' - ',
     true
   );
-  push(fields, 'Edge / Proto', `${cf.colo || '—'} · ${cf.httpProtocol || '—'}`, true);
+  push(fields, 'Edge / Proto', `${cf.colo || ' - '} · ${cf.httpProtocol || ' - '}`, true);
   push(
     fields,
     'TLS / RTT',
-    `${cf.tlsVersion || '—'}${cf.clientTcpRtt != null ? ' · ' + cf.clientTcpRtt + 'ms' : ''}`,
+    `${cf.tlsVersion || ' - '}${cf.clientTcpRtt != null ? ' · ' + cf.clientTcpRtt + 'ms' : ''}`,
     true
   );
 
@@ -156,12 +156,12 @@ function buildEmbed(p, request) {
   push(
     fields,
     'Visitor time',
-    `${p.localTime || '—'}${p.tz ? '\n' + p.tz : ''}${
+    `${p.localTime || ' - '}${p.tz ? '\n' + p.tz : ''}${
       p.tzOffset != null ? ' (UTC' + fmtOffset(p.tzOffset) + ')' : ''
     }`,
     true
   );
-  push(fields, 'CF timezone', cf.timezone || '—', true);
+  push(fields, 'CF timezone', cf.timezone || ' - ', true);
 
   // ---- identity -----------------------------------------------------------
   push(fields, 'Visitor ID', code(p.vid), true);
@@ -169,7 +169,7 @@ function buildEmbed(p, request) {
   push(
     fields,
     'Visits / First seen',
-    `${p.visitCount != null ? p.visitCount : '—'}${p.firstSeen ? ' · ' + p.firstSeen : ''}`,
+    `${p.visitCount != null ? p.visitCount : ' - '}${p.firstSeen ? ' · ' + p.firstSeen : ''}`,
     true
   );
   push(fields, 'Device fingerprint', code(p.fp), true);
@@ -184,7 +184,7 @@ function buildEmbed(p, request) {
   }
 
   // ---- page ---------------------------------------------------------------
-  push(fields, 'Page', `${p.title ? p.title + '\n' : ''}${p.url || '—'}`, false);
+  push(fields, 'Page', `${p.title ? p.title + '\n' : ''}${p.url || ' - '}`, false);
   push(fields, 'Referrer', p.ref || h.get('Referer') || '(direct / none)', false);
 
   if (p.params && Object.keys(p.params).length) {
@@ -203,7 +203,7 @@ function buildEmbed(p, request) {
     fields,
     'Device',
     [
-      uad.platform || p.plat || '—',
+      uad.platform || p.plat || ' - ',
       uad.platformVersion ? 'v' + uad.platformVersion : null,
       uad.model || null,
       uad.architecture ? uad.architecture + (uad.bitness ? '/' + uad.bitness : '') : null,
@@ -217,16 +217,16 @@ function buildEmbed(p, request) {
   push(
     fields,
     'Browser',
-    (uad.brands && uad.brands.length ? uad.brands.join(', ') : p.browser || '—') +
+    (uad.brands && uad.brands.length ? uad.brands.join(', ') : p.browser || ' - ') +
       (uad.uaFullVersion ? ` (${uad.uaFullVersion})` : ''),
     true
   );
   push(
     fields,
     'Hardware',
-    `${p.hc != null ? p.hc + ' cores' : '— cores'} · ${
-      p.dm != null ? p.dm + 'GB' : '—'
-    } · touch:${p.maxTouch != null ? p.maxTouch : '—'}`,
+    `${p.hc != null ? p.hc + ' cores' : '- cores'} · ${
+      p.dm != null ? p.dm + 'GB' : ' - '
+    } · touch:${p.maxTouch != null ? p.maxTouch : ' - '}`,
     true
   );
   if (p.screen) {
@@ -235,14 +235,14 @@ function buildEmbed(p, request) {
       'Screen / viewport',
       `${p.screen.w}x${p.screen.h} (avail ${p.screen.aw}x${p.screen.ah}) @${p.screen.dpr}x ${
         p.screen.cd
-      }bit\nviewport ${p.vp ? p.vp.w + 'x' + p.vp.h : '—'} · ${p.screen.orient || '—'}`,
+      }bit\nviewport ${p.vp ? p.vp.w + 'x' + p.vp.h : ' - '} · ${p.screen.orient || ' - '}`,
       true
     );
   }
   push(
     fields,
     'Language',
-    `${p.lang || h.get('Accept-Language') || '—'}${
+    `${p.lang || h.get('Accept-Language') || ' - '}${
       p.langs && p.langs.length ? '\n' + p.langs.join(', ') : ''
     }`,
     true
@@ -252,9 +252,9 @@ function buildEmbed(p, request) {
     push(
       fields,
       'Connection',
-      `${p.conn.effectiveType || '—'} · ${
-        p.conn.downlink != null ? p.conn.downlink + 'Mb/s' : '—'
-      } · rtt ${p.conn.rtt != null ? p.conn.rtt + 'ms' : '—'}${
+      `${p.conn.effectiveType || ' - '} · ${
+        p.conn.downlink != null ? p.conn.downlink + 'Mb/s' : ' - '
+      } · rtt ${p.conn.rtt != null ? p.conn.rtt + 'ms' : ' - '}${
         p.conn.saveData ? ' · save-data' : ''
       }`,
       true
@@ -272,7 +272,7 @@ function buildEmbed(p, request) {
     push(
       fields,
       'Load',
-      `${p.perf.loadMs != null ? p.perf.loadMs + 'ms' : '—'} · ${p.perf.navType || '—'}`,
+      `${p.perf.loadMs != null ? p.perf.loadMs + 'ms' : ' - '} · ${p.perf.navType || ' - '}`,
       true
     );
   }
@@ -283,19 +283,19 @@ function buildEmbed(p, request) {
 
   if (ev === 'dwell') {
     title = `⏱️ Stayed on site longer than ${p.mark || '?'}s`;
-    description = `User stayed on site for longer than ${p.mark || '?'}s — ${
+    description = `User stayed on site for longer than ${p.mark || '?'}s - ${
       p.path || p.url || ''
     }`;
     push(
       fields,
       'Engagement',
-      `${p.clicks || 0} clicks · ${p.scroll != null ? p.scroll + '% scrolled' : '—'}`,
+      `${p.clicks || 0} clicks · ${p.scroll != null ? p.scroll + '% scrolled' : ' - '}`,
       true
     );
   } else if (ev === 'click') {
     const c = p.click || {};
     title = '🖱️ Click';
-    description = `Clicked \`${c.tag || '?'}\`${c.text ? ' — "' + c.text + '"' : ''}`;
+    description = `Clicked \`${c.tag || '?'}\`${c.text ? ' - "' + c.text + '"' : ''}`;
     push(
       fields,
       'Click target',
@@ -314,11 +314,11 @@ function buildEmbed(p, request) {
     );
   } else if (ev === 'exit') {
     title = '👋 Left the page';
-    description = `Total time on page: ${p.t != null ? Math.round(p.t / 1000) + 's' : '—'}`;
+    description = `Total time on page: ${p.t != null ? Math.round(p.t / 1000) + 's' : ' - '}`;
     push(
       fields,
       'Engagement',
-      `${p.clicks || 0} clicks · ${p.scroll != null ? p.scroll + '% scrolled' : '—'}`,
+      `${p.clicks || 0} clicks · ${p.scroll != null ? p.scroll + '% scrolled' : ' - '}`,
       true
     );
   } else {
@@ -440,12 +440,12 @@ function corsHeaders(origin, env) {
 }
 
 function push(fields, name, value, inline) {
-  if (value == null || value === '' || value === '—') return;
+  if (value == null || value === '' || value === ' - ') return;
   fields.push({ name: trim(name, 250), value: trim(String(value), 1020), inline: !!inline });
 }
 
 function code(v) {
-  if (v == null || v === '') return '—';
+  if (v == null || v === '') return ' - ';
   return '`' + String(v).replace(/`/g, "'").slice(0, 1000) + '`';
 }
 

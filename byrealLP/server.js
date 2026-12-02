@@ -10,12 +10,12 @@ app.use(express.static('.'));
 
 const BYREAL_API  = 'https://api2.byreal.io';
 
-// Helius RPC — used for:
+// Helius RPC - used for:
 //   • getLatestBlockhash  (browser can't call RPC directly due to CORS)
 //   • getSignatureStatuses (tx verification)
 //   • sendTransaction for the platform fee tx (when re-enabled)
 // LP position txs go to Byreal's /liquidity/send, NOT through Helius.
-// Set SOLANA_RPC_URL in the deployment environment (Railway/Render) — e.g. your
+// Set SOLANA_RPC_URL in the deployment environment (Railway/Render) - e.g. your
 // Helius endpoint. Never hardcode the API key in source.
 const HELIUS_RPC  = process.env.SOLANA_RPC_URL;
 if (!HELIUS_RPC) {
@@ -92,7 +92,7 @@ app.get('/api/balance', async (req, res) => {
   }
 });
 
-// ─── Latest blockhash (proxied — Helius blocks browser CORS) ─────────────────
+// ─── Latest blockhash (proxied - Helius blocks browser CORS) ─────────────────
 app.get('/api/blockhash', async (req, res) => {
   try {
     const r = await fetch(HELIUS_RPC, {
@@ -150,7 +150,7 @@ app.post('/api/simulate-tx', async (req, res) => {
         params: [transaction, {
           encoding:                'base64',
           commitment:              'confirmed',
-          sigVerify:               false,   // skip sig check — tx may not be fully signed yet
+          sigVerify:               false,   // skip sig check - tx may not be fully signed yet
           replaceRecentBlockhash:  true,    // use a fresh blockhash so stale hash doesn't mask real errors
           innerInstructions:       true,
         }],
@@ -206,7 +206,7 @@ app.get('/api/get-tx', async (req, res) => {
 });
 
 // ─── Submit signed transactions via Byreal /liquidity/send ───────────────────
-// LP position txs go to Byreal, NOT Helius — Byreal handles on-chain submission.
+// LP position txs go to Byreal, NOT Helius - Byreal handles on-chain submission.
 app.post('/api/send-tx', async (req, res) => {
   const { transactions } = req.body;
   if (!Array.isArray(transactions) || !transactions.length) {
@@ -338,7 +338,7 @@ app.post('/api/build-close-tx', (req, res) => {
 // ─── Verify transaction via Helius RPC (getSignatureStatuses) ────────────────
 // More reliable than Solscan: authoritative, no indexing lag, works immediately
 app.get('/api/verify-tx', async (req, res) => {
-  // Disable caching — same signature can go from not_found → confirmed between polls
+  // Disable caching - same signature can go from not_found → confirmed between polls
   res.set('Cache-Control', 'no-store');
 
   const { signature } = req.query;

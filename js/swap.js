@@ -1,4 +1,4 @@
-// Cain Finance — Solana Swap Engine
+// Cain Finance - Solana Swap Engine
 // Jupiter Swap API v2 Meta-Aggregator (/order + /execute) via Cloudflare Worker.
 // Depends on: wallet.js (window.cainWallet with Phantom OR Wallet-Standard provider).
 //
@@ -7,7 +7,7 @@
 //   2. Wallet signs the transaction
 //   3. POST /execute → Jupiter lands it (priority fees, slippage, confirmation)
 //
-// No RPC, no @solana/web3.js Connection needed — Jupiter handles landing.
+// No RPC, no @solana/web3.js Connection needed - Jupiter handles landing.
 // We only need base64 <-> Uint8Array + the wallet's signTransaction.
 
 // ─── Config ──────────────────────────────────────────────────────────────
@@ -91,13 +91,13 @@ function toWireBytes(signed) {
   if (candidate instanceof Uint8Array) return candidate;
   if (Array.isArray(candidate)) return Uint8Array.from(candidate);
   if (candidate instanceof ArrayBuffer) return new Uint8Array(candidate);
-  // Some wallets hand back a base64 string directly — pass through.
+  // Some wallets hand back a base64 string directly - pass through.
   if (typeof candidate === 'string') return b64ToBytes(candidate);
   if (typeof candidate.serialize === 'function') return candidate.serialize();
   throw new Error('Unrecognized signed-transaction shape from wallet');
 }
 
-// ─── Get order (quote + transaction) — called on amount change ──────────────
+// ─── Get order (quote + transaction) - called on amount change ──────────────
 async function fetchJupiterOrder(fromSymbol, toSymbol, uiAmount, slippagePct) {
   if (!proxyConfigured()) {
     return { error: 'config', message: 'CAIN_PROXY not set in swap.js' };
@@ -162,18 +162,18 @@ async function fetchJupiterOrder(fromSymbol, toSymbol, uiAmount, slippagePct) {
   }
 }
 
-// ─── Execute swap — called on CTA click ─────────────────────────────────────
+// ─── Execute swap - called on CTA click ─────────────────────────────────────
 async function executeJupiterSwap() {
   const wallet = window.cainWallet;
   if (!wallet?.ready || wallet.chain !== 'solana') {
     throw new Error('Connect a Solana wallet first');
   }
   if (!currentOrder?.transaction || !currentOrder?.requestId) {
-    throw new Error('No executable order — get a fresh quote');
+    throw new Error('No executable order - get a fresh quote');
   }
   if (Date.now() - orderFetchedAt > QUOTE_TTL_MS) {
     currentOrder = null;
-    throw new Error('Quote expired — please refresh and try again');
+    throw new Error('Quote expired - please refresh and try again');
   }
 
   const solana = wallet.provider; // Phantom OR Wallet-Standard wrapper
@@ -223,16 +223,16 @@ async function executeJupiterSwap() {
 // Map Jupiter execute error codes to readable messages
 function jupiterErrorMessage(code) {
   const map = {
-    '-1': 'Order expired — get a fresh quote',
+    '-1': 'Order expired - get a fresh quote',
     '-2': 'Invalid signed transaction',
     '-3': 'Invalid transaction message',
-    '-1000': 'Transaction failed to land — try again',
+    '-1000': 'Transaction failed to land - try again',
     '-1001': 'Unknown aggregator error',
     '-1002': 'Invalid transaction',
     '-1003': 'Transaction not fully signed',
     '-1004': 'Invalid block height',
-    '-2000': 'RFQ failed to land — try again',
-    '-2003': 'Quote expired — get a fresh quote',
+    '-2000': 'RFQ failed to land - try again',
+    '-2003': 'Quote expired - get a fresh quote',
     '-2004': 'Swap rejected by market maker',
   };
   return map[String(code)] || null;

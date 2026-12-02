@@ -1,4 +1,4 @@
-/* Cain Finance — Blog styles. Mirrors the design tokens from /potential. */
+/* Cain Finance - Blog styles. Mirrors the design tokens from /potential. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --bg:#060606; --bg-2:#0a0a0a; --bg-card:rgba(255,255,255,0.03); --bg-card2:#111111;

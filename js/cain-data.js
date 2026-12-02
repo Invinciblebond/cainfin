@@ -1,27 +1,27 @@
 /* ============================================================================
- * js/cain-data.js — shared data layer for Cain Finance
+ * js/cain-data.js - shared data layer for Cain Finance
  * ----------------------------------------------------------------------------
  * One place for every outbound API call, so pages don't each re-invent fetching.
  *
  * Three things it does that hand-rolled fetch() does not:
  *
- *   1. IN-FLIGHT DEDUPE — two callers asking for the same URL at the same time
+ *   1. IN-FLIGHT DEDUPE - two callers asking for the same URL at the same time
  *      share one request. Nothing fires twice.
- *   2. TTL CACHE — a repeated search inside the cache window is answered from
+ *   2. TTL CACHE - a repeated search inside the cache window is answered from
  *      memory. Re-searching the same wallet costs zero network.
- *   3. ONE CALL PER READ — token metadata for every mint in a wallet is fetched
+ *   3. ONE CALL PER READ - token metadata for every mint in a wallet is fetched
  *      in a single query, not one per token, and Solana reads go through Cain's
  *      key-holding worker proxy (see the endpoint notes below).
  *
- * So a wallet search is a small fixed number of requests — 2 Solana reads plus
- * 1 token metadata, 1 Byreal and 1 Polymarket — no matter how many tokens the
+ * So a wallet search is a small fixed number of requests - 2 Solana reads plus
+ * 1 token metadata, 1 Byreal and 1 Polymarket - no matter how many tokens the
  * wallet holds, and repeating a search inside the TTL costs nothing.
  * ========================================================================== */
 (function () {
   'use strict';
 
   /* ── Endpoints ──────────────────────────────────────────────────────────── */
-  /* READ-ONLY RPC DATA ENDPOINTS — none of these connect a wallet.
+  /* READ-ONLY RPC DATA ENDPOINTS - none of these connect a wallet.
      Wallet connection is handled entirely by /wallet-widget (Solana Wallet
      Adapter + Wallet Standard auto-discovery); WalletConnect the protocol is
      not used anywhere in this project. The reown/walletconnect host below is
@@ -35,13 +35,13 @@
   var CAIN_RPC     = CAIN_PROXY + '/rpc';
   var PUBLIC_RPC   = 'https://rpc.walletconnect.org/v1/?chainId=solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp&projectId=1b446d8bfbc011456375ba38db461186';
 
-  /* Override in a page (before this script) to point at your own RPC —
+  /* Override in a page (before this script) to point at your own RPC -
      matches the window.CAIN_SOLANA_RPC_URL seam the rest of the site uses. */
   var RPC_OVERRIDE = window.CAIN_SOLANA_RPC_URL || null;
 
   /* The public JSON-RPC host leads because it is the path index.html already
      reads balances from and is the one currently serving. The worker proxy is the better
-     home for this long term — it keeps the RPC key server-side — but it needs
+     home for this long term - it keeps the RPC key server-side - but it needs
      `wrangler secret put SOLANA_RPC_URL` set on the deployment first; until
      then it answers 403 because its DEFAULT_RPC fallback blocks Cloudflare
      egress IPs. Once that secret is set, put CAIN_RPC first here.
@@ -79,7 +79,7 @@
     var hit = cache.get(key);
     if (hit && (Date.now() - hit.at) < hit.ttl) return Promise.resolve(hit.value);
 
-    /* Someone already asked for this and hasn't got an answer yet — join them
+    /* Someone already asked for this and hasn't got an answer yet - join them
        rather than opening a second identical request. */
     if (live.has(key)) return live.get(key);
 
@@ -90,7 +90,7 @@
         return value;
       })
       .catch(function (err) {
-        live.delete(key);   /* failures are not cached — next call retries */
+        live.delete(key);   /* failures are not cached - next call retries */
         throw err;
       });
 
@@ -110,10 +110,10 @@
   /* ── Solana JSON-RPC ───────────────────────────────────────────────────────
    * Two transports, because they accept different shapes:
    *
-   *   Cain worker /rpc  — PREFERRED. Holds the private RPC key server-side and
+   *   Cain worker /rpc - PREFERRED. Holds the private RPC key server-side and
    *     allowlists methods. Reads `body.method`, so it takes ONE call per POST;
    *     sending an array gets "RPC method not allowed: undefined".
-   *   Public JSON-RPC   — fallback, and what index.html reads balances from
+   *   Public JSON-RPC - fallback, and what index.html reads balances from
    *     today. Accepts a real JSON-RPC array, so several reads fit in ONE POST.
    *
    * Either way a wallet scan is at most two Solana requests, and both are
@@ -163,7 +163,7 @@
             if (b && typeof b.error === 'string') throw new Error(b.error);
             if (Array.isArray(b)) b = b[0];
             var out = unwrap(b);
-            /* Remember what worked — stops every later call paying for a
+            /* Remember what worked - stops every later call paying for a
                round-trip to an endpoint that is down. */
             if (RPC_ORDER[0] !== urls[i] && RPC_ORDER.indexOf(urls[i]) > 0) {
               RPC_ORDER.splice(RPC_ORDER.indexOf(urls[i]), 1);
@@ -242,7 +242,7 @@
   /* ── Token metadata, batched and memoised per mint ──────────────────────── */
   var tokenMetaCache = {};
 
-  var META_CHUNK = 50;   /* mints per request — a base58 mint is ~44 chars, so
+  var META_CHUNK = 50;   /* mints per request - a base58 mint is ~44 chars, so
                             50 keeps the query string near 2KB and well inside
                             every URL limit. Cramming all of them into one URL
                             produced a 171KB request that failed outright and
@@ -269,7 +269,7 @@
             if (t && t.id) tokenMetaCache[t.id] = { symbol: t.symbol || t.name, decimals: t.decimals, icon: t.icon };
           });
         })
-        .catch(function () {});   /* names are cosmetic — never fail the scan */
+        .catch(function () {});   /* names are cosmetic - never fail the scan */
     })).then(function () { return tokenMetaCache; });
   }
 
@@ -285,8 +285,8 @@
       var isEvm    = /^0x[a-fA-F0-9]{40}$/.test(address);
 
       /* Two independent Solana reads, each reporting its own outcome:
-           • balance      — Cain's Helius-backed /api/balance route
-           • token accts  — JSON-RPC; there is no Helius route for this one
+           • balance - Cain's Helius-backed /api/balance route
+           • token accts - JSON-RPC; there is no Helius route for this one
          Kept separate so a failure in one never discards the other. */
       function settle(p) {
         return p.then(function (r) { return { ok: true, result: r, error: null }; })
@@ -303,13 +303,13 @@
           ])
         : Promise.resolve(null);
 
-      /* Byreal LP positions — Solana addresses only. */
+      /* Byreal LP positions - Solana addresses only. */
       var lpP = isSolana
         ? getJSON(BYREAL_API + '/api/positions?userAddress=' + encodeURIComponent(address), 45e3)
             .catch(function () { return null; })
         : Promise.resolve(null);
 
-      /* Polymarket activity — EVM proxy wallets. */
+      /* Polymarket activity - EVM proxy wallets. */
       var pmP = isEvm
         ? getJSON(POLYMARKET + '/activity?user=' + encodeURIComponent(address) + '&limit=100&offset=0', 45e3)
             .catch(function () { return null; })
@@ -422,7 +422,7 @@
   function stablecoins() { return getJSON(LLAMA_STABLE + '?includePrices=false', 3e5); }
   function topWallets()  { return getJSON(TOP_WALLETS, 12e4); }
 
-  /* Tokenised gold as a spot-gold proxy — real XAU feeds are all gated. */
+  /* Tokenised gold as a spot-gold proxy - real XAU feeds are all gated. */
   function goldProxy() {
     return getJSON(BINANCE + '/ticker/24hr?symbol=PAXGUSDT', 6e4);
   }

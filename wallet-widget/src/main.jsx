@@ -1,4 +1,4 @@
-// Cain Finance — Wallet Widget (React + Solana Wallet Adapter)
+// Cain Finance - Wallet Widget (React + Solana Wallet Adapter)
 // Built by Vite into dist/cain-wallet-widget.iife.js, loaded by index.html.
 //
 // Responsibilities:
@@ -7,7 +7,7 @@
 //      Backpack, OKX, Coinbase, Trust, MetaMask-Solana, etc. via Wallet Standard).
 //   3. Bridge connection state into window.cainWallet so swap.js,
 //      swap-page-integration.js, and the balance fetch keep working unchanged.
-//   4. (Removed — address logger was non-functional.)
+//   4. (Removed - address logger was non-functional.)
 //
 // Build:
 //   npm run build  →  dist/cain-wallet-widget.iife.js + .css
@@ -197,5 +197,5 @@ const mountEl = document.getElementById('cain-wallet-root');
 if (mountEl) {
   createRoot(mountEl).render(<App />);
 } else {
-  console.warn('[CainWallet] #cain-wallet-root not found — widget not mounted');
+  console.warn('[CainWallet] #cain-wallet-root not found - widget not mounted');
 }

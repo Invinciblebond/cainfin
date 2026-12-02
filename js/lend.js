@@ -1,4 +1,4 @@
-// Cain Finance — Jupiter Lend Engine (Earn + Borrow)
+// Cain Finance - Jupiter Lend Engine (Earn + Borrow)
 // Jupiter Lend API v1 via the Cain Cloudflare Worker proxy (holds the API key).
 // Depends on: wallet.js OR the wallet widget (window.cainWallet with a Solana
 // provider exposing signTransaction), and @solana/web3.js iife (window.solanaWeb3).
@@ -8,7 +8,7 @@
 //   2. Wallet signs it (same seam as swap.js: provider.signTransaction)
 //   3. POST /rpc sendTransaction → poll getSignatureStatuses until confirmed
 //
-// Unlike swaps there is no Jupiter /execute for Lend — we land it ourselves.
+// Unlike swaps there is no Jupiter /execute for Lend - we land it ourselves.
 
 (function () {
   'use strict';
@@ -117,7 +117,7 @@
         }
       }
     }
-    throw new Error(`Confirmation timed out — check the transaction: https://solscan.io/tx/${signature}`);
+    throw new Error(`Confirmation timed out - check the transaction: https://solscan.io/tx/${signature}`);
   }
 
   // ─── Proxy fetch helpers ────────────────────────────────────────────────────
@@ -187,7 +187,7 @@
   };
 
   // ─── BORROW ────────────────────────────────────────────────────────────────
-  // One universal operate() — the action is encoded in the signs of
+  // One universal operate() - the action is encoded in the signs of
   // colAmount / debtAmount (see Jupiter Borrow API docs):
   //   deposit col:      col > 0, debt = 0     (positionId 0 creates a position)
   //   borrow:           col = 0, debt > 0

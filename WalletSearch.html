@@ -3,19 +3,19 @@
 <link rel="apple-touch-icon" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Cain — User Wallet Search</title>
+<title>Cain - User Wallet Search</title>
 <meta property="og:url" content="https://cain.finance/WalletSearch">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cain Finance">
-<meta property="og:title" content="Cain — User Wallet Search">
-<meta property="og:description" content="Look up any Solana or Polygon wallet — balances, tokens, Cain LP positions and Polymarket trade history.">
+<meta property="og:title" content="Cain - User Wallet Search">
+<meta property="og:description" content="Look up any Solana or Polygon wallet - balances, tokens, Cain LP positions and Polymarket trade history.">
 <meta property="og:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Cain — User Wallet Search">
-<meta name="twitter:description" content="Look up any Solana or Polygon wallet — balances, tokens, Cain LP positions and Polymarket trade history.">
+<meta name="twitter:title" content="Cain - User Wallet Search">
+<meta name="twitter:description" content="Look up any Solana or Polygon wallet - balances, tokens, Cain LP positions and Polymarket trade history.">
 <meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
 <link rel="canonical" href="https://cain.finance/WalletSearch">
-<meta name="description" content="Look up any Solana or Polygon wallet — balances, tokens, Cain LP positions and Polymarket trade history.">
+<meta name="description" content="Look up any Solana or Polygon wallet - balances, tokens, Cain LP positions and Polymarket trade history.">
 <meta name="theme-color" content="#060606">
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -57,13 +57,13 @@
 <body class="h-full font-sans">
 <div class="app-shell">
 
-<!-- Sidebar: shared markup lives in /js/sidebar.js — edit that one file to update every page. -->
+<!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
 <main class="cain-main dot-grid">
 
   <header class="cain-topbar">
-    <div style="flex:1;"><span class="src-tag" id="scan-meta">—</span></div>
+    <div style="flex:1;"><span class="src-tag" id="scan-meta">-</span></div>
     <div class="cain-topbar-actions">
       <div class="cain-divider"></div>
       <div style="position:relative;"><div id="cain-wallet-root"></div></div>
@@ -76,7 +76,7 @@
       <div class="page-head">
         <div>
           <h2 class="page-title">User Wallet Search</h2>
-          <p class="page-sub">Balances, tokens, Cain LP positions and Polymarket history — one batched lookup per address.</p>
+          <p class="page-sub">Balances, tokens, Cain LP positions and Polymarket history - one batched lookup per address.</p>
         </div>
       </div>
 
@@ -123,10 +123,10 @@
         <div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
           <div style="min-width:0;">
             <div class="stat-label">Scanned address</div>
-            <div class="addr-mono" id="r-addr">—</div>
+            <div class="addr-mono" id="r-addr">-</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <span class="pill pill-gray" id="r-kind">—</span>
+            <span class="pill pill-gray" id="r-kind">-</span>
             <a class="btn" id="r-explorer" target="_blank" rel="noopener" style="padding:7px 14px;font-size:12px;">Explorer</a>
           </div>
         </div>
@@ -135,22 +135,22 @@
         <div class="card-grid grid-4" style="margin-top:14px;">
           <div class="card">
             <div class="stat-label">SOL balance</div>
-            <div class="stat-value num" id="t-sol">—</div>
-            <div class="stat-sub" id="t-sol-usd">—</div>
+            <div class="stat-value num" id="t-sol">-</div>
+            <div class="stat-sub" id="t-sol-usd">-</div>
           </div>
           <div class="card">
             <div class="stat-label">Stablecoins</div>
-            <div class="stat-value num" id="t-stable">—</div>
+            <div class="stat-value num" id="t-stable">-</div>
             <div class="stat-sub">USDC · USDT · USDH · USDS</div>
           </div>
           <div class="card">
             <div class="stat-label">Tokens held</div>
-            <div class="stat-value num" id="t-tokens">—</div>
+            <div class="stat-value num" id="t-tokens">-</div>
             <div class="stat-sub">Non-zero balances</div>
           </div>
           <div class="card">
             <div class="stat-label">Gold (PAXG)</div>
-            <div class="stat-value num" id="t-gold">—</div>
+            <div class="stat-value num" id="t-gold">-</div>
             <div class="stat-sub" id="t-gold-chg">Market context · proxy</div>
           </div>
         </div>
@@ -159,7 +159,7 @@
         <div class="section-label">Capital flow</div>
         <div class="card">
           <div class="sankey-box"><svg id="sankey" preserveAspectRatio="xMidYMid meet"></svg></div>
-          <div class="stat-sub" id="sankey-note" style="text-align:center;">—</div>
+          <div class="stat-sub" id="sankey-note" style="text-align:center;">-</div>
         </div>
 
         <!-- Token holdings -->
@@ -168,7 +168,7 @@
           <div class="table-scroll">
             <table class="cain-table">
               <thead><tr><th>Token</th><th class="t-right">Amount</th><th>Mint</th></tr></thead>
-              <tbody id="token-body"><tr><td colspan="3" class="state">—</td></tr></tbody>
+              <tbody id="token-body"><tr><td colspan="3" class="state">-</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -179,7 +179,7 @@
           <div class="table-scroll">
             <table class="cain-table">
               <thead><tr><th>Pool</th><th class="t-right">Liquidity</th><th class="t-right">Range</th><th class="t-right">Status</th></tr></thead>
-              <tbody id="lp-body"><tr><td colspan="4" class="state">—</td></tr></tbody>
+              <tbody id="lp-body"><tr><td colspan="4" class="state">-</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -190,7 +190,7 @@
           <div class="table-scroll">
             <table class="cain-table">
               <thead><tr><th>Time</th><th>Type</th><th>Market</th><th class="t-right">Size</th><th class="t-right">Value</th></tr></thead>
-              <tbody id="pm-body"><tr><td colspan="5" class="state">—</td></tr></tbody>
+              <tbody id="pm-body"><tr><td colspan="5" class="state">-</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -198,7 +198,7 @@
       </div>
 
       <div class="info-note">
-        <span>One search issues four requests total — a single batched Solana RPC call, one token-metadata lookup, one Byreal call and one Polymarket call — and the whole result is cached, so repeating a search costs no network. Read-only: no transaction is ever constructed here.</span>
+        <span>One search issues four requests total - a single batched Solana RPC call, one token-metadata lookup, one Byreal call and one Polymarket call - and the whole result is cached, so repeating a search costs no network. Read-only: no transaction is ever constructed here.</span>
       </div>
 
 
@@ -236,7 +236,7 @@
           </div>
         </div>
         <div class="site-footer-base">
-          <span>Cain Finance — LP yield aggregator on Solana.</span>
+          <span>Cain Finance - LP yield aggregator on Solana.</span>
           <a href="/faucet" style="display:inline;">Faucet</a>
         </div>
       </footer>
@@ -260,7 +260,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
   function usd(n) {
-    if (n == null || isNaN(n)) return '—';
+    if (n == null || isNaN(n)) return ' - ';
     var a = Math.abs(n);
     if (a >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
     if (a >= 1e9)  return '$' + (n / 1e9).toFixed(2) + 'B';
@@ -268,10 +268,10 @@
     if (a >= 1e3)  return '$' + (n / 1e3).toFixed(1) + 'K';
     return '$' + n.toFixed(2);
   }
-  /* Token supplies span many orders of magnitude — a meme token can carry a
-     quadrillion units — so step all the way up rather than stopping at M. */
+  /* Token supplies span many orders of magnitude - a meme token can carry a
+     quadrillion units - so step all the way up rather than stopping at M. */
   function amt(n) {
-    if (n == null || isNaN(n)) return '—';
+    if (n == null || isNaN(n)) return ' - ';
     var a = Math.abs(n);
     if (a >= 1e15) return (n / 1e15).toFixed(2) + 'Q';
     if (a >= 1e12) return (n / 1e12).toFixed(2) + 'T';
@@ -280,14 +280,14 @@
     if (a >= 1)    return n.toLocaleString('en-US', { maximumFractionDigits: 4 });
     return n.toFixed(6);
   }
-  function short(a) { return !a ? '—' : a.slice(0, 6) + '…' + a.slice(-6); }
+  function short(a) { return !a ? ' - ' : a.slice(0, 6) + '…' + a.slice(-6); }
   function showErr(msg) {
     var e = document.getElementById('err');
     if (!msg) { e.classList.add('hidden'); return; }
     e.textContent = msg; e.classList.remove('hidden');
   }
 
-  /* ── Vanilla-SVG Sankey (no d3 — keeps the page dependency-free) ───────── */
+  /* ── Vanilla-SVG Sankey (no d3 - keeps the page dependency-free) ───────── */
   function drawSankey(nodes, links, note) {
     var svg = document.getElementById('sankey');
     var box = svg.parentElement;
@@ -470,15 +470,15 @@
 
     /* Tiles */
     var solKnown = data.kind === 'solana' && data.sol != null;
-    document.getElementById('t-sol').textContent = solKnown ? amt(data.sol) : '—';
+    document.getElementById('t-sol').textContent = solKnown ? amt(data.sol) : ' - ';
     document.getElementById('t-sol-usd').textContent =
       solKnown ? (solUsd ? usd(data.sol * solUsd) : 'SOL')
                : (data.kind === 'solana' ? 'Balance unavailable' : 'Not a Solana address');
 
     document.getElementById('t-stable').textContent =
-      (data.kind === 'solana' && !data.tokensFailed) ? usd(data.stableTotal) : '—';
+      (data.kind === 'solana' && !data.tokensFailed) ? usd(data.stableTotal) : ' - ';
     document.getElementById('t-tokens').textContent =
-      data.tokensFailed ? '—' : (data.tokens.length || '0');
+      data.tokensFailed ? ' - ' : (data.tokens.length || '0');
 
     /* Token table */
     var tb = document.getElementById('token-body');
@@ -488,12 +488,12 @@
             '<td style="color:#fff;font-weight:500;">' + esc(t.symbol) +
               (t.isStable ? ' <span class="pill pill-green" style="margin-left:5px;">Stable</span>' : '') + '</td>' +
             '<td class="t-right num">' + amt(t.amount) + '</td>' +
-            '<td class="addr-mono" style="font-size:11px;">' + esc(t.mint ? short(t.mint) : '—') + '</td>' +
+            '<td class="addr-mono" style="font-size:11px;">' + esc(t.mint ? short(t.mint) : ' - ') + '</td>' +
           '</tr>';
         }).join('')
       : '<tr><td colspan="3" class="state' + (data.tokensFailed ? ' state-error' : '') + '">' +
         (data.tokensFailed
-          ? 'Token balances are unavailable — the public Solana RPC is not currently serving getTokenAccountsByOwner. The SOL balance above is still accurate.'
+          ? 'Token balances are unavailable - the public Solana RPC is not currently serving getTokenAccountsByOwner. The SOL balance above is still accurate.'
           : data.kind === 'solana' ? 'No token balances found.' : 'Token scan applies to Solana addresses only.') + '</td></tr>';
 
     /* LP positions */
@@ -502,13 +502,13 @@
       ? data.lpPositions.slice(0, 25).map(function (p) {
           var pool = p.poolName || (p.tokenASymbol && p.tokenBSymbol ? p.tokenASymbol + ' / ' + p.tokenBSymbol : short(p.poolAddress));
           var range = (p.tickLowerPrice != null && p.tickUpperPrice != null)
-            ? Number(p.tickLowerPrice).toFixed(4) + ' – ' + Number(p.tickUpperPrice).toFixed(4) : '—';
+            ? Number(p.tickLowerPrice).toFixed(4) + ' – ' + Number(p.tickUpperPrice).toFixed(4) : ' - ';
           var inRange = p.inRange != null ? p.inRange : null;
           return '<tr>' +
             '<td style="color:#fff;font-weight:500;">' + esc(pool) + '</td>' +
             '<td class="t-right num">' + amt(Number(p.liquidity) || 0) + '</td>' +
             '<td class="t-right num" style="color:#999;">' + esc(range) + '</td>' +
-            '<td class="t-right">' + (inRange == null ? '—' :
+            '<td class="t-right">' + (inRange == null ? ' - ' :
               '<span class="pill ' + (inRange ? 'pill-green' : 'pill-gray') + '">' + (inRange ? 'In range' : 'Out') + '</span>') + '</td>' +
           '</tr>';
         }).join('')
@@ -519,13 +519,13 @@
     var pb = document.getElementById('pm-body');
     pb.innerHTML = data.polymarket.length
       ? data.polymarket.slice(0, 50).map(function (a) {
-          var when = a.timestamp ? new Date(a.timestamp * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-          var type = (a.side || a.type || '—').toUpperCase();
+          var when = a.timestamp ? new Date(a.timestamp * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ' - ';
+          var type = (a.side || a.type || ' - ').toUpperCase();
           var cls  = type === 'BUY' ? 'pill-green' : (type === 'SELL' || type === 'REDEEM') ? 'pill-red' : 'pill-gray';
           return '<tr>' +
             '<td style="color:#777;">' + esc(when) + '</td>' +
             '<td><span class="pill ' + cls + '">' + esc(type) + '</span></td>' +
-            '<td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;">' + esc(a.title || a.slug || '—') + '</td>' +
+            '<td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;">' + esc(a.title || a.slug || ' - ') + '</td>' +
             '<td class="t-right num">' + amt(Number(a.size) || 0) + '</td>' +
             '<td class="t-right num">' + usd(Number(a.usdcSize) || 0) + '</td>' +
           '</tr>';
@@ -571,7 +571,7 @@
       document.getElementById('scan-meta').textContent =
         'Scanned in ' + (Date.now() - t0) + 'ms · ' + st.cached + ' cached responses';
     }).catch(function (e) {
-      showErr('Scan failed — ' + e.message);
+      showErr('Scan failed - ' + e.message);
       document.getElementById('scan-meta').textContent = 'Scan failed';
     });
   }
@@ -597,11 +597,11 @@
     if (EVM_RE.test(v)) return { kind: 'evm', label: 'Polygon' };
     if (/^0x/i.test(v)) {
       return { kind: 'bad', label: 'Invalid',
-               why: 'EVM addresses are 0x plus 40 hex characters — this has ' + Math.max(v.length - 2, 0) + '.' };
+               why: 'EVM addresses are 0x plus 40 hex characters - this has ' + Math.max(v.length - 2, 0) + '.' };
     }
     if (/[0OIl]/.test(v)) {
       return { kind: 'bad', label: 'Invalid',
-               why: 'Solana addresses are base58 — they never contain 0, O, I or l.' };
+               why: 'Solana addresses are base58 - they never contain 0, O, I or l.' };
     }
     return { kind: 'bad', label: 'Invalid',
              why: 'Not a recognised Solana or 0x… address (' + v.length + ' characters).' };
@@ -616,7 +616,7 @@
     hint.classList.remove('bad', 'ok');
 
     if (c.kind === 'empty') {
-      /* Blank the chip as well as hiding it — stale text in a hidden node
+      /* Blank the chip as well as hiding it - stale text in a hidden node
          still reaches screen readers. */
       chip.style.display = 'none';
       chip.textContent = '';
@@ -635,8 +635,8 @@
     chip.style.display = ''; chip.className = 'cain-field-chip ok'; chip.textContent = c.label;
     field.classList.add('is-valid');
     hint.textContent = c.kind === 'solana'
-      ? 'Solana address — balances, tokens and Cain LP positions.'
-      : 'EVM address — Polymarket trade history.';
+      ? 'Solana address - balances, tokens and Cain LP positions.'
+      : 'EVM address - Polymarket trade history.';
     hint.classList.add('ok');
     goBt.disabled = false;
   }
@@ -665,11 +665,11 @@
     }
   });
 
-  /* Paste straight from the clipboard — the common way an address arrives. */
+  /* Paste straight from the clipboard - the common way an address arrives. */
   document.getElementById('paste-btn').addEventListener('click', function () {
     if (!navigator.clipboard || !navigator.clipboard.readText) {
       input.focus();
-      showErr('This browser will not allow reading the clipboard — paste with ' +
+      showErr('This browser will not allow reading the clipboard - paste with ' +
               (/Mac|iPhone|iPad/.test(navigator.platform || '') ? '\u2318V' : 'Ctrl+V') + '.');
       return;
     }
@@ -679,7 +679,7 @@
       if (!goBt.disabled) search(input.value);
     }).catch(function () {
       input.focus();
-      showErr('Clipboard access was denied — paste into the field instead.');
+      showErr('Clipboard access was denied - paste into the field instead.');
     });
   });
 
@@ -700,7 +700,7 @@
   window.addEventListener('cain:disconnected', syncMine);
   setTimeout(syncMine, 1200);
 
-  /* Redraw the flow diagram on resize — it is sized from its container. */
+  /* Redraw the flow diagram on resize - it is sized from its container. */
   var rt;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
@@ -711,7 +711,7 @@
     }, 200);
   });
 
-  /* SOL price for USD conversion — one cached call, shared with other pages. */
+  /* SOL price for USD conversion - one cached call, shared with other pages. */
   CainData.prices(['solana']).then(function (r) {
     if (r && r[0]) {
       solUsd = r[0].current_price;
