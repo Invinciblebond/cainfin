@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cain - Pump.fun Quant</title>
 <link rel="icon" type="image/png" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
 <link rel="apple-touch-icon" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
@@ -609,6 +609,99 @@ table.mvt th,table.mini th{background:transparent}
 .seg button.active b{color:#0d0d0f}
 .search{flex:1 1 240px;min-width:200px}
 </style>
+<style>
+/* ============================================================================
+ * QUANT FIT: nothing scrolls sideways. Grids stack when a table would not fit
+ * beside its neighbour (qx-stack, set by qxFit), tables are compact on desktop
+ * and turn into labelled cards on phones (qx-cards). Safe areas for iPhone
+ * notches / home bar, 16px inputs so iOS Safari does not zoom on focus.
+ * ========================================================================== */
+.shell{height:100%;height:100dvh}
+.qx-stack{grid-template-columns:minmax(0,1fr)!important}
+.qx-stack>*{min-width:0}
+.mv3.qx-stack .mvcol{border-right:0;border-bottom:1px solid var(--line)}.mv3.qx-stack .mvcol:last-child{border-bottom:0}
+.trgrid.qx-stack .trside+.trside{border-left:0;border-top:1px solid var(--line)}
+.heroBox.qx-stack .pitch{border-right:0;border-bottom:1px solid var(--line)}
+#p-scanner .grid2{grid-template-columns:minmax(0,1fr)}
+.tablewrap{max-height:min(72vh,760px);min-height:0}
+.xpage .tablewrap{max-height:min(72vh,760px)}
+th{white-space:normal;vertical-align:bottom;line-height:1.25;padding:10px 10px}
+td{padding:10px 10px}
+th:first-child,td:first-child{padding-left:20px}th:last-child,td:last-child{padding-right:20px}
+.nm{max-width:150px}
+.icard .istats b,.ncard .istats b{font-family:'Geist',sans-serif;font-size:15px;font-weight:600;white-space:nowrap;letter-spacing:-.01em}
+.istats b i{display:block;font-style:normal;color:var(--dim);font-weight:500;font-size:11px;margin-top:1px}
+.qx-dock{bottom:calc(22px + env(safe-area-inset-bottom))}
+.page{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+
+@media(max-width:1100px){
+  th,td{padding-left:8px;padding-right:8px}
+  td{font-size:12.5px}
+  .split,.grid2,.trgrid,.mv3,.hero{grid-template-columns:minmax(0,1fr)}
+  .heroBox{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  header.topbar .content{height:60px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .content{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .qx-head{padding-top:14px}#qxSub{font-size:14px}
+  .card{border-radius:20px;margin-bottom:12px}
+  .card-h{padding:16px 16px 8px}.card-b{padding:10px 16px 18px}
+  .card-h h2{font-size:16px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile{padding:14px 14px}.tile .v{font-size:20px}
+  .heroBox .pitch,.heroBox .stat{padding:20px}
+  .bignum b{font-size:46px}
+  .minibox>div{min-width:0}
+  .fgrid,.xpage .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wl-row{gap:8px}.wl-row .fld{min-width:0;flex:1 1 140px}
+  .toolbar{padding:10px 12px;gap:8px}
+  .btn{min-height:40px;padding:8px 14px}
+  .btn.xs{min-height:32px;padding:5px 10px;font-size:12px}
+  .seg button{min-height:36px}
+  .links a{min-height:36px}
+  input,select,textarea{font-size:16px!important}
+  .tablewrap,.xpage .tablewrap,.feed{max-height:none!important}
+  .ifeed{max-height:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:12px}
+  .lngrid{grid-template-columns:minmax(0,1fr);padding:12px}
+  .lnbody{grid-template-columns:minmax(0,1fr)}
+  .thead h1{font-size:22px}
+  .settings{padding:0;align-items:flex-end}
+  .settings .box{border-radius:24px 24px 0 0;max-height:88vh;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  .qx-dock{bottom:calc(12px + env(safe-area-inset-bottom))}
+  table.heat{min-width:560px}
+}
+
+/* phones: data tables become labelled cards (two values per line) */
+@media(max-width:640px){
+  table.qx-cards,table.qx-cards tbody{display:block;width:100%}
+  table.qx-cards thead{display:none}
+  table.qx-cards tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:2px;padding:12px 16px;border-top:1px solid var(--line)}
+  table.qx-cards tbody tr:first-child{border-top:0}
+  table.qx-cards td{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;padding:3px 0!important;border:0!important;text-align:right!important;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+  table.qx-cards td::before{font-family:'Geist',sans-serif;content:attr(data-label);flex:none;max-width:58%;color:var(--dim);font-size:11.5px;text-align:left;white-space:normal;line-height:1.3}
+  table.qx-cards td:first-child{grid-column:1/-1;justify-content:flex-start;text-align:left!important;font-size:14px;padding-bottom:6px!important}
+  table.qx-cards td:first-child::before,table.qx-cards td[colspan]::before,table.qx-cards td.qx-nolabel::before{display:none}
+  table.qx-cards td.qx-wide{grid-column:1/-1}
+  table.qx-cards td[colspan]{grid-column:1/-1;justify-content:center;text-align:center!important}
+  table.qx-cards td:empty{display:none}
+  table.qx-cards tr:hover td{background:transparent!important}
+  table.qx-cards td .nm{max-width:none}
+  table.qx-cards td.coth{max-width:none;min-width:0}
+  .tablewrap,.mvcol{overflow-x:visible}
+  table.qx-flow,table.qx-flow tbody{display:block;width:100%}
+  table.qx-flow tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px;border-top:1px solid var(--line)}
+  table.qx-flow tbody tr:first-child{border-top:0}
+  table.qx-flow td{display:block;padding:0!important;border:0!important;white-space:normal;text-align:left!important;overflow-wrap:anywhere}
+  table.qx-flow td.atx,table.qx-flow td.qx-wide{flex-basis:100%;width:auto!important}
+}
+@media(max-width:380px){
+  table.qx-cards tr{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+  .fgrid,.xpage .fgrid{grid-template-columns:minmax(0,1fr)}
+  .qx-dock nav button{padding:0 11px}
+}
+</style>
 </head>
 <body class="qx">
 <div class="shell">
@@ -708,7 +801,7 @@ table.mvt th,table.mini th{background:transparent}
 
 <!-- =============================================================== TOKEN -->
 <section class="page" id="p-token">
-  <form class="searchbar" id="tokenForm"><input id="tokenInput" placeholder="Paste a pump.fun token address (mint)…" autocomplete="off" spellcheck="false"><button class="btn primary">Open token</button></form>
+  <form class="searchbar" id="tokenForm"><input id="tokenInput" placeholder="Paste a pump.fun token address (mint)…" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Analyze here</button><button class="btn primary" type="button" id="tokenOpenPf" title="Open this coin on pump.fun">Open token</button></form>
   <div id="tokenBody"><div class="card"><div class="empty">Paste a token address, or click any coin in the Scanner.</div></div></div>
 </section>
 
@@ -2257,7 +2350,7 @@ const scan = {
         <div class="itop"><span class="sym">${esc(x.symbol || bigTokens.get(x.mint)?.symbol || fmt.short(x.mint))}</span>${x.mayhem ? '<span class="tag m">MAYHEM</span>' : ""}<span class="gtime">${fmt.time(x.ts)}</span></div>
         <div class="nx">+${((x.ratio - 1) * 100).toFixed(1)}%<small>in ${fmt.age(x.window)}</small></div>
         ${sparkSvg(x.spark, 240, 34)}
-        <div class="istats"><span>Market cap<b>${fmt.mcap(x.mcap)}</b></span><span>Volume<b>${fmt.sol(x.vol_sol)} SOL</b></span><span>Holders<b>${holdersTxt(x)}</b></span><span>Buyers<b>${x.buyers}</b></span></div>
+        <div class="istats"><span>Market cap<b>${fmt.mcap(x.mcap)}</b></span><span>Volume<b>${fmt.sol(x.vol_sol)} SOL</b></span><span>Holders<b>${holdersTxt(x)}</b></span><span>Buyers<b>${x.buyers}</b></span>${sigx.cells(x)}</div>
       </div>`).join("") : `<div class="empty">${CFG.track_amm ? (conn.want ? `Watching ${bigTokens.size.toLocaleString()} graduated coins. A coin needs ${fmt.age(CFG.normal_window_s)} of watched trading before it can fire.` : "Connect to start watching graduated coins.") : "PumpSwap tracking is off (Settings → Track graduated coins)."}</div>`;
     this.newNormal.clear();
   },
@@ -2274,7 +2367,7 @@ const scan = {
       <div class="icard ${this.newInsane.has(x) ? "new" : ""}" data-mint="${esc(x.mint)}">
         <div class="itop"><span class="sym">${esc(x.symbol || tokens.get(x.mint)?.symbol || fmt.short(x.mint))}</span>${x.mayhem ? '<span class="tag m">MAYHEM</span>' : ""}<span class="gtime">${fmt.time(x.ts)}</span></div>
         <div class="ix">${fmt.x(x.ratio)}</div>
-        <div class="istats"><span>Holders<b>${holdersTxt(x)}</b></span><span>Buyers<b>${x.buyers}</b></span></div>
+        <div class="istats"><span>Market cap<b>${fmt.mcap(x.mcap)}</b></span><span>Holders<b>${holdersTxt(x)}</b></span><span>Buyers<b>${x.buyers}</b></span>${sigx.cells(x)}</div>
       </div>`).join("") : `<div class="empty">No coin has hit ${CFG.insane_ratio}× in ${CFG.window_s}s yet.</div>`;
     this.newInsane.clear();
   },
@@ -7028,6 +7121,131 @@ $("qxMenu").onclick = () => qx.side(!document.body.classList.contains("qx-side")
 $("qxScrim").onclick = () => qx.side(false);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("qx-side")) qx.side(false); });
 
+/* ============================================================================
+ * QUANT FIT (logic): label every data-table cell with its column name (used as
+ * the card label on phones), and stack the nearest multi-column grid around
+ * anything that would scroll sideways. Re-checked on route change, resize and
+ * whenever a table re-renders.
+ * ========================================================================== */
+/* ============================================================================
+ * SIGNAL CARD EXTRAS (Insane + Normal signals on the Scanner): live viewers
+ * (pump.fun livestream participants), callout views (summed over the coin's
+ * recent pump.fun callouts, plus anything the Callout spotter has seen) and the
+ * share of supply the dev (creator) still holds. Polled only while the Scanner
+ * is open with signal cards on it; live stream only (demo coins are not real).
+ * ========================================================================== */
+const sigx = {
+  live: new Map(), liveAt: 0, calls: new Map(), feedAt: 0, devRpc: new Map(), busy: false, rT: null,
+  demo() { return conn.src === "demo"; },
+  pct(v) { return v == null || !isFinite(v) ? "-" : v <= 0 ? "0%" : v < 0.0001 ? "<0.01%" : (v * 100).toFixed(v < 0.1 ? 2 : 1) + "%"; },
+  callFor(mint) {
+    const m = new Map(this.calls.get(mint) || []);
+    for (const r of (typeof cspot !== "undefined" ? cspot.recs.values() : [])) if (r.mint === mint) m.set(r.id, Math.max(m.get(r.id) || 0, r.views || 0));
+    for (const e of (typeof cspot !== "undefined" ? cspot.trig : [])) if (e.mint === mint) m.set(e.id, Math.max(m.get(e.id) || 0, e.views || 0));
+    if (!m.size) return null; let v = 0; for (const x of m.values()) v += x; return {views:v, n:m.size};
+  },
+  dev(x) {
+    const t = tokens.get(x.mint) || bigTokens.get(x.mint), c = t && t.creator;
+    if (!c) return {txt:"-", tip:"Creator not seen yet"};
+    if (t.fullHistory && t.bal) return {txt:this.pct((t.bal.get(c) || 0) / (TOTAL_SUPPLY * 10 ** DECIMALS)), tip:"Exact: every trade since launch was seen"};
+    if (this.demo()) return {txt:"-", tip:"Demo coin"};
+    const r = this.devRpc.get(x.mint), now = Date.now();
+    if (!r || (now - r.at > 60000 && !r.busy)) this.fetchDev(x.mint, c);
+    return r && r.pct != null ? {txt:this.pct(r.pct), tip:"From the dev's token accounts (refreshed every minute)"} : {txt:r && r.err ? "?" : "…", tip:"Reading the dev's balance"};
+  },
+  fetchDev(mint, creator) {
+    const r = this.devRpc.get(mint) || {}; r.busy = true; r.at = Date.now(); this.devRpc.set(mint, r);
+    rpc("getTokenAccountsByOwner", [creator, {mint}, {encoding:"jsonParsed"}])
+      .then(res => { r.pct = sumParsed(res) / (TOTAL_SUPPLY * 10 ** DECIMALS); r.err = false; })
+      .catch(() => { r.err = true; })
+      .finally(() => { r.busy = false; r.at = Date.now(); this.rerender(); });
+  },
+  cells(x) {
+    const demo = this.demo(), lv = this.live.get(x.mint), cv = this.callFor(x.mint), d = this.dev(x);
+    const live = demo ? "-" : lv != null ? Number(lv).toLocaleString() : this.liveAt ? "not live" : "…";
+    const calls = cv ? `${cv.views.toLocaleString()} <i>(${cv.n} call${cv.n === 1 ? "" : "s"})</i>` : demo ? "-" : this.feedAt ? "0" : "…";
+    return `<span title="People watching this coin's pump.fun livestream right now">Live viewers<b>${live}</b></span>`
+      + `<span title="Views on this coin's recent pump.fun callouts">Callout views<b>${calls}</b></span>`
+      + `<span title="${esc(d.tip)}">Dev holds<b>${d.txt}</b></span>`;
+  },
+  rerender() { clearTimeout(this.rT); this.rT = setTimeout(() => { if (route.page === "scanner") { scan.renderInsane(); scan.renderNormal(); } }, 250); },
+  async poll() {
+    if (this.busy || this.demo() || !conn.want || route.page !== "scanner" || document.visibilityState !== "visible" || !(insane.length || normals.length)) return;
+    const now = Date.now(); this.busy = true;
+    try {
+      if (now - this.liveAt > 30000) {   // currently-live coins, up to 4 pages of 50
+        const m = new Map();
+        for (let off = 0; off < 200; off += 50) {
+          const j = await cspot.api(`/coins/currently-live?offset=${off}&limit=50&includeNsfw=false`).catch(() => null);
+          const a = Array.isArray(j) ? j : (j && (j.coins || j.data)) || [];
+          for (const c of a) if (c && typeof c.mint === "string") m.set(c.mint, +c.num_participants || 0);
+          if (a.length < 50) break;
+        }
+        if (m.size || !this.liveAt) { this.live = m; this.liveAt = Date.now(); }
+      }
+      if (now - this.feedAt > 60000) {   // recent callouts, 4 pages of pump.fun's callout feed
+        let tok = "";
+        for (let pg = 0; pg < 4; pg++) {
+          const j = await cspot.api("/home-feed/new?chain=solana" + (tok ? "&pageToken=" + encodeURIComponent(tok) : "")).catch(() => null);
+          const coins = j && Array.isArray(j.coins) ? j.coins : [];
+          for (const c of coins) { const x = cspot.parse(c); if (!x || !x.mint) continue; let mm = this.calls.get(x.mint); if (!mm) this.calls.set(x.mint, mm = new Map()); mm.set(x.id, Math.max(mm.get(x.id) || 0, x.views || 0)); }
+          tok = j && typeof j.nextPageToken === "string" ? j.nextPageToken : ""; if (!tok || !coins.length) break;
+        }
+        if (this.calls.size > 4000) [...this.calls.keys()].slice(0, this.calls.size - 4000).forEach(k => this.calls.delete(k));
+        this.feedAt = Date.now();
+      }
+    } finally { this.busy = false; this.rerender(); }
+  },
+};
+setInterval(() => sigx.poll(), 5000);
+
+const qxFit = {
+  GRIDS: ".grid2,.split,.mv3,.angrid,.ancol,.trgrid,.hero,.heroBox,.kgrid,.tgrid,.lngrid,.lnbody",
+  label(t) {
+    if (!t || t.classList.contains("heat") || t.closest(".settings")) return;
+    const ths = t.tHead ? [...t.tHead.rows[0]?.cells || []] : [];
+    if (ths.length < 3) {   // no header row (e.g. the alert feed): cells flow and wrap on phones instead
+      if (!t.tHead && t.rows[0] && t.rows[0].cells.length > 1) { t.classList.add("qx-flow"); for (const td of t.querySelectorAll("td")) if ((td.textContent || "").trim().length > 30) td.classList.add("qx-wide"); }
+      return;
+    }
+    t.classList.add("qx-cards");
+    const labs = ths.map(th => th.textContent.replace(/[▾▴↓↑]/g, "").replace(/\s+/g, " ").trim());
+    for (const tb of t.tBodies) for (const tr of tb.rows) {
+      if (tr.dataset.qx === "1" && tr.cells.length === labs.length) continue;
+      [...tr.cells].forEach((td, i) => {
+        if (td.colSpan > 1) return;
+        const l = labs[i] || ""; if (td.dataset.label !== l) td.dataset.label = l;
+        if (!l) td.classList.add("qx-nolabel");
+        if ((td.textContent || "").trim().length > 30 || td.classList.contains("coth") || td.classList.contains("atx")) td.classList.add("qx-wide");
+      });
+      tr.dataset.qx = "1";
+    }
+  },
+  labelAll(root) { (root || document).querySelectorAll(".page table").forEach(t => this.label(t)); },
+  stack() {
+    const pg = document.querySelector(".page.active"); if (!pg || !pg.offsetWidth) return;
+    for (let pass = 0; pass < 4; pass++) {
+      let changed = false;
+      for (const el of pg.querySelectorAll("div,section,table")) {
+        if (el.scrollWidth - el.clientWidth <= 6 || el.classList.contains("qx-stack")) continue;
+        const ox = getComputedStyle(el).overflowX; if (ox !== "auto" && ox !== "scroll" && ox !== "hidden") continue;
+        if (el.querySelector("table.heat")) continue;   // the launch-hour heatmap is a matrix: it may scroll on phones
+        const g = el.parentElement && el.parentElement.closest(this.GRIDS);
+        if (g && pg.contains(g) && !g.classList.contains("qx-stack") && getComputedStyle(g).gridTemplateColumns.split(" ").length > 1) { g.classList.add("qx-stack"); changed = true; }
+      }
+      if (!changed) break;
+    }
+  },
+  run() { this.labelAll(document.querySelector(".page.active")); this.stack(); },
+  reset() { document.querySelectorAll(".qx-stack").forEach(g => g.classList.remove("qx-stack")); this.run(); },
+};
+new MutationObserver(recs => {   // tables re-render often: label new rows before they paint
+  const seen = new Set();
+  for (const r of recs) { const t = r.target.closest ? r.target.closest("table") : null; if (t && !seen.has(t)) { seen.add(t); qxFit.label(t); } else if (!t) for (const n of r.addedNodes) if (n.nodeType === 1) [...(n.tagName === "TABLE" ? [n] : []), ...(n.querySelectorAll ? n.querySelectorAll("table") : [])].forEach(x => { if (!seen.has(x)) { seen.add(x); qxFit.label(x); } }); }
+}).observe(document.querySelector("#mainScroll"), {childList:true, subtree:true});
+let qxFitT; window.addEventListener("resize", () => { clearTimeout(qxFitT); qxFitT = setTimeout(() => qxFit.reset(), 250); });
+setInterval(() => { if (document.visibilityState === "visible") qxFit.stack(); }, 2000);
+
 const route = {page:null};
 function go() {
   const [, page = "scanner", arg] = (location.hash || "#/scanner").split("/");
@@ -7049,9 +7267,11 @@ function go() {
   if (p === "stats") mkt.render(true);
   chainSel.open = false; chainSel.render();
   if (XRENDER[p]) try { XRENDER[p](); } catch (err) { console.warn(p, err); }
+  requestAnimationFrame(() => qxFit.run());
 }
 window.addEventListener("hashchange", go);
 $("tokenForm").onsubmit = e => { e.preventDefault(); const v = $("tokenInput").value.trim(); if (isAddr(v)) location.hash = "#/token/" + v; else $("tokenInput").focus(); };
+$("tokenOpenPf").onclick = () => { const v = $("tokenInput").value.trim(); if (!isAddr(v)) return $("tokenInput").focus(); window.open("https://pump.fun/coin/" + encodeURIComponent(v), "_blank", "noopener"); };
 $("creatorForm").onsubmit = e => { e.preventDefault(); const v = $("creatorInput").value.trim(); if (isAddr(v)) location.hash = "#/creator/" + v; else $("creatorInput").focus(); };
 $("pnlForm").onsubmit = e => { e.preventDefault(); const v = $("pnlInput").value.trim(); if (isAddr(v)) location.hash = "#/pnl/" + v; else $("pnlInput").focus(); };
 document.addEventListener("click", e => {   // ☆ mark / unmark a wallet as one of yours
