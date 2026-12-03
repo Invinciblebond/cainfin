@@ -5855,7 +5855,7 @@ const AD = {maxPairs:9, maxPlain:19, txMax:1232, cuPair:60000, cuPlain:15000, cu
 const adSend = {
   o: Object.assign({method:"spl", mode:"equal", prio:"", mint:"", wallet:"", total:"", def:""}, lsGet("pw.airdrop.o") || {}),
   busy: null, tok: null, bal: new Map(), tokBal: new Map(), plan: null, job: null, dry: [], unsaved: new Set(), paused: false, autoTotal: false,
-  curve: new Map(), inflight: 2, timeoutMs: 150000, pollMs: 700, hMs: 4000, recheckMs: 3000, balAt: 0,
+  curve: new Map(), inflight: 2, sendMax: 5, sendTimes: [], timeoutMs: 150000, pollMs: 700, hMs: 4000, recheckMs: 3000, balAt: 0,
   tabId: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), lockT: null, saveErr: "", freedNote: "", lastW: "", seq: 0,
   save() { lsSet("pw.airdrop.o", this.o); },
   say(text, cls = "") { const el = $("adsNote"); if (!el) return; el.className = "trmsg " + cls; el.style.display = text ? "" : "none"; el.innerHTML = text || ""; },
@@ -6294,11 +6294,13 @@ const adSend = {
     }
     return atas;
   },
+  /* every sendTransaction (first sends and rebroadcasts, all batches together) waits its turn: never more than sendMax in any rolling second */
+  async paceSend() { for (;;) { const now = Date.now(), T = this.sendTimes = this.sendTimes.filter(t => now - t < 1000); if (T.length < this.sendMax) { T.push(now); return; } await sleep(1000 - (now - T[0]) + 2); } },
   /* send + poll one signed transaction until it's confirmed, failed, or its blockhash is dead */
   async deliver(raw, sig, lastValid, ixs) {
     const t0 = Date.now(); let lastSend = 0, lastH = 0, note = "", nullAt = 0;
     while (Date.now() - t0 < this.timeoutMs) {
-      if (Date.now() - lastSend >= 2000) { lastSend = Date.now(); this.rq("sendTransaction", [raw, {encoding:"base64", skipPreflight:true, maxRetries:0}], 10000).catch(e => { note = e.message; }); }
+      if (Date.now() - lastSend >= 2000) { lastSend = Date.now(); this.paceSend().then(() => this.rq("sendTransaction", [raw, {encoding:"base64", skipPreflight:true, maxRetries:0}], 10000)).catch(e => { note = e.message; }); }
       await sleep(this.pollMs);
       try {
         const st = (await this.rq("getSignatureStatuses", [[sig], {searchTransactionHistory:false}], 10000)).value[0];
@@ -6539,7 +6541,7 @@ const adSend = {
     }
     const C = P.cost, sec = Math.round((Date.now() - P.at) / 1000);
     if (P.zk) { el.innerHTML = `Cost: <b class="mono">${this.sol(C.total)} SOL</b> total = fees <span class="mono">${this.sol(C.fees)}</span> SOL (${C.nTx.toLocaleString()} transaction${C.nTx === 1 ? "" : "s"}, ${C.measured ? "measured by simulating each batch size" : `${C.nTx} × 0.000005${C.prio > 0n ? " + priority fees" : ""}; the compression program's small per-wallet fee shows in the dry run once the pool exists`})${C.pool > 0n ? ` + one-time token pool <span class="mono">${this.sol(C.pool)}</span> SOL` : ""}. No rent: compressed tokens need no token accounts.`
-        + `<br><span style="color:#888">Checked ${sec < 5 ? "just now" : sec + " s ago"}. Up to ${AD.maxZk} wallets per transaction.</span>`
+        + `<br><span style="color:#888">Checked ${sec < 5 ? "just now" : sec + " s ago"}. Up to ${this.zk.lastMax || 10} wallets per transaction.</span>`
         + (P.problems.length ? P.problems.map(p => `<br><span class="dn">${esc(p)}</span>`).join("") : `<br><span class="up">The wallet has enough SOL (${this.sol(P.lamports)}) and enough ${esc(this.sym())}.</span>`); return; }
     el.innerHTML = `Cost: <b class="mono">${this.sol(C.total)} SOL</b> total = rent <span class="mono">${this.sol(C.rent)}</span> SOL (${C.nNew.toLocaleString()} new token account${C.nNew === 1 ? "" : "s"} × <span class="mono">${this.sol(P.rent)}</span>) + network fees <span class="mono">${this.sol(C.fees)}</span> SOL (${C.nTx.toLocaleString()} transaction${C.nTx === 1 ? "" : "s"}${C.prio > 0n ? `, incl. priority fees ${this.sol(C.prio)}` : ""}).`
       + `<br><span style="color:#888">Exact for the current state (checked ${sec < 5 ? "just now" : sec + " s ago"}); if some wallets create their token account before you send, the cost only goes down. ${C.nPair} transaction${C.nPair === 1 ? "" : "s"} create accounts (up to ${AD.maxPairs} wallets each), ${C.nTx - C.nPair} only transfer (up to ${AD.maxPlain} each). ${esc(P.sizeNote)}.</span>`
@@ -6645,10 +6647,14 @@ const adSend = {
         amount:B.map(r => L.sl.bn(r.raw.toString())), mint:pk(ctx.mint), outputStateTreeInfo:ctx.tree, tokenPoolInfo:ctx.pool})));
       return out;
     },
-    async plan(rows, ctx) {   // as many wallets per transaction as fit in 1232 bytes (at most AD.maxZk)
+    maxPer(ctx) {   // Light's queue accepts at most 10 new leaves per transaction on v2 state trees (30 on v1): more fails with Custom 6029 (TooManyLeaves)
+      const t = ctx.tree?.treeType, v2 = t === (ctx.L?.sl?.TreeType?.StateV2 ?? 3) || t === "StateV2";
+      return Math.min(AD.maxZk, v2 ? 10 : 30);
+    },
+    async plan(rows, ctx) {   // as many wallets per transaction as fit in 1232 bytes and the tree's leaf limit
       const out = []; let i = 0;
       while (i < rows.length) {
-        let n = Math.min(AD.maxZk, rows.length - i);
+        let n = Math.min(this.lastMax = this.maxPer(ctx), rows.length - i);
         for (;;) { const b = rows.slice(i, i + n); if ((await adSend.built(b, ctx)).size <= AD.txMax) { out.push(b); break; } if (--n < 1) throw new Error("A compressed transfer doesn't fit in one transaction."); }
         i += n;
       }
