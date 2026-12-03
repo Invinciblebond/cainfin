@@ -63,6 +63,21 @@ kbd{font:500 10px 'Inter',sans-serif;color:var(--dim);border:1px solid rgba(255,
 .spacer{flex:1}
 
 /* chips / pills (Cain .ct-chip) */
+.chainsel{position:relative;flex-shrink:0}
+.chainbtn{display:inline-flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:#e8e8e8;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.chainbtn:hover,.chainbtn[aria-expanded="true"]{background:rgba(255,255,255,.09);border-color:rgba(201,184,122,.35)}
+.chainbtn svg{width:12px;height:12px;opacity:.55}
+.chlogo{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--c);flex-shrink:0;overflow:hidden}
+.chlogo::before{content:attr(data-l);font-size:9px;font-weight:700;color:#fff}
+.chlogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#111}
+.chstack{display:inline-flex}.chstack .chlogo{margin-left:-5px;box-shadow:0 0 0 1.5px #0b0b0b}.chstack .chlogo:first-child{margin-left:0}
+.chmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:214px;padding:6px;border-radius:14px;background:rgba(16,16,16,.97);border:1px solid var(--line2);box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.chmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:none;color:#d8d8d8;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.chmenu button:hover{background:rgba(255,255,255,.06)}.chmenu button.on{color:#fff;background:rgba(201,184,122,.10)}
+.chmenu .chk{margin-left:auto;color:#c9b87a;font-size:12px}
+.chnote{padding:8px 10px 4px;font-size:11.5px;line-height:1.45;color:#888;border-top:1px solid var(--line);margin-top:4px}
+.chtag{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:1px 7px 1px 2px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-size:11px;color:#bbb;vertical-align:middle;white-space:nowrap}
+@media(max-width:760px){.chainbtn .chname{display:none}.chainbtn{padding:5px 8px 5px 6px}}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-size:12px;font-weight:500;color:#c4c4c4;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:#6f6f6f;flex-shrink:0}
 .dot.live{background:var(--green);box-shadow:0 0 10px var(--green)}.dot.warn{background:var(--amber)}.dot.err{background:var(--red)}
@@ -436,6 +451,7 @@ table.heat td:first-child,table.heat th:first-child{padding-left:0}
   <span class="pill mono" id="solPill" title="SOL/USD">SOL -</span>
   <div class="divider"></div>
   <button class="btn" id="settingsBtn">Settings</button>
+  <div class="chainsel" id="chainSel"></div>
 </div></header>
 
 <div class="content">
@@ -695,7 +711,7 @@ table.heat td:first-child,table.heat th:first-child{padding-left:0}
   <div class="wl-warn" id="coWarn" style="display:none"></div>
   <div class="card"><div class="card-h"><h2>Callout spotter</h2><span class="sub">pump.fun callouts that pick up views fast after they're posted · also in Settings</span></div>
     <div class="card-b"><div class="fgrid" id="coGrid"></div>
-      <div class="wl-row" style="margin-top:12px"><label class="sub"><input type="checkbox" id="coSol"> Solana coins only</label><input type="text" class="xin" id="coProxy" placeholder="Callout proxy URL (pump.fun blocks direct browser reads)" spellcheck="false" autocomplete="off" style="flex:1;min-width:240px;font-family:var(--mono)"></div>
+      <div class="wl-row" style="margin-top:12px"><span class="sub">Chain: pick it at the top right</span><input type="text" class="xin" id="coProxy" placeholder="Callout proxy URL (pump.fun blocks direct browser reads)" spellcheck="false" autocomplete="off" style="flex:1;min-width:240px;font-family:var(--mono)"></div>
       <p class="note">A callout is spotted when it has at least the set number of views while it's still inside the window after its post time (e.g. posted 1 min ago with 20+ views). Each poll reads pump.fun's public feed of new callouts, newest first, back to the start of the window. Once started, spotting keeps running on other pages, and each spot is also listed on the Alerts page as “Callout spotted” (with its own on/off and sound). Spotted callouts stay listed after they age out and are kept in this browser. Monitoring only: nothing here places a trade.</p></div></div>
   <div class="card"><div class="card-h"><h2>Triggered</h2><span class="sub" id="coTrigSub"></span><div class="spacer"></div><button class="btn" id="coClear">Clear</button></div>
     <div class="tablewrap" id="coTrig"></div></div>
@@ -4136,13 +4152,59 @@ Object.assign(DEFAULTS, {
   callout_views:     {v:20, label:"Callout spotter: views to trigger", hint:"a callout is spotted when it has this many views inside the window"},
   callout_window_min:{v:5,  label:"Callout spotter: window (minutes)", hint:"counted from the callout's post time (max 60)"},
   callout_poll_s:    {v:15, label:"Callout spotter: poll every (s)", hint:"minimum 5; slows down by itself after errors"},
-  callout_sol_only:  {v:1,  label:"Callout spotter: Solana coins only", hint:"1 = on, 0 = off"},
+  callout_sol_only:  {v:1,  hidden:1, label:"Callout spotter: Solana coins only", hint:"1 = on, 0 = off"},
   callout_proxy:     {v:"https://shrill-forest-ec01.clickopoly.workers.dev", label:"Callout proxy URL", hint:"pump.fun blocks direct browser reads (CORS); base URL of a proxy mirroring /home-feed/new and /callout/<id>", str:true},
 });
 for (const k of ["callout_views", "callout_window_min", "callout_poll_s", "callout_sol_only", "callout_proxy"]) if (!(k in CFG)) CFG[k] = DEFAULTS[k].v;
 // migrate (once): the proxy used to default to empty; fill in the worker for saved settings with no proxy (a non-empty value is never touched)
 if (!String(CFG.callout_proxy || "").trim() && !lsGet("pw.cfg.mig.proxy1")) { CFG.callout_proxy = DEFAULTS.callout_proxy.v; saveCfg(); } lsSet("pw.cfg.mig.proxy1", 1);
 alertsPg.tagCls.callout = "m";
+/* ============================================================================
+ * CHAIN PICKER (top right of every page). Every page starts on Solana. A page
+ * lists only the chains it fully supports; pages not in PAGE_CHAINS are Solana
+ * only. Logos are self-hosted in /assets/chains; if one fails, a coloured
+ * letter badge shows instead.
+ * ========================================================================== */
+const CHAINS = {
+  solana: {name:"Solana", c:"#9945ff", logo:"/assets/chains/solana.png"},
+  base:   {name:"Base", c:"#0052ff", logo:"/assets/chains/base.png", dex:"base"},
+  bsc:    {name:"BNB Chain", c:"#f0b90b", logo:"/assets/chains/bsc.png", dex:"bsc"},
+  elysium:{name:"Elysium", c:"#3fb8a6", logo:"/assets/chains/elysium.png", dex:"elysium"},
+  all:    {name:"All chains", c:"#c9b87a"},
+};
+const PAGE_CHAINS = {callouts:["solana", "base", "bsc", "elysium", "all"]};   // pump.fun's callout feed covers these
+const chainSel = {
+  cur: {}, open: false,
+  list(p) { return PAGE_CHAINS[p] || ["solana"]; },
+  get(p) { const v = this.cur[p]; return this.list(p).includes(v) ? v : "solana"; },
+  name(c) { return CHAINS[c]?.name || (c ? String(c) : "No chain"); },
+  logo(c, sz = 18) {
+    if (c === "all") return `<span class="chstack">${["solana", "base", "bsc"].map(k => this.logo(k, Math.round(sz * .8))).join("")}</span>`;
+    const C = CHAINS[c], l = esc(String(C?.name || c || "?").charAt(0).toUpperCase());
+    return `<span class="chlogo" style="--c:${C?.c || "#555"};width:${sz}px;height:${sz}px" data-l="${l}">${C?.logo ? `<img src="${C.logo}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
+  },
+  badge(c) { return c ? `<span class="chtag" title="${esc(this.name(c))}">${this.logo(c, 14)}${esc(this.name(c))}</span>` : `<span class="tag no">perp</span>`; },
+  dexLink(c, addr) { const d = CHAINS[c]?.dex; return d && /^0x[0-9a-fA-F]{40}$/.test(addr || "") ? `<a class="btn xs" href="https://dexscreener.com/${d}/${addr}" target="_blank" rel="noopener">DexScreener ↗</a> ` : ""; },
+  set(p, c) {
+    if (!this.list(p).includes(c) || this.get(p) === c) return this.close();
+    this.cur[p] = c; this.close();
+    document.dispatchEvent(new CustomEvent("chainchange", {detail:{page:p, chain:c}}));
+  },
+  close() { if (!this.open) return; this.open = false; this.render(); },
+  render() {
+    const el = $("chainSel"); if (!el) return;
+    const p = route.page || "scanner", L = this.list(p), c = this.get(p), one = L.length === 1;
+    el.innerHTML = `<button type="button" class="chainbtn" aria-haspopup="listbox" aria-expanded="${this.open}" title="${one ? "This page supports Solana only for now" : "Chain shown on this page"}">${this.logo(c)}<span class="chname">${esc(this.name(c))}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+      + (this.open ? `<div class="chmenu" role="listbox">${L.map(k => `<button type="button" role="option" data-ch="${k}" class="${k === c ? "on" : ""}" aria-selected="${k === c}">${this.logo(k)}<span>${esc(this.name(k))}</span>${k === c ? '<span class="chk">✓</span>' : ""}</button>`).join("")}${one ? '<div class="chnote">Other chains aren\'t supported on this page yet.</div>' : ""}</div>` : "");
+  },
+};
+document.addEventListener("click", e => {
+  const o = e.target.closest("#chainSel [data-ch]"); if (o) return chainSel.set(route.page, o.dataset.ch);
+  if (e.target.closest("#chainSel .chainbtn")) { chainSel.open = !chainSel.open; return chainSel.render(); }
+  if (chainSel.open && !e.target.closest("#chainSel")) chainSel.close();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") chainSel.close(); });
+
 const CO_API = "https://frontend-api-v3.pump.fun", CO_POOL = "https://cain-wallet-pool.onrender.com";
 const cspot = {
   on: lsGet("pw.callouts.on") === true,
@@ -4162,7 +4224,9 @@ const cspot = {
   thr() { const v = +CFG.callout_views; return v >= 1 ? v : 20; },
   winMs() { const v = +CFG.callout_window_min; return (v > 0 ? Math.min(v, 60) : 5) * 60000; },
   pollMs() { return Math.max(5, +CFG.callout_poll_s || 15) * 1000; },
-  solOnly() { return +CFG.callout_sol_only !== 0; },
+  chain() { return chainSel.get("callouts"); },   // picked at the top right (Solana by default)
+  solOnly() { return this.chain() === "solana"; },
+  match(r) { const c = this.chain(); return c === "all" || (c === "solana" ? !!r.sol : r.chain === c); },
   proxy() { const p = String(CFG.callout_proxy || "").trim().replace(/\/+$/, "").replace(/\/home-feed\/new$/i, ""); return /^https?:\/\/[^\s"'<>]+$/i.test(p) ? p : ""; },
   /* ---------- network: simple GETs only (no custom headers, so no CORS preflight) */
   async get(url) {
@@ -4222,7 +4286,7 @@ const cspot = {
     if (!last || last[1] !== r.views || now - last[0] > 30000) { S.push([now, r.views]); if (S.length > 40) S.splice(0, S.length - 40); }
     r.vpm = this.vpm(r);
     if (r.trig) { const e = this.trig.find(t => t.id === r.id); if (e) { e.views = r.views; e.vpm = r.vpm; if (r.mcap != null) e.mcap = r.mcap; this.trigDirty = true; } }
-    else if (age <= win && r.views >= this.thr() && (r.sol || !this.solOnly())) this.trigger(r, now, age);
+    else if (age <= win && r.views >= this.thr() && this.match(r)) this.trigger(r, now, age);
   },
   vpm(r) {                               // views per minute: slope over the last ~2 min, else average since posting
     const S = r.samples; if (!S.length) return null; const L = S[S.length - 1];
@@ -4254,7 +4318,7 @@ const cspot = {
   /* ---------- polling */
   async poll() {
     if (!this.on || this.busy) return; this.busy = true; clearTimeout(this.timer); this.timer = null; this.dirty = true;
-    const t0 = Date.now(), win = this.winMs(), chain = this.solOnly() ? "chain=solana" : "";
+    const t0 = Date.now(), win = this.winMs(), chain = this.chain() === "all" ? "" : "chain=" + this.chain();
     let tok = "", pages = 0, n = 0, unk = false;
     try {
       while (pages < 20 && this.on) {
@@ -4281,7 +4345,7 @@ const cspot = {
   },
   async recheck(t0) {                    // page cap hit: re-read a few close-to-threshold callouts the walk didn't reach
     const win = this.winMs(), thr = this.thr();
-    const C = [...this.recs.values()].filter(r => !r.trig && r.seen < t0 && t0 - r.ts <= win && r.views >= thr * .5 && (r.sol || !this.solOnly())).sort((p, q) => q.views - p.views).slice(0, 5);
+    const C = [...this.recs.values()].filter(r => !r.trig && r.seen < t0 && t0 - r.ts <= win && r.views >= thr * .5 && this.match(r)).sort((p, q) => q.views - p.views).slice(0, 5);
     for (const r of C) {
       if (!this.on) break;
       const j = await this.api("/callout/" + encodeURIComponent(r.id)).catch(e => { if (e?.status === 429) throw e; return null; });
@@ -4297,7 +4361,7 @@ const cspot = {
     const img = this.url(e.img), label = esc(e.sym || e.name || (e.mint ? fmt.short(e.mint) : "?"));
     const link = e.sol && isAddr(e.mint) ? `<a href="#/token/${esc(e.mint)}" title="${esc(e.name || e.mint)}">${label}</a>` : label;
     return (img ? `<img class="coimg" src="${esc(img)}" alt="" loading="lazy" width="20" height="20" referrerpolicy="no-referrer">` : `<span class="coimg"></span>`) +
-      `<span class="sym">${link}</span>${e.sol ? "" : `<span class="tag no">${esc(e.chain || "other chain")}</span>`}`;
+      `<span class="sym">${link}</span>${e.sol ? "" : chainSel.badge(e.chain)}`;
   },
   caller(e) {
     const id = e.wallet || e.user, nm = esc(e.user || (e.wallet ? fmt.short(e.wallet) : "unknown"));
@@ -4310,7 +4374,7 @@ const cspot = {
   },
   acts(e) {
     const m = esc(e.mint), pf = e.mint ? `<a class="btn xs" href="https://pump.fun/coin/${esc(encodeURIComponent(e.mint))}" target="_blank" rel="noopener">pump.fun ↗</a>` : "";
-    return e.sol && isAddr(e.mint) ? `<a class="btn xs" href="#/token/${m}">Token page</a> <a class="btn xs" href="#/trade/${m}">Trade</a> ${pf}` : pf;
+    return e.sol && isAddr(e.mint) ? `<a class="btn xs" href="#/token/${m}">Token page</a> <a class="btn xs" href="#/trade/${m}">Trade</a> ${pf}` : chainSel.dexLink(e.chain, e.mint) + pf;
   },
   row(e, cells) { return `<tr${e.sol && isAddr(e.mint) ? ` data-mint="${esc(e.mint)}"` : ""}>${cells.map((c, i) => `<td${i === 2 ? ` class="coth" title="${esc(e.thesis || "")}"` : i > 2 ? ' class="mono"' : ""}>${c}</td>`).join("")}</tr>`; },
   thesis(e) { return e.thesis ? esc(this.trunc(e.thesis, 110)) : '<span class="sub">no text</span>'; },
@@ -4321,11 +4385,11 @@ const cspot = {
   },
   syncSet() {
     $("coGrid").querySelectorAll("input[data-k]").forEach(i => { if (document.activeElement !== i && +i.value !== +CFG[i.dataset.k]) i.value = CFG[i.dataset.k]; });
-    $("coSol").checked = this.solOnly(); if (document.activeElement !== $("coProxy")) $("coProxy").value = CFG.callout_proxy || "";
+    if (document.activeElement !== $("coProxy")) $("coProxy").value = CFG.callout_proxy || "";
   },
   render(force) {
     if (route.page !== "callouts" || (!force && !this.dirty && Date.now() - this.at < 2000)) return; this.dirty = false; this.at = Date.now();
-    const now = Date.now(), thr = this.thr(), win = this.winMs(), px = this.proxy(), solOnly = this.solOnly();
+    const now = Date.now(), thr = this.thr(), win = this.winMs(), px = this.proxy(), ch = this.chain(), T = this.trig.filter(e => this.match(e));
     $("coGo").textContent = this.on ? "Stop" : "Start spotting"; $("coGo").classList.toggle("primary", !this.on); $("coGo").classList.toggle("on", this.on);
     const st = [];
     if (!this.on) st.push(this.polls ? "Stopped" : "Off. Nothing is fetched until you press Start.");
@@ -4335,13 +4399,13 @@ const cspot = {
     const warn = this.on && this.err && this.allErr ? `<b>Couldn't reach pump.fun by any route</b> (${esc(this.allErr)}). pump.fun blocks direct browser reads (CORS), so a proxy is needed: check “Callout proxy URL” in Settings or the box below${px ? "" : " (it is empty)"}. The backup is the pool server's /pf proxy, which can take about a minute to wake up.` : "";
     $("coWarn").innerHTML = warn; $("coWarn").style.display = warn ? "" : "none";
     this.syncSet();
-    $("coTrigSub").textContent = `${this.trig.length} spotted · rule: ${thr}+ views within ${win / 60000} min of posting${solOnly ? " · Solana only" : ""}`;
-    $("coTrig").innerHTML = xui.table(["Coin", "Caller", "Callout", "Posted", "Spotted at", "Views", "Views/min", "MCap at call → now", ""], this.trig.map(e => this.row(e, [
+    $("coTrigSub").textContent = `${T.length} spotted · rule: ${thr}+ views within ${win / 60000} min of posting · ${chainSel.name(ch)}`;
+    $("coTrig").innerHTML = xui.table(["Coin", "Caller", "Callout", "Posted", "Spotted at", "Views", "Views/min", "MCap at call → now", ""], T.map(e => this.row(e, [
       this.coin(e), this.caller(e), this.thesis(e), isNum(e.ts) ? fmt.age((now - e.ts) / 1000) + " ago" : "?",
       `${isNum(e.trigAge) ? fmt.age(e.trigAge / 1000) : "?"} <span class="sub">${isNum(e.trigAt) ? fmt.time(e.trigAt / 1000) : ""}</span>`,
       `${this.n0(e.views)} <span class="sub">${this.n0(e.trigViews)} at spot</span>`, isNum(e.vpm) ? e.vpm.toFixed(1) : "?", this.mc(e), this.acts(e)])),
       this.on ? `Nothing spotted yet. A callout shows here once it has ${thr}+ views within ${win / 60000} min of being posted.` : "Press Start spotting to watch pump.fun callouts.");
-    const W = [...this.recs.values()].filter(r => !r.trig && now - r.ts <= win && (r.sol || !solOnly)).sort((p, q) => q.views - p.views || q.ts - p.ts);
+    const W = [...this.recs.values()].filter(r => !r.trig && now - r.ts <= win && this.match(r)).sort((p, q) => q.views - p.views || q.ts - p.ts);
     $("coWatchSub").textContent = `${W.length} callout${W.length === 1 ? "" : "s"} inside the window, most viewed first${W.length > 100 ? " (top 100 shown)" : ""}`;
     $("coWatch").innerHTML = xui.table(["Coin", "Caller", "Callout", "Posted", "Views", "Views/min", "MCap at call → now", ""], W.slice(0, 100).map(r => { const f = Math.min(1, r.views / thr);
       return this.row(r, [this.coin(r), this.caller(r), this.thesis(r), `${fmt.age((now - r.ts) / 1000)} ago <span class="sub">${fmt.age((win - (now - r.ts)) / 1000)} left</span>`,
@@ -4352,7 +4416,10 @@ const cspot = {
 cspot.trig = (lsGet("pw.callouts.trig") || []).filter(e => e && typeof e === "object" && typeof e.id === "string" && isNum(e.ts)).slice(0, 200);
 cspot.trigIds = new Set(cspot.trig.map(e => e.id));
 $("coGo").onclick = () => cspot.on ? cspot.stop() : cspot.start();
-$("coSol").onchange = e => { CFG.callout_sol_only = e.target.checked ? 1 : 0; saveCfg(); syncSettingsInputs(); cspot.render(true); };
+document.addEventListener("chainchange", e => {   // new chain picked on the Callouts page: show it now, poll it right away
+  if (e.detail.page !== "callouts") return; cspot.dirty = true; cspot.render(true);
+  if (cspot.on && !cspot.busy) { cspot.backoff = 0; cspot.err = ""; cspot.poll(); }
+});
 $("coProxy").oninput = e => { CFG.callout_proxy = e.target.value.trim(); saveCfg(); syncSettingsInputs(); cspot.dirty = true; };
 $("coClear").onclick = () => { if (!cspot.trig.length || confirm("Clear the list of spotted callouts?")) { cspot.trig = []; cspot.saveTrig(); cspot.render(true); } };
 XPAGES.push("callouts"); XTITLES.callouts = "Callouts"; XRENDER.callouts = () => { cspot.renderSet(); cspot.render(true); };
@@ -6737,6 +6804,7 @@ function go() {
   if (p === "scanner") { scan.renderFeed(); scan.renderInsane(); scan.renderNormal(); }
   if (p === "grad") { grad.renderSignals(); grad.render(); }
   if (p === "stats") mkt.render(true);
+  chainSel.open = false; chainSel.render();
   if (XRENDER[p]) try { XRENDER[p](); } catch (err) { console.warn(p, err); }
 }
 window.addEventListener("hashchange", go);
