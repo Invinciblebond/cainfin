@@ -702,6 +702,15 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
   .qx-dock nav button{padding:0 11px}
 }
 </style>
+<style>
+/* EVM airdrop: shown instead of the Solana airdrop when an EVM chain is picked */
+#p-airdrop > #evCard{display:none}
+#p-airdrop.evm > #evCard{display:block}
+#p-airdrop.evm > .wl-warn,#p-airdrop.evm > .card{display:none}
+#evCard textarea.xin{display:block;line-height:1.5;padding:12px 14px}
+#evCard details summary{cursor:pointer}
+#evCard .bar{height:6px}
+</style>
 </head>
 <body class="qx">
 <div class="shell">
@@ -994,6 +1003,34 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
 
 <!-- =============================================================== AIRDROP -->
 <section class="page xpage" id="p-airdrop">
+<div id="evCard">
+  <div class="wl-warn">This page sends real tokens and spends real <span class="evSym">ETH</span> on <b class="evName">Robinhood Chain</b>. Transfers are signed in this browser and sent straight to the chain; they can't be undone. Use "Check (dry run)" first: it tests every transfer against the live chain without sending anything.</div>
+  <div class="card"><div class="card-h"><h2>1 · Sending wallet</h2><span class="sub" id="evNetSub"></span></div>
+    <div class="card-b">
+      <div class="wl-row"><select class="xin" id="evWallet" aria-label="Sending wallet" style="flex:1;min-width:0;font-family:var(--mono)"></select></div>
+      <div class="wl-row" style="margin-top:8px"><button class="btn" id="evNew">Create a new wallet</button><button class="btn" id="evImportBtn">Import private key</button><button class="btn" id="evLoad">Load key file…</button><input type="file" id="evLoadFile" accept=".json,.txt" hidden><button class="btn" id="evSave">Download key file</button><button class="btn" id="evCopy">Copy address</button><button class="btn" id="evRefresh">Refresh balances</button></div>
+      <div class="wl-row" id="evImport" style="display:none;margin-top:8px"><input type="password" class="xin" id="evKey" aria-label="Private key" placeholder="Private key (64 hex characters)" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn primary" id="evKeyAdd">Import</button></div>
+      <p class="note" id="evBal"></p>
+      <details style="margin-top:10px"><summary class="sub">RPC endpoint (optional)</summary><div class="wl-row" style="margin-top:8px"><input type="text" class="xin" id="evRpc" aria-label="RPC URL" spellcheck="false" autocomplete="off" style="flex:1;min-width:0;font-family:var(--mono)"><span class="sub">Leave empty for the free public endpoint. Use your own if it rate-limits.</span></div></details>
+    </div></div>
+  <div class="card"><div class="card-h"><h2>2 · Token</h2></div><div class="card-b">
+      <div class="wl-row"><input type="text" class="xin" id="evToken" aria-label="Token contract" placeholder="Token contract 0x… (empty = send the chain's own coin)" spellcheck="false" autocomplete="off" style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn" id="evTokLoad">Load</button></div>
+      <p class="note" id="evTokInfo"></p></div></div>
+  <div class="card"><div class="card-h"><h2>3 · Recipients</h2><span class="sub" id="evListInfo"></span><div class="spacer"></div><button class="btn" id="evListImport">Import file…</button><input type="file" id="evListFile" accept=".csv,.txt,.json" hidden><button class="btn" id="evListExport">Export CSV</button><button class="btn" id="evListClear">Clear</button></div>
+    <div class="card-b"><textarea class="xin" id="evList" rows="7" aria-label="Recipients" spellcheck="false" placeholder="One wallet per line: 0xabc…   (with Custom amounts: 0xabc…,12.5)" style="width:100%;font-family:var(--mono);resize:vertical"></textarea>
+      <p class="note">EVM addresses only (0x…). Invalid lines and duplicates are skipped, and so is the sending wallet itself. Files: CSV or TXT with one address per line (address,amount optional), or a JSON list.</p></div></div>
+  <div class="card"><div class="card-h"><h2>4 · Amount and send</h2></div><div class="card-b">
+      <div class="seg" id="evMode"><button data-m="equal" class="active">Split equally</button><button data-m="custom">Custom per wallet</button></div>
+      <div class="wl-row" id="evTotalRow" style="margin-top:12px"><div class="fld" style="max-width:340px"><label for="evTotal">Total to send</label><div class="in"><input id="evTotal" inputmode="decimal" placeholder="e.g. 1000000" autocomplete="off"><span class="u" id="evTotalU">ETH</span></div></div><button class="btn" id="evMax">Max</button></div>
+      <p class="note" id="evCostOut"></p>
+      <div class="wl-row" style="margin-top:12px"><button class="btn" id="evCost">Get cost</button><button class="btn" id="evDry">Check (dry run)</button><button class="btn primary" id="evSend">Send</button><div class="spacer"></div><button class="btn" id="evPause">Pause</button><button class="btn" id="evResume">Resume</button><button class="btn" id="evRetry">Retry failed</button><button class="btn" id="evDiscard">Discard saved job</button></div>
+      <p class="note">One transaction per wallet, paced at 5 per second. Fees are paid by the sending wallet in <span class="evSym">ETH</span>. Every transfer is signed and saved before it is sent, so a closed tab or a lost reply never pays a wallet twice: Resume re-sends the same signed transaction. Only one tab sends at a time.</p>
+    </div><div class="trmsg" id="evNote" style="display:none"></div></div>
+  <div class="card"><div class="card-h"><h2>Send log</h2><span class="sub" id="evJobSub"></span><div class="spacer"></div><button class="btn" id="evCsv">Download results (CSV)</button></div>
+    <div class="bar" style="margin:0 24px 10px"><i id="evBar" style="width:0%"></i></div>
+    <div class="tablewrap" id="evLog"></div></div>
+</div>
+
   <div class="wl-warn"><b>This page sends real tokens and spends real SOL.</b> Transfers are built and signed in this browser and sent straight to Solana; they can't be undone. Use "Dry run" first: it checks every batch against the live network without sending anything.</div>
   <div class="card" id="adScanCard">
 <style>
@@ -4449,9 +4486,11 @@ const CHAINS = {
   base:   {name:"Base", c:"#0052ff", logo:"/assets/chains/base.png", dex:"base"},
   bsc:    {name:"BNB Chain", c:"#f0b90b", logo:"/assets/chains/bsc.png", dex:"bsc"},
   elysium:{name:"Elysium", c:"#3fb8a6", logo:"/assets/chains/elysium.png", dex:"elysium"},
+  robinhood:{name:"Robinhood Chain", c:"#ccff00", logo:"/assets/chains/robinhood.png", dex:"robinhood"},
+  ethereum:{name:"Ethereum", c:"#627eea", logo:"/assets/chains/ethereum.png", dex:"ethereum"},
   all:    {name:"All chains", c:"#c9b87a"},
 };
-const PAGE_CHAINS = {callouts:["solana", "base", "bsc", "elysium", "all"]};   // pump.fun's callout feed covers these
+const PAGE_CHAINS = {callouts:["solana", "base", "bsc", "elysium", "all"], airdrop:["solana", "robinhood", "ethereum", "elysium"]};   // pump.fun's callout feed covers these
 const chainSel = {
   cur: {}, open: false,
   list(p) { return PAGE_CHAINS[p] || ["solana"]; },
@@ -7198,6 +7237,423 @@ const sigx = {
   },
 };
 setInterval(() => sigx.poll(), 5000);
+
+/* EVM core for Cain Quant (no dependencies besides the pinned noble bundle):
+ * RLP, EIP-55 addresses, EIP-1559 (type 2) transaction signing, ERC-20 call data.
+ * makeEvm(L) where L = {secp256k1, keccak_256} from /js/vendor/noble-evm-2.4.0.js */
+function makeEvm(L) {
+  const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+  const unhex = h => { h = String(h).replace(/^0x/i, ""); if (h.length % 2) h = "0" + h; if (!/^[0-9a-f]*$/i.test(h)) throw new Error("bad hex"); const o = new Uint8Array(h.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16); return o; };
+  const big2b = n => { n = BigInt(n); if (n < 0n) throw new Error("negative"); if (n === 0n) return new Uint8Array(0); return unhex(n.toString(16)); };
+  const concat = (...a) => { const o = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+  const lenPre = (len, off) => { if (len < 56) return Uint8Array.of(off + len); const l = big2b(len); return concat(Uint8Array.of(off + 55 + l.length), l); };
+  const rlp = x => Array.isArray(x) ? (b => concat(lenPre(b.length, 0xc0), b))(concat(...x.map(rlp))) : (x.length === 1 && x[0] < 0x80 ? x : concat(lenPre(x.length, 0x80), x));
+  const kec = b => L.keccak_256(b);
+  const isHexAddr = a => /^0x[0-9a-fA-F]{40}$/.test(String(a || ""));
+  function checksum(a) {
+    const low = String(a).toLowerCase().replace(/^0x/, ""), h = hex(kec(new TextEncoder().encode(low)));
+    let out = "0x"; for (let i = 0; i < 40; i++) out += parseInt(h[i], 16) >= 8 ? low[i].toUpperCase() : low[i];
+    return out;
+  }
+  /* a valid address: 40 hex chars; if it mixes cases, the EIP-55 checksum must match (catches typos) */
+  function addrOk(a) { if (!isHexAddr(a)) return false; const b = a.slice(2); if (b === b.toLowerCase() || b === b.toUpperCase()) return true; return checksum(a) === a; }
+  function keyBytes(k) { const b = unhex(k); if (b.length !== 32) throw new Error("A private key is 64 hex characters."); const n = BigInt("0x" + hex(b)); if (n === 0n || n >= L.secp256k1.Point.CURVE().n) throw new Error("That isn't a valid private key."); return b; }
+  function address(sk) { const pub = L.secp256k1.getPublicKey(sk, false); return checksum("0x" + hex(kec(pub.slice(1)).slice(12))); }
+  function newKey() { const sk = L.secp256k1.utils.randomSecretKey(); return {key:"0x" + hex(sk), address:address(sk)}; }
+  /* EIP-1559 transaction: returns the signed raw tx and its hash; the signature is checked by recovering the signer */
+  function signTx(t, skHex) {
+    const sk = keyBytes(skHex), from = address(sk);
+    if (t.to != null && !isHexAddr(t.to)) throw new Error("bad recipient");
+    const f = [big2b(t.chainId), big2b(t.nonce), big2b(t.maxPriorityFeePerGas), big2b(t.maxFeePerGas), big2b(t.gas),
+               t.to ? unhex(t.to) : new Uint8Array(0), big2b(t.value || 0n), t.data ? unhex(t.data) : new Uint8Array(0), []];
+    const msg = kec(concat(Uint8Array.of(2), rlp(f)));
+    const sig = L.secp256k1.sign(msg, sk, {prehash:false, format:"recovered", lowS:true});
+    const rec = sig[0], r = sig.slice(1, 33), s = sig.slice(33, 65);
+    const pub = L.secp256k1.recoverPublicKey(sig, msg, {prehash:false});
+    if (checksum("0x" + hex(kec(L.secp256k1.Point.fromBytes(pub).toBytes(false).slice(1)).slice(12))) !== from) throw new Error("Signature check failed; nothing was sent.");
+    const strip = b => { let i = 0; while (i < b.length && b[i] === 0) i++; return b.slice(i); };
+    const raw = concat(Uint8Array.of(2), rlp([...f, big2b(rec), strip(r), strip(s)]));
+    return {raw:"0x" + hex(raw), hash:"0x" + hex(kec(raw)), from};
+  }
+  const pad32 = b => concat(new Uint8Array(32 - b.length), b);
+  const erc20Transfer = (to, amount) => "0xa9059cbb" + hex(pad32(unhex(to))) + hex(pad32(big2b(amount)));
+  const balanceOfData = a => "0x70a08231" + hex(pad32(unhex(a)));
+  function abiString(h) {   // ABI-encoded string, or a bytes32 string from older tokens
+    const b = unhex(h || "0x"); if (!b.length) return "";
+    if (b.length === 32) return new TextDecoder().decode(b.filter(x => x)).trim();
+    const off = Number(BigInt("0x" + hex(b.slice(0, 32)))), len = Number(BigInt("0x" + hex(b.slice(off, off + 32))));
+    return new TextDecoder().decode(b.slice(off + 32, off + 32 + len)).trim();
+  }
+  return {hex, unhex, checksum, addrOk, isHexAddr, address:k => address(keyBytes(k)), keyBytes, newKey, signTx, erc20Transfer, balanceOfData, abiString,
+          SEL:{name:"0x06fdde03", symbol:"0x95d89b41", decimals:"0x313ce567"}};
+}
+
+/* ============================================================================
+ * EVM AIRDROP (Robinhood Chain, Ethereum, Elysium) on the Airdrop page. Picked
+ * with the chain picker; the Solana airdrop is untouched and shows again when
+ * Solana is picked.
+ *   Keys: created or imported in this tab, kept in memory only (download the
+ *   key file). Signing: pinned noble secp256k1 + keccak bundle, loaded only on
+ *   this page after its SHA-384 matches EVD.libHash; EIP-1559 (type 2) txs, the
+ *   signature is verified by recovering the signer before anything is sent.
+ *   Safety: every transfer is signed and saved BEFORE it is broadcast, so after
+ *   a crash or a lost reply the same signed tx (same nonce) is re-sent, never a
+ *   second one. A row is re-signed only when the node rejected it outright or
+ *   it ran and reverted on-chain. eth_chainId is checked before any signing.
+ *   Sends are paced at 5 per second; other RPC calls at 8 per second.
+ * ========================================================================== */
+const EVD = {libUrl:"/js/vendor/noble-evm-2.4.0.js", libHash:"sha384-xxkErHpMaMrCczW1kowFjplcOofqn8OpEs71UPw4KWS2CfIdIdgRbqrmdIzyR3W0", jobKey:"pw.evm.job", oKey:"pw.evm.o", listKey:"pw.evm.list", lockKey:"pw.evm.lock",
+  gasPad:13n, sendMax:5, rpcMax:8};
+const EVM_CHAINS = {
+  robinhood:{id:4663, name:"Robinhood Chain", sym:"ETH", rpc:"https://rpc.mainnet.chain.robinhood.com", exp:"https://robinhoodchain.blockscout.com"},
+  ethereum: {id:1, name:"Ethereum", sym:"ETH", rpc:"https://ethereum-rpc.publicnode.com", exp:"https://etherscan.io"},
+  elysium:  {id:99901, name:"Elysium", sym:"HYPE", rpc:"https://rpc.elysium.kinetiq.xyz", exp:"https://elysium.kinetiq.xyz"},
+};
+const evd = {
+  chain: null, E: null, lib: null, wallets: [], bal: new Map(), tbal: new Map(), tok: null, busy: null, paused: false, plan: null, dry: null,
+  job: null, sendT: [], rpcT: [], tab: Math.random().toString(36).slice(2, 10),
+  o: Object.assign({rpc:{}, token:{}, sel:"", mode:"equal", total:""}, lsGet("pw.evm.o") || {}),
+  C() { return EVM_CHAINS[this.chain]; },
+  save() { lsSet(EVD.oKey, this.o); },
+  say(t, cls = "") { const el = $("evNote"); if (el) { el.className = "trmsg " + cls; el.style.display = t ? "" : "none"; el.innerHTML = t || ""; } },
+  /* ---------- library + RPC */
+  async load() {
+    if (this.E) return this.E;
+    if (!this.lib) this.lib = (async () => {
+      let r; try { r = await fetch(EVD.libUrl, {cache:"no-store", credentials:"same-origin"}); } catch (err) { throw new Error("Couldn't load the signing library: " + err.message); }
+      if (!r.ok) throw new Error(`Couldn't load the signing library (HTTP ${r.status}).`);
+      const buf = await r.arrayBuffer(), got = "sha384-" + txb.b64(new Uint8Array(await crypto.subtle.digest("SHA-384", buf)));
+      if (got !== EVD.libHash) throw new Error("The signing library failed its integrity check (its SHA-384 fingerprint doesn't match the one built into this page), so it was not run.");
+      const url = URL.createObjectURL(new Blob([buf], {type:"text/javascript"}));
+      let m; try { m = await this.importer(url); } finally { URL.revokeObjectURL(url); }
+      if (!m || !m.secp256k1 || !m.keccak_256) throw new Error("The signing library is incomplete.");
+      return makeEvm(m);
+    })().catch(err => { this.lib = null; throw err; });
+    this.E = await this.lib; return this.E;
+  },
+  importer: u => import(u),
+  rpcUrl() { const u = String(this.o.rpc[this.chain] || "").trim(); return /^https:\/\/\S+$/.test(u) ? u : this.C().rpc; },
+  async pace(T, max) { for (;;) { const now = Date.now(); const k = T.filter(t => now - t < 1000); T.length = 0; T.push(...k); if (T.length < max) { T.push(now); return; } await sleep(1000 - (now - T[0]) + 2); } },
+  async rq(method, params = [], ms = 20000) {
+    await this.pace(this.rpcT, EVD.rpcMax);
+    for (let attempt = 0; ; attempt++) {
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const r = await fetch(this.rpcUrl(), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({jsonrpc:"2.0", id:1, method, params}), signal:ctrl.signal});
+        if (r.status === 429 && attempt < 4) { await sleep(600 * (attempt + 1)); continue; }
+        if (!r.ok) { const e = new Error(`The ${this.C().name} RPC answered HTTP ${r.status}.`); e.net = true; throw e; }
+        const b = await r.json(); if (b.error) { const e = new Error(b.error.message || method + " failed"); e.rpc = true; e.data = b.error.data; throw e; } return b.result;
+      } catch (err) { if (err && err.name === "AbortError") { const e = new Error(`The RPC didn't answer ${method} within ${ms / 1000} s.`); e.net = true; throw e; } if (err instanceof TypeError) err.net = true; throw err; }
+      finally { clearTimeout(t); }
+    }
+  },
+  async checkChain() {
+    const id = parseInt(await this.rq("eth_chainId"), 16);
+    if (id !== this.C().id) throw new Error(`The RPC URL is for chain ${id}, not ${this.C().name} (${this.C().id}). Nothing was signed.`);
+    return id;
+  },
+  /* ---------- amounts */
+  parse(s, dec, what = "Amount") {
+    const t = String(s ?? "").trim().replace(/[,_\s]/g, "");
+    if (!t || !/^\d*\.?\d*$/.test(t) || t === ".") throw new Error(`${what} isn't a number.`);
+    const [i, f = ""] = t.split("."); if (f.length > dec) throw new Error(`${what} has more than ${dec} decimals.`);
+    return BigInt(i || "0") * 10n ** BigInt(dec) + BigInt((f + "0".repeat(dec)).slice(0, dec) || "0");
+  },
+  fmtU(v, dec, max = 6) {
+    v = BigInt(v); const neg = v < 0n; if (neg) v = -v; const d = 10n ** BigInt(dec), i = v / d; let f = (v % d).toString().padStart(dec, "0").slice(0, max).replace(/0+$/, "");
+    return (neg ? "-" : "") + i.toLocaleString("en-US") + (f ? "." + f : "");
+  },
+  native() { return {native:true, sym:this.C().sym, dec:18, name:this.C().sym}; },
+  T() { return this.tok || this.native(); },
+  /* ---------- wallets (memory only) */
+  sender() { const a = this.o.sel; return this.wallets.find(w => w.address === a) || null; },
+  addWallet(key, unsaved) {
+    const address = this.E.address(key); const ex = this.wallets.find(w => w.address === address);
+    if (!ex) this.wallets.unshift({address, key:"0x" + this.E.hex(this.E.keyBytes(key)), unsaved}); else if (!unsaved) ex.unsaved = false;
+    this.o.sel = address; this.save(); this.plan = null; this.dry = null; return address;
+  },
+  async newWallet() {
+    try { await this.load(); } catch (err) { return this.say(esc(err.message), "dn"); }
+    const k = this.E.newKey(); this.addWallet(k.key, true); this.render(); this.refresh();
+    if (confirm(`A new ${this.C().name} sending wallet was made: ${k.address}\n\nIts private key lives only in this browser tab until you download it: closing or reloading the tab without the file loses anything sent to it.\n\nDownload the key file now?`)) this.saveKey();
+  },
+  async importKey() {
+    const inp = $("evKey"), v = inp.value.trim(); if (!v) return inp.focus();
+    try { await this.load(); const a = this.addWallet(v, false); inp.value = ""; $("evImport").style.display = "none"; this.say(`Imported ${esc(a)}.`, "up"); this.render(); this.refresh(); }
+    catch (err) { this.say(esc(err.message), "dn"); }
+  },
+  saveKey() {
+    const w = this.sender(); if (!w) return this.say("Pick or create a sending wallet first.", "amb");
+    wlab.download(`evm-wallet-${w.address.slice(0, 8)}-${wlab.stamp()}.json`, JSON.stringify({type:"evm", address:w.address, privateKey:w.key, note:"EVM key (Robinhood Chain, Ethereum, Elysium and any EVM chain). Keep it secret."}, null, 1), "application/json");
+    w.unsaved = false; this.render();
+  },
+  async loadKey(file) {
+    try {
+      await this.load(); const txt = (await file.text()).trim(); let keys = [];
+      try { const j = JSON.parse(txt); (Array.isArray(j) ? j : [j]).forEach(x => { const k = typeof x === "string" ? x : x && (x.privateKey || x.key || x.private_key); if (k) keys.push(k); }); }
+      catch { keys = txt.split(/\s+/).filter(x => /^(0x)?[0-9a-fA-F]{64}$/.test(x)); }
+      if (!keys.length) throw new Error("No EVM private key found in that file.");
+      let n = 0; for (const k of keys) { try { this.addWallet(k, false); n++; } catch {} }
+      this.say(`Loaded ${n} wallet${n === 1 ? "" : "s"}.`, n ? "up" : "dn"); this.render(); this.refresh();
+    } catch (err) { this.say(esc(err.message), "dn"); }
+  },
+  async refresh() {
+    const w = this.sender(); if (!w || !this.chain) return this.render();
+    try {
+      this.bal.set(w.address, BigInt(await this.rq("eth_getBalance", [w.address, "latest"])));
+      if (this.tok) this.tbal.set(w.address + this.tok.address, BigInt(await this.rq("eth_call", [{to:this.tok.address, data:this.E.balanceOfData(w.address)}, "latest"]) || "0x0"));
+    } catch (err) { this.say("Couldn't read balances: " + esc(err.message), "dn"); }
+    this.render();
+  },
+  /* ---------- token */
+  async loadToken() {
+    const v = $("evToken").value.trim(); this.plan = null; this.dry = null;
+    if (!v) { this.tok = null; this.o.token[this.chain] = ""; this.save(); this.refresh(); return; }
+    try {
+      await this.load(); if (!this.E.addrOk(v)) throw new Error("That isn't a valid token contract address (0x followed by 40 hex characters).");
+      const a = this.E.checksum(v), code = await this.rq("eth_getCode", [a, "latest"]);
+      if (!code || code === "0x") throw new Error(`No contract at ${a} on ${this.C().name}.`);
+      const call = d => this.rq("eth_call", [{to:a, data:d}, "latest"]);
+      const dec = Number(BigInt(await call(this.E.SEL.decimals)));
+      if (!(dec >= 0 && dec <= 36)) throw new Error("That contract doesn't report token decimals.");
+      let sym = "", name = ""; try { sym = this.E.abiString(await call(this.E.SEL.symbol)); } catch {} try { name = this.E.abiString(await call(this.E.SEL.name)); } catch {}
+      this.tok = {address:a, dec, sym:sym || "TOKEN", name}; this.o.token[this.chain] = a; this.save(); $("evToken").value = a;
+      this.say(""); await this.refresh();
+    } catch (err) { this.tok = null; this.say(esc(err.message), "dn"); this.render(); }
+  },
+  /* ---------- recipients */
+  parseList(text) {
+    const rows = [], seen = new Set(); let bad = 0, dup = 0;
+    for (const line of String(text || "").split(/\r?\n/)) {
+      const t = line.trim(); if (!t || /^address\b/i.test(t)) continue;
+      const [a, amt] = t.split(/[\s,;\t]+/);
+      if (!this.E || !this.E.addrOk(a) || /^0x0{40}$/i.test(a)) { bad++; continue; }
+      const k = a.toLowerCase(); if (seen.has(k)) { dup++; continue; } seen.add(k);
+      rows.push({a:this.E.checksum(a), amt:(amt || "").trim()});
+    }
+    return {rows, bad, dup};
+  },
+  listText() { return $("evList").value; },
+  async importFile(file) {
+    const txt = await file.text(); let lines = [];
+    try { const j = JSON.parse(txt); lines = (Array.isArray(j) ? j : j.recipients || []).map(x => typeof x === "string" ? x : [x.address || x.wallet, x.amount ?? ""].join(",")); }
+    catch { lines = txt.split(/\r?\n/); }
+    const cur = this.listText().trim(); $("evList").value = (cur ? cur + "\n" : "") + lines.join("\n"); this.listChanged();
+  },
+  listChanged() { try { localStorage.setItem(EVD.listKey, this.listText()); } catch {} this.plan = null; this.dry = null; this.render(); },
+  exportList() {
+    const {rows} = this.parseList(this.listText()); if (!rows.length) return this.say("No recipients to export.", "amb");
+    wlab.download(`evm-recipients-${this.chain}-${wlab.stamp()}.csv`, "address,amount\n" + rows.map(r => `${r.a},${r.amt}`).join("\n"), "text/csv");
+  },
+  /* ---------- plan + cost */
+  calc() {
+    const T = this.T(), {rows, bad, dup} = this.parseList(this.listText()), w = this.sender(), out = {rows:[], bad, dup, err:null, total:0n, dust:0n};
+    if (!w) { out.err = "Pick or create a sending wallet."; return out; }
+    const rs = rows.filter(r => r.a.toLowerCase() !== w.address.toLowerCase()); out.self = rows.length - rs.length;
+    if (!rs.length) { out.err = "Add at least one recipient."; return out; }
+    try {
+      if (this.o.mode === "equal") {
+        const tot = this.parse(this.o.total, T.dec, "Total to send"), each = tot / BigInt(rs.length);
+        if (each <= 0n) throw new Error("The total is too small to split across " + rs.length + " wallets.");
+        out.rows = rs.map(r => ({a:r.a, raw:each})); out.total = each * BigInt(rs.length); out.dust = tot - out.total; out.each = each;
+      } else {
+        const miss = rs.filter(r => !r.amt).length; if (miss) throw new Error(`${miss} wallet${miss === 1 ? " has" : "s have"} no amount. In Custom mode put one after each address: 0xabc…,12.5`);
+        out.rows = rs.map(r => ({a:r.a, raw:this.parse(r.amt, T.dec, "The amount for " + r.a.slice(0, 8) + "…")})); out.total = out.rows.reduce((s, r) => s + r.raw, 0n);
+      }
+    } catch (err) { out.err = err.message; }
+    return out;
+  },
+  planKey(A) { return [this.chain, this.o.sel, this.tok ? this.tok.address : "", A.rows.length, String(A.total)].join("|"); },
+  txFor(r, from) { return this.tok ? {from, to:this.tok.address, data:this.E.erc20Transfer(r.a, r.raw), value:"0x0"} : {from, to:r.a, value:"0x" + r.raw.toString(16), data:"0x"}; },
+  async fees() {
+    const blk = await this.rq("eth_getBlockByNumber", ["latest", false]); const base = BigInt(blk && blk.baseFeePerGas || "0x0");
+    let prio = 0n; try { prio = BigInt(await this.rq("eth_maxPriorityFeePerGas")); } catch {}
+    return {base, prio, maxFee:base * 2n + prio};
+  },
+  async getCost() {
+    if (this.busy) return; this.busy = "cost"; this.render();
+    try {
+      await this.load(); await this.checkChain(); const A = this.calc(); if (A.err) throw new Error(A.err);
+      const w = this.sender(), T = this.T(); await this.refresh();
+      const F = await this.fees(); let g = 0n;
+      for (const r of A.rows.slice(0, 3)) { const e = BigInt(await this.rq("eth_estimateGas", [this.txFor(r, w.address)])); if (e > g) g = e; }
+      if (this.dryMax && this.dryKey === this.planKey(A)) g = this.dryMax > g ? this.dryMax : g;   // the dry run saw every transfer
+      const gasLimit = (g * EVD.gasPad + 9n) / 10n, n = BigInt(A.rows.length);
+      const expected = n * g * (F.base + F.prio), most = n * gasLimit * F.maxFee;
+      const nat = this.bal.get(w.address) || 0n, tb = this.tok ? (this.tbal.get(w.address + this.tok.address) || 0n) : null;
+      const needNat = most + (this.tok ? 0n : A.total), problems = [];
+      if (nat < needNat) problems.push(`Not enough ${this.C().sym}: needs up to ${this.fmtU(needNat, 18, 8)} (fees${this.tok ? "" : " + amount"}), the wallet has ${this.fmtU(nat, 18, 8)}.`);
+      if (this.tok && tb < A.total) problems.push(`Not enough ${esc(T.sym)}: sending ${this.fmtU(A.total, T.dec)}, the wallet has ${this.fmtU(tb, T.dec)}.`);
+      this.plan = {A, F, gas:g, gasLimit, expected, most, problems, at:Date.now()};
+      this.say(problems.length ? problems.map(esc).join("<br>") : "", problems.length ? "dn" : "");
+    } catch (err) { this.plan = null; this.say(esc(err.message), "dn"); }
+    this.busy = null; this.render();
+  },
+  /* dry run: estimateGas for every transfer, as the sender, against the live chain (nothing is signed or sent) */
+  async dryRun() {
+    if (this.busy) return; await this.getCost(); if (!this.plan) return; if (this.plan.problems.length) return;
+    this.busy = "dry"; const A = this.plan.A, w = this.sender(), bad = []; let i = 0, mx = 0n; this.render();
+    for (const r of A.rows) {
+      i++; if (i % 10 === 0) this.say(`Checking ${i} of ${A.rows.length}…`);
+      try { const e = BigInt(await this.rq("eth_estimateGas", [this.txFor(r, w.address)])); if (e > mx) mx = e; } catch (err) { if (err.net) { this.busy = null; this.say("Dry run stopped: " + esc(err.message), "dn"); return this.render(); } bad.push({a:r.a, why:err.message}); }
+    }
+    this.dry = {n:A.rows.length, bad, at:Date.now()}; this.dryMax = mx; this.dryKey = this.planKey(A); this.busy = null;
+    if (mx > this.plan.gas) { this.plan.gas = mx; this.plan.gasLimit = (mx * EVD.gasPad + 9n) / 10n; this.plan.most = BigInt(A.rows.length) * this.plan.gasLimit * this.plan.F.maxFee; this.plan.expected = BigInt(A.rows.length) * mx * (this.plan.F.base + this.plan.F.prio); }
+    this.say(bad.length ? `Dry run: ${bad.length} of ${A.rows.length} transfers would fail. First: ${esc(bad[0].a)}: ${esc(bad[0].why)}` : `Dry run passed: all ${A.rows.length} transfers would go through. Nothing was sent.`, bad.length ? "dn" : "up");
+    this.render();
+  },
+  /* ---------- job (persisted): rows [address, rawAmount, status p|s|c|f, hash, nonce, signedRaw, sentAt] */
+  loadJob() { const j = lsGet(EVD.jobKey); this.job = j && j.v === 1 && Array.isArray(j.r) ? j : null; },
+  saveJob() { if (this.job) lsSet(EVD.jobKey, this.job); },
+  lockOther() { const l = lsGet(EVD.lockKey); return l && l.id !== this.tab && l.until > Date.now(); },
+  lock() { if (this.lockOther()) return false; lsSet(EVD.lockKey, {id:this.tab, until:Date.now() + 20000}); return true; },
+  unlock() { const l = lsGet(EVD.lockKey); if (l && l.id === this.tab) try { localStorage.removeItem(EVD.lockKey); } catch {} },
+  counts() { const c = {p:0, s:0, c:0, f:0, n:0}; for (const r of this.job ? this.job.r : []) { c[r[2]]++; c.n++; } return c; },
+  async send() {
+    if (this.busy) return; this.loadJob();
+    if (this.job && this.counts().p + this.counts().s > 0) return this.say("A saved EVM airdrop isn't finished. Resume it, or discard it first.", "amb");
+    await this.getCost(); const P = this.plan; if (!P) return; if (P.problems.length) return;
+    const A = P.A, T = this.T(), C = this.C(), w = this.sender();
+    const msg = `Send ${T.sym} to ${A.rows.length.toLocaleString()} wallet${A.rows.length === 1 ? "" : "s"} on ${C.name}?\n\nFrom: ${w.address}\nToken: ${this.tok ? `${T.name || T.sym} (${this.tok.address})` : C.sym + " (native coin)"}\n`
+      + (this.o.mode === "equal" ? `Each wallet gets: ${this.fmtU(A.each, T.dec)} ${T.sym}\n` : "") + `Total: ${this.fmtU(A.total, T.dec)} ${T.sym}\n`
+      + `Network fees: about ${this.fmtU(P.expected, 18, 8)} ${C.sym}, at most ${this.fmtU(P.most, 18, 8)} ${C.sym} (${A.rows.length} transactions)\n`
+      + (this.dry ? (this.dry.bad.length ? `Dry run: ${this.dry.bad.length} would fail\n` : "Dry run: passed\n") : "No dry run yet.\n") + "\nTransfers can't be undone.";
+    if (!confirm(msg)) return;
+    this.job = {v:1, chain:this.chain, chainId:C.id, from:w.address, tok:this.tok ? {a:this.tok.address, dec:this.tok.dec, sym:this.tok.sym} : null, sym:T.sym, dec:T.dec,
+                gas:P.gasLimit.toString(), t:Date.now(), r:A.rows.map(r => [r.a, r.raw.toString(), "p", "", -1, "", 0])};
+    this.saveJob(); this.run();
+  },
+  async run() {
+    if (this.busy) return; this.loadJob(); const J = this.job; if (!J) return;
+    if (J.chain !== this.chain) return this.say(`The saved airdrop is on ${EVM_CHAINS[J.chain].name}. Pick that chain at the top right to resume it.`, "amb");
+    const w = this.wallets.find(x => x.address === J.from); if (!w) return this.say(`Load the key file for ${esc(J.from)} to continue this airdrop.`, "amb");
+    if (!this.lock()) return this.say("Another tab is sending this airdrop.", "amb");
+    this.busy = "send"; this.paused = false; this.render();
+    const lockT = setInterval(() => this.lock(), 5000);
+    try {
+      await this.load(); await this.checkChain();
+      await this.settle(J, true);   // earlier sends first: confirmed, reverted, or rebroadcast (same signed tx)
+      let nonce = BigInt(await this.rq("eth_getTransactionCount", [J.from, "pending"]));
+      const F = await this.fees(), gas = BigInt(J.gas);
+      let lastSettle = Date.now();
+      for (const row of J.r) {
+        if (this.paused) break;
+        if (row[2] !== "p") continue;
+        const amt = BigInt(row[1]), tx = J.tok ? {to:J.tok.a, data:this.E.erc20Transfer(row[0], amt), value:0n} : {to:row[0], data:"0x", value:amt};
+        const s = this.E.signTx({chainId:J.chainId, nonce, maxPriorityFeePerGas:F.prio, maxFeePerGas:F.maxFee, gas, ...tx}, w.key);
+        if (s.from !== J.from) throw new Error("Signer mismatch; nothing was sent.");
+        row[2] = "s"; row[3] = s.hash; row[4] = Number(nonce); row[5] = s.raw; row[6] = Date.now(); this.saveJob();   // saved before broadcast
+        try { await this.pace(this.sendT, EVD.sendMax); await this.rq("eth_sendRawTransaction", [s.raw], 15000); nonce++; }
+        catch (err) {
+          if (err.rpc && /already known|known transaction|already imported/i.test(err.message)) { nonce++; continue; }   // it is in the pool already
+          if (err.rpc && /nonce too low|replacement/i.test(err.message)) { nonce = BigInt(await this.rq("eth_getTransactionCount", [J.from, "pending"])); this.saveJob(); continue; }   // stays "sent": settle() resolves it
+          if (err.rpc) { row[2] = "p"; row[3] = ""; row[4] = -1; row[5] = ""; this.saveJob(); throw new Error("The network refused a transfer: " + err.message); }
+          throw new Error(err.message + " The transfer is saved: press Resume and the same signed transaction is re-sent, never a second one.");
+        }
+        const c = this.counts(); this.say(`Sent ${c.s + c.c + c.f} of ${c.n}…`); this.renderLog();
+        if (Date.now() - lastSettle > 3000) { lastSettle = Date.now(); await this.settle(J, false); }
+      }
+      for (let i = 0; i < 90 && this.counts().s > 0; i++) { await this.settle(J, i % 10 === 9); if (this.counts().s) await sleep(1500); }
+      const c = this.counts();
+      this.say(c.s ? `Sent everything; ${c.s} transfer${c.s === 1 ? " isn't" : "s aren't"} confirmed yet. Press Resume in a minute to check them again (they are never sent twice).`
+        : this.paused && c.p ? `Paused. ${c.c} of ${c.n} confirmed. Press Resume to continue.` : c.f ? `Done: ${c.c} confirmed, ${c.f} failed on-chain. Retry failed sends only to those.` : `Done: all ${c.c} transfers confirmed.`, c.f || c.s ? "amb" : "up");
+    } catch (err) { this.say(esc(err.message), "dn"); }
+    clearInterval(lockT); this.unlock(); this.busy = null; this.paused = false; this.saveJob(); this.render(); this.refresh();
+  },
+  /* receipts for sent rows; with rebroadcast=true, re-send the saved signed tx of rows still pending after 20 s */
+  async settle(J, rebroadcast) {
+    const rows = J.r.filter(r => r[2] === "s"); let mined = null;
+    if (rebroadcast && rows.length) { try { mined = Number(BigInt(await this.rq("eth_getTransactionCount", [J.from, "latest"]))); } catch {} }
+    for (const row of rows) {
+      let rc = null; try { rc = await this.rq("eth_getTransactionReceipt", [row[3]]); } catch {}
+      if (rc) { row[2] = rc.status === "0x1" ? "c" : "f"; row[5] = ""; continue; }
+      if (mined != null && row[4] >= 0 && row[4] < mined) {   // its nonce is used up and this tx has no receipt: another transaction took the nonce
+        let again = null; try { again = await this.rq("eth_getTransactionReceipt", [row[3]]); } catch {}
+        if (again) { row[2] = again.status === "0x1" ? "c" : "f"; row[5] = ""; } else { row[2] = "p"; row[3] = ""; row[4] = -1; row[5] = ""; }
+        continue;
+      }
+      if (rebroadcast && Date.now() - row[6] > 20000 && row[5]) { try { await this.pace(this.sendT, EVD.sendMax); await this.rq("eth_sendRawTransaction", [row[5]], 15000); } catch {} row[6] = Date.now(); }
+    }
+    this.saveJob(); this.renderLog();
+  },
+  retryFailed() { this.loadJob(); if (!this.job) return; let n = 0; for (const r of this.job.r) if (r[2] === "f") { r[2] = "p"; r[3] = ""; r[4] = -1; r[5] = ""; n++; } this.saveJob(); this.say(n ? `${n} failed transfer${n === 1 ? "" : "s"} queued again. Press Resume.` : "Nothing failed.", n ? "" : "up"); this.render(); },
+  discard() { this.loadJob(); if (!this.job) return; const c = this.counts(); if (c.s) return this.say("Some transfers are sent but not confirmed yet. Wait for them (Resume checks them) before discarding.", "amb");
+    if (!confirm("Discard the saved EVM airdrop? Download the results first if you need them.")) return; try { localStorage.removeItem(EVD.jobKey); } catch {} this.job = null; this.say(""); this.render(); },
+  csv() { this.loadJob(); const J = this.job; if (!J) return; const C = EVM_CHAINS[J.chain], st = {p:"pending", s:"sent", c:"confirmed", f:"failed"};
+    wlab.download(`evm-airdrop-${J.chain}-${wlab.stamp()}.csv`, "address,amount,status,tx,link\n" + J.r.map(r => `${r[0]},${this.fmtU(r[1], J.dec, J.dec).replace(/,/g, "")},${st[r[2]]},${r[3]},${r[3] ? C.exp + "/tx/" + r[3] : ""}`).join("\n"), "text/csv"); },
+  /* ---------- page */
+  sync() {
+    const page = $("p-airdrop"); if (!page) return;
+    const c = route.page === "airdrop" ? chainSel.get("airdrop") : (this.chain || "solana"), evm = !!EVM_CHAINS[c];
+    page.classList.toggle("evm", evm);
+    if (!evm) return;
+    if (this.chain !== c) { this.chain = c; this.tok = null; this.plan = null; this.dry = null; $("evToken").value = this.o.token[c] || ""; $("evRpc").value = this.o.rpc[c] || ""; }
+    this.loadJob(); this.render();
+    this.load().then(() => { if (this.o.token[c] && !this.tok) this.loadToken(); else this.refresh(); }).catch(err => this.say(esc(err.message), "dn"));
+  },
+  render() {
+    if (!this.chain || !$("evCard")) return;
+    const C = this.C(), T = this.T(), w = this.sender(), J = this.job, busy = !!this.busy;
+    document.querySelectorAll(".evName").forEach(e => e.textContent = C.name); document.querySelectorAll(".evSym").forEach(e => e.textContent = C.sym);
+    $("evRpc").placeholder = C.rpc + " (default)";
+    $("evNetSub").innerHTML = `chain ${C.id} · gas in ${C.sym} · <a href="${C.exp}" target="_blank" rel="noopener">explorer ↗</a>`;
+    $("evWallet").innerHTML = this.wallets.length ? this.wallets.map(x => `<option value="${x.address}"${x.address === this.o.sel ? " selected" : ""}>${x.address}${x.unsaved ? " (key not downloaded)" : ""}</option>`).join("") : `<option value="">No wallet yet: create one or import a key</option>`;
+    const nb = w ? this.bal.get(w.address) : null, tb = w && this.tok ? this.tbal.get(w.address + this.tok.address) : null;
+    $("evBal").innerHTML = w ? `Balance: <b class="mono">${nb == null ? "…" : this.fmtU(nb, 18, 6)} ${C.sym}</b>${this.tok ? ` · <b class="mono">${tb == null ? "…" : this.fmtU(tb, this.tok.dec)} ${esc(this.tok.sym)}</b>` : ""} · <a href="${C.exp}/address/${w.address}" target="_blank" rel="noopener">view ↗</a>${w.unsaved ? ' · <span class="amb">key not downloaded yet</span>' : ""}`
+      : `Create a wallet here, then send it ${C.sym} for fees${this.tok ? " and the token" : ""}. Or import a key you already have.`;
+    ["evCopy", "evSave", "evRefresh"].forEach(id => $(id).disabled = !w);
+    $("evTokInfo").innerHTML = this.tok ? `<b>${esc(this.tok.name || this.tok.sym)}</b> (${esc(this.tok.sym)}) · ${this.tok.dec} decimals · <a href="${C.exp}/token/${this.tok.address}" target="_blank" rel="noopener">view ↗</a>` : `Sending ${C.sym}, the chain's own coin. Paste a token contract to send a token instead (e.g. a pons.family coin on Robinhood Chain).`;
+    const L = this.parseList(this.listText());
+    $("evListInfo").textContent = `${L.rows.length.toLocaleString()} wallet${L.rows.length === 1 ? "" : "s"}` + (L.bad ? ` · ${L.bad} line${L.bad === 1 ? "" : "s"} skipped (not a valid address)` : "") + (L.dup ? ` · ${L.dup} duplicate${L.dup === 1 ? "" : "s"} removed` : "");
+    $("evMode").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.m === this.o.mode));
+    $("evTotalRow").style.display = this.o.mode === "equal" ? "" : "none"; $("evTotalU").textContent = T.sym;
+    if (document.activeElement !== $("evTotal")) $("evTotal").value = this.o.total || "";
+    const P = this.plan, A = P ? P.A : this.calc();
+    $("evCostOut").innerHTML = P ? `Network fees: about <b class="mono">${this.fmtU(P.expected, 18, 8)} ${C.sym}</b>, at most <b class="mono">${this.fmtU(P.most, 18, 8)} ${C.sym}</b> · ${A.rows.length} transactions × ${P.gas.toLocaleString()} gas (limit ${P.gasLimit.toLocaleString()}) at ${this.fmtU(P.F.base + P.F.prio, 9, 4)} gwei`
+      + `<br>Sending <b class="mono">${this.fmtU(A.total, T.dec)} ${esc(T.sym)}</b>${A.each ? ` · ${this.fmtU(A.each, T.dec)} each` : ""}${A.dust > 0n ? ` · ${this.fmtU(A.dust, T.dec)} left over stays in the wallet` : ""}`
+      : A.err ? esc(A.err) : `${A.rows.length} wallets · ${this.fmtU(A.total, T.dec)} ${esc(T.sym)}. Press Get cost for the network fees.`;
+    const c = this.counts(), open = J && (c.p + c.s > 0);
+    $("evCost").disabled = $("evDry").disabled = busy; $("evSend").disabled = busy || !!open;
+    $("evResume").style.display = open && !busy ? "" : "none"; $("evPause").style.display = this.busy === "send" ? "" : "none";
+    $("evRetry").style.display = J && c.f && !busy ? "" : "none"; $("evDiscard").style.display = J && !busy ? "" : "none"; $("evCsv").disabled = !J;
+    $("evJobSub").textContent = J ? `${EVM_CHAINS[J.chain].name} · ${J.sym} · ${c.c} confirmed · ${c.s} sent · ${c.p} waiting · ${c.f} failed` : "";
+    this.renderLog();
+  },
+  renderLog() {
+    const J = this.job, el = $("evLog"); if (!el) return;
+    if (!J) { el.innerHTML = '<div class="empty">Each transfer of a send is listed here, with a link to the explorer.</div>'; $("evBar").style.width = "0%"; return; }
+    const C = EVM_CHAINS[J.chain], st = {p:["waiting", "no"], s:["sent", "g"], c:["confirmed", "ok"], f:["failed", "y"]}, c = this.counts();
+    $("evBar").style.width = (c.n ? (c.c + c.f) / c.n * 100 : 0).toFixed(1) + "%";
+    el.innerHTML = `<table><thead><tr><th>Wallet</th><th>Amount</th><th>Status</th><th>Transaction</th></tr></thead><tbody>${J.r.slice(0, 500).map(r => `<tr><td class="mono">${esc(r[0])}</td><td class="mono">${this.fmtU(r[1], J.dec)} ${esc(J.sym)}</td><td><span class="tag ${st[r[2]][1]}">${st[r[2]][0]}</span></td><td>${r[3] ? `<a href="${C.exp}/tx/${r[3]}" target="_blank" rel="noopener" class="mono">${r[3].slice(0, 10)}…</a>` : ""}</td></tr>`).join("")}</tbody></table>${J.r.length > 500 ? `<div class="empty">First 500 of ${J.r.length.toLocaleString()} shown; the results file has all of them.</div>` : ""}`;
+  },
+  wire() {
+    $("evWallet").onchange = e => { this.o.sel = e.target.value; this.save(); this.plan = null; this.dry = null; this.render(); this.refresh(); };
+    $("evNew").onclick = () => this.newWallet();
+    $("evImportBtn").onclick = () => { const b = $("evImport"); b.style.display = b.style.display === "none" ? "" : "none"; if (b.style.display === "") $("evKey").focus(); };
+    $("evKeyAdd").onclick = () => this.importKey(); $("evKey").onkeydown = e => { if (e.key === "Enter") this.importKey(); };
+    $("evLoad").onclick = () => $("evLoadFile").click(); $("evLoadFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) this.loadKey(f); };
+    $("evSave").onclick = () => this.saveKey();
+    $("evCopy").onclick = () => { const w = this.sender(); if (w) navigator.clipboard?.writeText(w.address).then(() => this.say("Address copied.", "up"), () => this.say(esc(w.address))); };
+    $("evRefresh").onclick = () => this.refresh();
+    $("evRpc").onchange = e => { this.o.rpc[this.chain] = e.target.value.trim(); this.save(); this.plan = null; this.checkChain().then(() => { this.say(`Connected to ${esc(this.C().name)}.`, "up"); this.refresh(); }, err => this.say(esc(err.message), "dn")); };
+    $("evTokLoad").onclick = () => this.loadToken(); $("evToken").onkeydown = e => { if (e.key === "Enter") this.loadToken(); };
+    $("evList").oninput = () => this.listChanged();
+    $("evListImport").onclick = () => $("evListFile").click(); $("evListFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) this.importFile(f); };
+    $("evListExport").onclick = () => this.exportList();
+    $("evListClear").onclick = () => { if (!this.listText().trim() || confirm("Clear the recipient list?")) { $("evList").value = ""; this.listChanged(); } };
+    $("evMode").onclick = e => { const b = e.target.closest("button"); if (!b) return; this.o.mode = b.dataset.m; this.save(); this.plan = null; this.render(); };
+    $("evTotal").oninput = e => { this.o.total = e.target.value; this.save(); this.plan = null; this.render(); };
+    $("evMax").onclick = () => { const w = this.sender(); if (!w) return; const b = this.tok ? this.tbal.get(w.address + this.tok.address) : null; if (this.tok && b != null) { this.o.total = this.fmtU(b, this.tok.dec, this.tok.dec).replace(/,/g, ""); this.save(); this.plan = null; this.render(); } else this.say(`Max works for tokens. For ${this.C().sym}, leave room for fees.`, "amb"); };
+    $("evCost").onclick = () => this.getCost(); $("evDry").onclick = () => this.dryRun(); $("evSend").onclick = () => this.send();
+    $("evPause").onclick = () => { this.paused = true; this.say("Pausing after the transfer in flight…"); };
+    $("evResume").onclick = () => this.run(); $("evRetry").onclick = () => this.retryFailed(); $("evDiscard").onclick = () => this.discard(); $("evCsv").onclick = () => this.csv();
+    try { const l = localStorage.getItem(EVD.listKey); if (l) $("evList").value = l; } catch {}
+  },
+};
+
+evd.wire();
+{ const _ar = XRENDER.airdrop; XRENDER.airdrop = () => { if (_ar) _ar(); evd.sync(); }; }
+document.addEventListener("chainchange", e => { if (e.detail.page === "airdrop") evd.sync(); });
 
 const qxFit = {
   GRIDS: ".grid2,.split,.mv3,.angrid,.ancol,.trgrid,.hero,.heroBox,.kgrid,.tgrid,.lngrid,.lnbody",
