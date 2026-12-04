@@ -83,7 +83,7 @@
 
 <style data-purpose="base">
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     background-color: #060606;
     color: #ffffff;
   }
@@ -135,32 +135,6 @@
   }
   .action-btn-gradient:hover { background: rgba(255,255,255,0.12); }
 
-  /* ── SIDEBAR ── */
-  #sidebar {
-    width: 64px;
-    transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  #sidebar.expanded { width: 256px; }
-
-  #sidebar .sidebar-label,
-  #sidebar .brand-text,
-  #sidebar .nav-text,
-  #sidebar .recents-section {
-    transition: opacity 0.2s, transform 0.2s;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(-6px);
-  }
-  #sidebar.expanded .sidebar-label,
-  #sidebar.expanded .brand-text,
-  #sidebar.expanded .nav-text,
-  #sidebar.expanded .recents-section {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(0);
-  }
 
   /* ── WALLET ADAPTER MODAL THEMING (copied from index.html) ── */
   .wallet-adapter-modal-overlay {
@@ -172,7 +146,7 @@
     border: 1px solid rgba(255,255,255,0.08) !important;
     border-radius: 24px !important;
     box-shadow: 0 24px 64px rgba(0,0,0,0.7) !important;
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Geist', sans-serif !important;
     padding: 28px 24px 24px !important;
     max-width: 400px !important;
     width: calc(100% - 32px) !important;
@@ -318,7 +292,7 @@
     transition: all 0.15s;
     border: none;
     background: none;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .dtab.active {
     background: rgba(255,255,255,0.07);
@@ -335,7 +309,7 @@
     border: 1px solid rgba(255,255,255,0.07);
     border-radius: 8px; cursor: pointer;
     transition: all 0.12s;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .sim-amt-btn:hover { color: #a1a1aa; background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
   .sim-amt-btn.active { color: #fff; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28); font-weight: 600; }
@@ -425,7 +399,7 @@
     font-size: 11px;
     font-weight: 700;
     color: #fff;
-    font-family: 'Inter', monospace;
+    font-family: 'Geist', monospace;
     background: rgba(255,255,255,0.08);
     border: 1px solid rgba(255,255,255,0.15);
     border-radius: 5px;
@@ -457,7 +431,7 @@
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.12s;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .dep-token-pill:hover { color: #d4d4d8; background: rgba(255,255,255,0.06); }
   .dep-token-pill.active {
@@ -512,7 +486,7 @@
     cursor: pointer;
     transition: all 0.12s;
     white-space: nowrap;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     letter-spacing: 0.01em;
   }
   .spread-pill:hover {
@@ -540,7 +514,7 @@
     padding: 6px 10px;
     font-size: 12px;
     color: #e5e5e5 !important;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     outline: none !important;
     box-shadow: none !important;
     transition: border-color 0.15s, background 0.15s;
@@ -561,7 +535,7 @@
     font-weight: 600;
     color: #a1a1aa;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     transition: all 0.12s;
     white-space: nowrap;
     flex-shrink: 0;
@@ -624,7 +598,7 @@
     border-radius: 7px;
     cursor: pointer;
     transition: all 0.12s;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .lp-pill:hover {
     color: #a1a1aa;
@@ -650,7 +624,7 @@
     padding: 6px 10px;
     font-size: 12px;
     color: #e5e5e5 !important;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     outline: none !important;
     box-shadow: none !important;
     transition: border-color 0.15s;
@@ -667,7 +641,7 @@
     font-weight: 600;
     color: #a1a1aa;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     transition: all 0.12s;
     white-space: nowrap;
     flex-shrink: 0;
@@ -730,7 +704,7 @@
     font-size: 22px;
     font-weight: 500;
     color: #e5e5e5 !important;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     width: 100%;
     padding: 0 !important;
   }
@@ -761,88 +735,16 @@
   }
 </style>
 <base target="_blank">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cain-theme.css">
 </head>
 
-<body class="bg-[#060606] text-[#e5e5e5] selection:bg-blue-500/30">
+<body class="cx cx-app bg-[#060606] text-[#e5e5e5] selection:bg-blue-500/30">
 <div class="flex min-h-screen relative">
 
   <!-- ══════════════ SIDEBAR ══════════════ -->
-  <aside id="sidebar" class="border-r border-white/5 flex flex-col p-4 sticky top-0 h-screen relative">
-
-    <!-- Toggle button -->
-    <button id="sidebar-toggle" title="Toggle sidebar">
-      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-        <path d="M3.5 2L6.5 5l-3 3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-
-    <!-- Brand -->
-    <div class="flex items-center gap-2.5 mb-10 overflow-hidden whitespace-nowrap">
-      <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
-        <div class="w-4 h-4 bg-black rounded-sm"></div>
-      </div>
-      <div class="brand-text">
-        <h1 class="text-xl font-bold tracking-tight text-white leading-none">Nest</h1>
-        <span class="text-[10px] uppercase tracking-widest text-zinc-500">by Cain.Finance</span>
-      </div>
-    </div>
-
-    <!-- Nav -->
-    <nav class="space-y-6 flex-1 overflow-hidden">
-      <div class="space-y-1">
-        <a class="flex items-center gap-3 px-3 py-2 text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5 whitespace-nowrap" href="#">
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          <span class="nav-text text-sm font-medium">Earn</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5 whitespace-nowrap" href="#">
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          <span class="nav-text text-sm font-medium">Borrow</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5 whitespace-nowrap" href="#">
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          <span class="nav-text text-sm font-medium">Portfolio</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5 whitespace-nowrap" href="/blog">
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          <span class="nav-text text-sm font-medium">Blog</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5 whitespace-nowrap" href="/shop">
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3a1 1 0 00.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          <span class="nav-text text-sm font-medium">Shop</span>
-        </a>
-        <a class="flex items-center gap-3 px-3 py-2 text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-white/5 whitespace-nowrap" href="#">
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          <span class="nav-text text-sm font-medium">More</span>
-        </a>
-      </div>
-
-      <!-- Recents -->
-      <div class="recents-section pt-4 border-t border-white/5 overflow-hidden whitespace-nowrap">
-        <p class="sidebar-label text-[10px] font-bold text-zinc-500 uppercase tracking-widest px-3 mb-4">Recents</p>
-        <div class="space-y-1">
-          <div class="flex items-center gap-3 px-3 py-2 sidebar-active text-white">
-            <div class="w-6 h-6 rounded-full bg-gradient-to-br from-zinc-600 to-zinc-800 border border-white/10 flex items-center justify-center text-[10px] font-bold flex-shrink-0">SP</div>
-            <span class="nav-text text-sm font-medium">S&amp;P500 LP</span>
-          </div>
-          <div class="flex items-center gap-3 px-3 py-2 text-zinc-400 rounded-lg hover:bg-white/5 cursor-pointer whitespace-nowrap">
-            <div class="w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center text-[10px] flex-shrink-0">P</div>
-            <span class="nav-text text-sm font-medium">S&amp;P500 LP · pUSD</span>
-          </div>
-          <div class="flex items-center gap-3 px-3 py-2 text-zinc-400 rounded-lg hover:bg-white/5 cursor-pointer whitespace-nowrap">
-            <div class="w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center text-[10px] flex-shrink-0">A</div>
-            <span class="nav-text text-sm font-medium">aAlpha · pUSD</span>
-          </div>
-        </div>
-      </div>
-    </nav>
-
-    <!-- Bottom toggle icon -->
-    <div class="mt-auto pt-6 border-t border-white/5">
-      <button id="sidebar-toggle-bottom" class="p-2 text-zinc-500 hover:text-white transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-      </button>
-    </div>
-  </aside>
+  <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
+<script src="/js/sidebar.js"></script>
   <!-- ══ END SIDEBAR ══ -->
 
   <!-- ══════════════ MAIN ══════════════ -->
@@ -1151,7 +1053,7 @@
                 border-radius:12px; padding:12px 20px;
                 font-size:13px; font-weight:600; color:#a1a1aa;
                 cursor:pointer; transition:all 0.2s; width:100%;
-                font-family:'Inter',sans-serif;
+                font-family:'Geist',sans-serif;
               ">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="simulate-chevron" style="transition:transform 0.2s;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
                 <span>Simulate fee income annually</span>
@@ -1176,7 +1078,7 @@
                         border:1px solid rgba(255,255,255,0.1);
                         border-radius:8px; padding:7px 12px;
                         font-size:12px; color:#e5e5e5;
-                        font-family:'Inter',sans-serif; outline:none;
+                        font-family:'Geist',sans-serif; outline:none;
                       ">
                     </div>
                   </div>
@@ -1577,11 +1479,6 @@ function spreadFraction() {
 
 // SPYx/USDC pool - USDC-only deposits, no token selector needed.
 
-// ─── SIDEBAR (default: collapsed) ────────
-const sidebar = document.getElementById('sidebar');
-document.getElementById('sidebar-toggle').addEventListener('click', toggleSidebar);
-document.getElementById('sidebar-toggle-bottom').addEventListener('click', toggleSidebar);
-function toggleSidebar() { sidebar.classList.toggle('expanded'); }
 
 // ─── PAGE TABS ───────────────────────────
 document.querySelectorAll('#page-tabs button').forEach(btn => {
@@ -2567,11 +2464,11 @@ function initPerfCharts() {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: '#52525b', font: { size: 10, family: 'Inter' } }
+          ticks: { color: '#52525b', font: { size: 10, family: 'Geist' } }
         },
         y: {
           grid: { color: 'rgba(255,255,255,0.04)' },
-          ticks: { color: '#52525b', font: { size: 10, family: 'Inter' }, callback: v => '+' + v + '%' }
+          ticks: { color: '#52525b', font: { size: 10, family: 'Geist' }, callback: v => '+' + v + '%' }
         }
       }
     }
@@ -2703,5 +2600,6 @@ setInterval(() => { fetchPoolData(); fetchSOL(); }, 30 * 60 * 1000);
 <script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
 
 <script src="/js/visit-beacon.js" defer></script>
+<script src="/js/cain-theme.js"></script>
 </body>
 </html>

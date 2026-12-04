@@ -81,7 +81,7 @@
 
 <style data-purpose="base">
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     background-color: #060606;
     color: #ffffff;
   }
@@ -162,7 +162,7 @@
     border: 1px solid rgba(255,255,255,0.08) !important;
     border-radius: 24px !important;
     box-shadow: 0 24px 64px rgba(0,0,0,0.7) !important;
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Geist', sans-serif !important;
     padding: 28px 24px 24px !important;
     max-width: 400px !important;
     width: calc(100% - 32px) !important;
@@ -308,7 +308,7 @@
     transition: all 0.15s;
     border: none;
     background: none;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .dtab.active {
     background: rgba(255,255,255,0.07);
@@ -325,7 +325,7 @@
     border: 1px solid rgba(255,255,255,0.07);
     border-radius: 8px; cursor: pointer;
     transition: all 0.12s;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .sim-amt-btn:hover { color: #a1a1aa; background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
   .sim-amt-btn.active { color: #fff; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.28); font-weight: 600; }
@@ -415,7 +415,7 @@
     font-size: 11px;
     font-weight: 700;
     color: #fff;
-    font-family: 'Inter', monospace;
+    font-family: 'Geist', monospace;
     background: rgba(255,255,255,0.08);
     border: 1px solid rgba(255,255,255,0.15);
     border-radius: 5px;
@@ -447,7 +447,7 @@
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.12s;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .dep-token-pill:hover { color: #d4d4d8; background: rgba(255,255,255,0.06); }
   .dep-token-pill.active {
@@ -502,7 +502,7 @@
     cursor: pointer;
     transition: all 0.12s;
     white-space: nowrap;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     letter-spacing: 0.01em;
   }
   .spread-pill:hover {
@@ -530,7 +530,7 @@
     padding: 6px 10px;
     font-size: 12px;
     color: #e5e5e5 !important;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     outline: none !important;
     box-shadow: none !important;
     transition: border-color 0.15s, background 0.15s;
@@ -551,7 +551,7 @@
     font-weight: 600;
     color: #a1a1aa;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     transition: all 0.12s;
     white-space: nowrap;
     flex-shrink: 0;
@@ -614,7 +614,7 @@
     border-radius: 7px;
     cursor: pointer;
     transition: all 0.12s;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
   }
   .lp-pill:hover {
     color: #a1a1aa;
@@ -640,7 +640,7 @@
     padding: 6px 10px;
     font-size: 12px;
     color: #e5e5e5 !important;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     outline: none !important;
     box-shadow: none !important;
     transition: border-color 0.15s;
@@ -657,7 +657,7 @@
     font-weight: 600;
     color: #a1a1aa;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     transition: all 0.12s;
     white-space: nowrap;
     flex-shrink: 0;
@@ -720,7 +720,7 @@
     font-size: 22px;
     font-weight: 500;
     color: #e5e5e5 !important;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     width: 100%;
     padding: 0 !important;
   }
@@ -751,9 +751,11 @@
   }
 </style>
 <base target="_blank">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cain-theme.css">
 </head>
 
-<body class="bg-[#060606] text-[#e5e5e5] selection:bg-blue-500/30">
+<body class="cx cx-app bg-[#060606] text-[#e5e5e5] selection:bg-blue-500/30">
 <div class="flex min-h-screen relative">
 
   <!-- ══════════════ SIDEBAR ══════════════ -->
@@ -1067,7 +1069,7 @@
                 border-radius:12px; padding:12px 20px;
                 font-size:13px; font-weight:600; color:#a1a1aa;
                 cursor:pointer; transition:all 0.2s; width:100%;
-                font-family:'Inter',sans-serif;
+                font-family:'Geist',sans-serif;
               ">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="simulate-chevron" style="transition:transform 0.2s;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
                 <span>Simulate fee income annually</span>
@@ -1092,7 +1094,7 @@
                         border:1px solid rgba(255,255,255,0.1);
                         border-radius:8px; padding:7px 12px;
                         font-size:12px; color:#e5e5e5;
-                        font-family:'Inter',sans-serif; outline:none;
+                        font-family:'Geist',sans-serif; outline:none;
                       ">
                     </div>
                   </div>
@@ -1495,10 +1497,6 @@ function spreadFraction() {
 
 // SPYx/USDC pool - USDC-only deposits, no token selector needed.
 
-// ─── SIDEBAR (default: collapsed) ────────
-const sidebar = document.getElementById('sidebar');
-document.getElementById('sidebar-toggle').addEventListener('click', toggleSidebar);
-function toggleSidebar() { sidebar.classList.toggle('collapsed'); }
 
 // ─── PAGE TABS ───────────────────────────
 document.querySelectorAll('#page-tabs button').forEach(btn => {
@@ -2506,11 +2504,11 @@ function initPerfCharts() {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: '#52525b', font: { size: 10, family: 'Inter' } }
+          ticks: { color: '#52525b', font: { size: 10, family: 'Geist' } }
         },
         y: {
           grid: { color: 'rgba(255,255,255,0.04)' },
-          ticks: { color: '#52525b', font: { size: 10, family: 'Inter' }, callback: v => '+' + v + '%' }
+          ticks: { color: '#52525b', font: { size: 10, family: 'Geist' }, callback: v => '+' + v + '%' }
         }
       }
     }
@@ -2642,5 +2640,6 @@ setInterval(() => { fetchPoolData(); fetchSOL(); }, 30 * 60 * 1000);
 <script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
 
 <script src="/js/visit-beacon.js" defer></script>
+<script src="/js/cain-theme.js"></script>
 </body>
 </html>

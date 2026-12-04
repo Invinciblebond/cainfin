@@ -66,7 +66,7 @@
 .ct-copy.is-copied { color: #00ffa3; }
 .ct-copy.is-copied::after {
   content: 'Copied'; position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
-  font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; color: #00ffa3; white-space: nowrap;
+  font-family: 'Geist', sans-serif; font-size: 11px; font-weight: 600; color: #00ffa3; white-space: nowrap;
 }
 
 .ct-token-mark {
@@ -247,7 +247,7 @@
 <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
 <script>
   tailwind.config = { theme: { extend: {
-    fontFamily: { sans: ['Inter', 'sans-serif'] },
+    fontFamily: { sans: ['Geist', 'sans-serif'] },
     colors: {
       'cain-black':'#060606','cain-sidebar':'#0a0a0a','cain-gray-text':'#888888',
       'cain-border':'rgba(255,255,255,0.1)','cain-green':'#00ffa3'
@@ -258,8 +258,10 @@
   .cain-main.dot-grid { background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 24px 24px; }
   .ct-topbar-status { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #888; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cain-theme.css">
 </head>
-<body class="h-full font-sans">
+<body class="cx cx-app h-full font-sans">
 <div class="app-shell">
 
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
@@ -1221,5 +1223,6 @@
 
 </script>
 <script src="/js/visit-beacon.js" defer></script>
+<script src="/js/cain-theme.js"></script>
 </body>
 </html>

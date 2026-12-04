@@ -23,7 +23,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: { sans: ['Geist', 'sans-serif'] },
           colors: {
             'cain-black': '#060606',
             'cain-sidebar': '#0a0a0a',
@@ -173,7 +173,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -185,7 +185,7 @@
     background: #0f0f0f !important;
     border: 1px solid rgba(255,255,255,0.08) !important;
     border-radius: 20px !important;
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Geist', sans-serif !important;
     max-width: 380px !important;
   }
   .wallet-adapter-modal-title { color: #fff !important; font-weight: 600 !important; text-align: center !important; }
@@ -405,7 +405,7 @@
     flex-wrap: wrap;
   }
   .act-btn {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     font-size: 11px; font-weight: 600;
     padding: 6px 14px; border-radius: 7px;
     border: 1px solid; cursor: pointer;
@@ -508,7 +508,7 @@
     border: 1px solid var(--border);
     border-radius: 8px; padding: 6px 14px;
     cursor: pointer; transition: all 0.12s;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Geist', sans-serif;
     display: flex; align-items: center; gap: 6px;
   }
   .refresh-btn:hover { color: var(--text); background: rgba(255,255,255,0.08); }
@@ -530,9 +530,11 @@
   .summary-val.green { color: var(--green); }
   .summary-val.red   { color: var(--red); }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cain-theme.css">
 </head>
 
-<body class="h-full font-sans overflow-hidden">
+<body class="cx cx-app h-full font-sans overflow-hidden">
 
 <div class="flex h-full">
 
@@ -1175,5 +1177,6 @@ function toggleSidebar() {
 </main>
 </div>
 <script src="/js/visit-beacon.js" defer></script>
+<script src="/js/cain-theme.js"></script>
 </body>
 </html>

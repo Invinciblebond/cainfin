@@ -39,7 +39,7 @@ twq('config','rd44t');
   tailwind.config = {
     theme: {
       extend: {
-        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        fontFamily: { sans: ['Geist', 'sans-serif'] },
         colors: {
           'cain-black':    '#060606',
           'cain-sidebar':  '#0a0a0a',
@@ -54,7 +54,7 @@ twq('config','rd44t');
 <style>
   * { box-sizing: border-box; }
   html, body { margin:0; padding:0; height:100%; }
-  body { background-color:#060606; color:white; -webkit-font-smoothing:antialiased; font-family:'Inter',sans-serif; }
+  body { background-color:#060606; color:white; -webkit-font-smoothing:antialiased; font-family:'Geist',sans-serif; }
   .dot-grid {
     background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
     background-size: 24px 24px;
@@ -164,7 +164,7 @@ twq('config','rd44t');
   /* Token input box */
   .token-box { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:18px; padding:18px 20px; transition:border-color 0.15s; }
   .token-box:focus-within { border-color:rgba(255,255,255,0.15); }
-  .token-box input { background:transparent; border:none; outline:none; color:#fff; font-size:32px; font-weight:600; width:100%; letter-spacing:-0.5px; min-width:0; font-family:'Inter',sans-serif; }
+  .token-box input { background:transparent; border:none; outline:none; color:#fff; font-size:32px; font-weight:600; width:100%; letter-spacing:-0.5px; min-width:0; font-family:'Geist',sans-serif; }
   .token-box input::placeholder { color:rgba(255,255,255,0.15); }
   .token-box input::-webkit-outer-spin-button,
   .token-box input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
@@ -177,7 +177,7 @@ twq('config','rd44t');
   .flip-btn { width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; cursor:pointer; margin:10px auto; transition:background 0.15s; color:#555; }
   .flip-btn:hover { background:rgba(255,255,255,0.1); color:#aaa; }
 
-  .swap-btn { width:100%; padding:15px; border-radius:16px; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.15s; margin-top:16px; letter-spacing:0.01em; border:none; font-family:'Inter',sans-serif; }
+  .swap-btn { width:100%; padding:15px; border-radius:16px; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.15s; margin-top:16px; letter-spacing:0.01em; border:none; font-family:'Geist',sans-serif; }
   .swap-btn-active { background:#fff; color:#000; }
   .swap-btn-active:hover { background:#e8e8e8; }
   .swap-btn-disabled { background:rgba(255,255,255,0.06); color:#444; cursor:not-allowed; }
@@ -218,7 +218,7 @@ twq('config','rd44t');
   /* ── Recent drawer ── */
   .recent-drawer { position:fixed; top:64px; right:0; width:320px; background:rgba(10,10,10,0.98); border-left:1px solid rgba(255,255,255,0.08); height:calc(100% - 64px); transform:translateX(100%); transition:transform 0.28s ease; z-index:40; display:flex; flex-direction:column; }
   .recent-drawer.open { transform:translateX(0); }
-  .recent-btn { position:fixed; top:72px; right:0; z-index:41; background:rgba(18,18,18,0.95); border:1px solid rgba(255,255,255,0.08); border-right:none; border-radius:10px 0 0 10px; padding:8px 14px 8px 12px; font-size:12px; font-weight:500; color:#666; cursor:pointer; transition:color 0.15s,background 0.15s; display:flex; align-items:center; gap:7px; font-family:'Inter',sans-serif; }
+  .recent-btn { position:fixed; top:72px; right:0; z-index:41; background:rgba(18,18,18,0.95); border:1px solid rgba(255,255,255,0.08); border-right:none; border-radius:10px 0 0 10px; padding:8px 14px 8px 12px; font-size:12px; font-weight:500; color:#666; cursor:pointer; transition:color 0.15s,background 0.15s; display:flex; align-items:center; gap:7px; font-family:'Geist',sans-serif; }
   .recent-btn:hover { color:#aaa; background:rgba(25,25,25,0.98); }
   .recent-btn.drawer-open { right:320px; }
   .txn-row { padding:14px 20px; border-bottom:1px solid rgba(255,255,255,0.04); display:flex; align-items:center; justify-content:space-between; }
@@ -227,7 +227,7 @@ twq('config','rd44t');
 
   /* ── Tokens Held dropdown ── */
   .tokens-held-wrap { position:relative; }
-  .tokens-held-btn { display:none; align-items:center; gap:5px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:9px; padding:5px 10px; font-size:11px; color:#555; cursor:pointer; font-family:'Inter',sans-serif; transition:color 0.15s,background 0.15s; }
+  .tokens-held-btn { display:none; align-items:center; gap:5px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:9px; padding:5px 10px; font-size:11px; color:#555; cursor:pointer; font-family:'Geist',sans-serif; transition:color 0.15s,background 0.15s; }
   .tokens-held-btn:hover { color:#aaa; background:rgba(255,255,255,0.08); }
   .tokens-held-btn.visible { display:flex; }
   .tokens-held-chevron { transition:transform 0.25s ease; }
@@ -247,7 +247,7 @@ twq('config','rd44t');
   .token-modal { display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; }
   .token-modal.open { display:flex; }
   .token-modal-inner { background:#111; border:1px solid rgba(255,255,255,0.1); border-radius:24px; padding:24px; width:360px; max-height:500px; display:flex; flex-direction:column; gap:14px; }
-  .token-search { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:10px 14px; color:#fff; font-size:13px; outline:none; width:100%; font-family:'Inter',sans-serif; }
+  .token-search { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:10px 14px; color:#fff; font-size:13px; outline:none; width:100%; font-family:'Geist',sans-serif; }
   .token-search::placeholder { color:#444; }
   .token-list { overflow-y:auto; display:flex; flex-direction:column; gap:2px; }
   .token-list::-webkit-scrollbar { width:4px; }
@@ -260,7 +260,7 @@ twq('config','rd44t');
   .tl-price { font-size:13px; font-weight:600; color:#aaa; }
   .tl-mcap-row { display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:1px; }
   .tl-mcap { font-size:10px; color:#444; }
-  .tl-info-btn { width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#444; font-size:8px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:color 0.15s,border-color 0.15s; flex-shrink:0; font-family:'Inter',sans-serif; line-height:1; padding:0; }
+  .tl-info-btn { width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#444; font-size:8px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:color 0.15s,border-color 0.15s; flex-shrink:0; font-family:'Geist',sans-serif; line-height:1; padding:0; }
   .tl-info-btn:hover { color:#aaa; border-color:rgba(255,255,255,0.2); }
   .tl-detail { width:100%; overflow:hidden; max-height:0; opacity:0; transition:max-height 0.25s ease,opacity 0.2s ease,margin 0.2s ease; margin-top:0; }
   .tl-detail.open { max-height:260px; opacity:1; margin-top:8px; }
@@ -273,7 +273,7 @@ twq('config','rd44t');
 
   /* ── Fee discount tooltip ── */
   .fee-info-wrap { position:relative; display:inline-flex; align-items:center; }
-  .fee-info-icon { width:13px; height:13px; border-radius:50%; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#444; font-size:8px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:5px; font-family:'Inter',sans-serif; transition:color 0.15s,border-color 0.15s; }
+  .fee-info-icon { width:13px; height:13px; border-radius:50%; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#444; font-size:8px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:5px; font-family:'Geist',sans-serif; transition:color 0.15s,border-color 0.15s; }
   .fee-info-icon:hover { color:#aaa; border-color:rgba(255,255,255,0.2); }
   .fee-tooltip { position:absolute; bottom:calc(100% + 8px); right:0; width:220px; background:#141414; border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:12px 14px; opacity:0; pointer-events:none; transition:opacity 0.2s ease,transform 0.15s ease; transform:translateY(4px); z-index:60; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
   .fee-info-wrap:hover .fee-tooltip { opacity:1; pointer-events:auto; transform:translateY(0); }
@@ -306,7 +306,7 @@ twq('config','rd44t');
   @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
-  .slip-opt { padding:5px 12px; border-radius:8px; font-size:12px; cursor:pointer; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.04); color:#777; transition:all 0.12s; font-family:'Inter',sans-serif; }
+  .slip-opt { padding:5px 12px; border-radius:8px; font-size:12px; cursor:pointer; border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.04); color:#777; transition:all 0.12s; font-family:'Geist',sans-serif; }
   .slip-opt.active,.slip-opt:hover { background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.18); }
 
   .pairs-label { font-size:10px; color:#333; text-transform:uppercase; letter-spacing:0.1em; margin-top:24px; margin-bottom:10px; width:440px; }
@@ -363,7 +363,7 @@ twq('config','rd44t');
     border: 1px solid rgba(255,255,255,0.08) !important;
     border-radius: 24px !important;
     box-shadow: 0 24px 64px rgba(0,0,0,0.7) !important;
-    font-family: 'Inter', sans-serif !important;
+    font-family: 'Geist', sans-serif !important;
     padding: 28px 24px 24px !important;
     max-width: 400px !important;
     width: calc(100% - 32px) !important;
@@ -441,8 +441,10 @@ twq('config','rd44t');
   }
   .wallet-adapter-modal-button-close:hover { background: rgba(255,255,255,0.1) !important; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cain-theme.css">
 </head>
-<body class="h-full font-sans">
+<body class="cx cx-app h-full font-sans">
     <!-- Default Statcounter code for urlsify
 https://urlsify.com -->
 <script type="text/javascript">
@@ -476,7 +478,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
         <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#555; display:flex;">
           <svg style="width:16px; height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
         </span>
-        <input style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:8px 60px 8px 38px; font-size:13px; color:#fff; outline:none; font-family:'Inter',sans-serif;" placeholder="Search tokens and pairs" type="text" onfocus="this.style.borderColor='rgba(255,255,255,0.2)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+        <input style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:8px 60px 8px 38px; font-size:13px; color:#fff; outline:none; font-family:'Geist',sans-serif;" placeholder="Search tokens and pairs" type="text" onfocus="this.style.borderColor='rgba(255,255,255,0.2)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
         <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); display:flex; gap:4px; align-items:center;">
           <kbd style="font-size:9px; color:#555; border:1px solid rgba(255,255,255,0.15); border-radius:4px; padding:1px 5px; background:rgba(255,255,255,0.04);">⌘</kbd>
           <kbd style="font-size:9px; color:#555; border:1px solid rgba(255,255,255,0.15); border-radius:4px; padding:1px 5px; background:rgba(255,255,255,0.04);">K</kbd>
@@ -529,7 +531,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
                 <span>Tokens</span>
                 <svg class="tokens-held-chevron" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
               </button>
-              <button onclick="toggleSlippage()" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:9px; padding:6px 10px; font-size:11px; color:#555; cursor:pointer; display:flex; align-items:center; gap:6px; font-family:'Inter',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">
+              <button onclick="toggleSlippage()" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:9px; padding:6px 10px; font-size:11px; color:#555; cursor:pointer; display:flex; align-items:center; gap:6px; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
                 <span id="slip-display">0.5%</span>
               </button>
@@ -548,7 +550,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
               <button class="slip-opt" onclick="setSlip('0.1',this)">0.1%</button>
               <button class="slip-opt active" onclick="setSlip('0.5',this)">0.5%</button>
               <button class="slip-opt" onclick="setSlip('1.0',this)">1.0%</button>
-              <input type="number" placeholder="Custom" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); border-radius:8px; padding:5px 10px; color:#fff; font-size:12px; width:76px; outline:none; font-family:'Inter',sans-serif;" oninput="setSlipCustom(this.value)">
+              <input type="number" placeholder="Custom" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); border-radius:8px; padding:5px 10px; color:#fff; font-size:12px; width:76px; outline:none; font-family:'Geist',sans-serif;" oninput="setSlipCustom(this.value)">
             </div>
           </div>
 
@@ -558,9 +560,9 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
               <span style="font-size:11px; color:#444; text-transform:uppercase; letter-spacing:0.07em;">You pay</span>
               <div style="display:flex; gap:8px; align-items:center;">
                 <div style="display:flex; gap:4px;">
-                  <button onclick="setPct(25)"  style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Inter',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">25%</button>
-                  <button onclick="setPct(50)"  style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Inter',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">50%</button>
-                  <button onclick="setPct(100)" style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Inter',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">MAX</button>
+                  <button onclick="setPct(25)"  style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">25%</button>
+                  <button onclick="setPct(50)"  style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">50%</button>
+                  <button onclick="setPct(100)" style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">MAX</button>
                 </div>
                 <span style="font-size:11px; color:#444;">Bal: <span id="from-bal" style="color:#666;">0.00</span></span>
               </div>
@@ -1195,7 +1197,7 @@ setTimeout(() => {
     if (existing) existing.remove();
     var toast = document.createElement('div');
     toast.id = 'balance-error-toast';
-    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 20px;font-size:13px;color:#ccc;z-index:200;font-family:Inter,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4);';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 20px;font-size:13px;color:#ccc;z-index:200;font-family:Geist,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4);';
     toast.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> Couldn\'t load wallet balances. Please refresh the page.';
     document.body.appendChild(toast);
     setTimeout(function () {
@@ -1322,4 +1324,5 @@ setTimeout(() => {
 <script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
 
 <script src="/js/visit-beacon.js" defer></script>
+<script src="/js/cain-theme.js"></script>
 </body></html>

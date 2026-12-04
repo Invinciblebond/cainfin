@@ -4,76 +4,257 @@
  * for primary actions. Restyles existing markup only; on phones the sidebar
  * becomes a slide-out menu and wide tables turn into cards.
  * ========================================================================== */
-body.cx{--bg:#0d0d0f;--mod:#1a1a1d;--line:rgba(255,255,255,.07);--dim:#9c9ca0;--faint:#7a7a7f;--serif:'Instrument Serif',Georgia,serif;--mono:'Geist Mono',ui-monospace,Menlo,monospace;
+body.cx:not(.cx-app,.cx-site,.cx-doc){--bg:#0d0d0f;--mod:#1a1a1d;--line:rgba(255,255,255,.07);--dim:#9c9ca0;--faint:#7a7a7f;--serif:'Instrument Serif',Georgia,serif;--mono:'Geist Mono',ui-monospace,Menlo,monospace;
   font-family:'Geist',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;background:var(--bg)!important}
-body.cx main,body.cx main.dot-grid{background:var(--bg)!important;background-image:none!important}
-body.cx em.cx-em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.1em;letter-spacing:-.01em}
-body.cx h2.text-4xl,body.cx h2.text-3xl{font-weight:500!important;letter-spacing:-.04em!important}
-body.cx .glass{background:var(--mod)!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body.cx #faucet-promo .glass{border-radius:20px!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) main,body.cx:not(.cx-app,.cx-site,.cx-doc) main.dot-grid{background:var(--bg)!important;background-image:none!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) em.cx-em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.1em;letter-spacing:-.01em}
+body.cx:not(.cx-app,.cx-site,.cx-doc) h2.text-4xl,body.cx:not(.cx-app,.cx-site,.cx-doc) h2.text-3xl{font-weight:500!important;letter-spacing:-.04em!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .glass{background:var(--mod)!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) #faucet-promo .glass{border-radius:20px!important}
 /* header */
-body.cx header input{background:rgba(255,255,255,.05)!important;border-color:transparent!important;border-radius:999px!important;height:40px}
-body.cx header input:focus{border-color:rgba(255,255,255,.2)!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) header input{background:rgba(255,255,255,.05)!important;border-color:transparent!important;border-radius:999px!important;height:40px}
+body.cx:not(.cx-app,.cx-site,.cx-doc) header input:focus{border-color:rgba(255,255,255,.2)!important}
 /* balance hero */
-body.cx .ct-hero-main .mb-6 > div:nth-child(2),body.cx #balance-amount{letter-spacing:-.05em!important;font-weight:500!important}
-body.cx .ct-hero-main .grid.grid-cols-4{display:grid;gap:1px!important;background:var(--mod);border:0!important;border-radius:24px;overflow:hidden;padding:0!important}
-body.cx .ct-hero-main .grid.grid-cols-4 > *{background:var(--mod);padding:18px 20px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line),1px 1px 0 var(--line);min-width:0}
-body.cx .ct-hero-main .grid.grid-cols-4 *{text-transform:none!important;letter-spacing:0!important;border-bottom:0!important}
-body.cx .ct-hero-main .grid.grid-cols-4 > * > :first-child{font-size:12.5px!important;color:var(--dim)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.cx .ct-hero-main .grid.grid-cols-4 > * > :last-child{font-weight:500!important;letter-spacing:-.03em!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .mb-6 > div:nth-child(2),body.cx:not(.cx-app,.cx-site,.cx-doc) #balance-amount{letter-spacing:-.05em!important;font-weight:500!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4{display:grid;gap:1px!important;background:var(--mod);border:0!important;border-radius:24px;overflow:hidden;padding:0!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > *{background:var(--mod);padding:18px 20px;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line),1px 1px 0 var(--line);min-width:0}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 *{text-transform:none!important;letter-spacing:0!important;border-bottom:0!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > * > :first-child{font-size:12.5px!important;color:var(--dim)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > * > :last-child{font-weight:500!important;letter-spacing:-.03em!important}
 /* buttons */
-body.cx main a[class*="rounded-full"],body.cx main button[class*="rounded-full"]{white-space:nowrap}
-body.cx .ct-widget{background:var(--mod)!important;border-color:transparent!important;border-radius:24px!important;box-shadow:none!important}
-body.cx .ct-widget-stats *{text-transform:none!important;letter-spacing:0!important}
-body.cx .ct-widget-actions a:first-child,body.cx .ct-widget-actions button:first-child{background:rgba(255,255,255,.92)!important;color:#0d0d0f!important;box-shadow:none!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) main a[class*="rounded-full"],body.cx:not(.cx-app,.cx-site,.cx-doc) main button[class*="rounded-full"]{white-space:nowrap}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-widget{background:var(--mod)!important;border-color:transparent!important;border-radius:24px!important;box-shadow:none!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-widget-stats *{text-transform:none!important;letter-spacing:0!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-widget-actions a:first-child,body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-widget-actions button:first-child{background:rgba(255,255,255,.92)!important;color:#0d0d0f!important;box-shadow:none!important}
 /* link strip */
-body.cx .link-strip{background:var(--mod)!important;border-color:transparent!important;border-radius:16px!important;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important}
-body.cx .link-strip::-webkit-scrollbar{display:none}
-body.cx .link-strip .ls-chip{flex:none;white-space:nowrap}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .link-strip{background:var(--mod)!important;border-color:transparent!important;border-radius:16px!important;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .link-strip::-webkit-scrollbar{display:none}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .link-strip .ls-chip{flex:none;white-space:nowrap}
 /* vaults */
-body.cx .featured-card{border-color:transparent!important;background:var(--mod)!important;box-shadow:none!important;border-radius:24px!important}
-body.cx .featured-card .liquidGlass-effect,body.cx .featured-card .liquidGlass-tint,body.cx .featured-card .liquidGlass-shine,body.cx .table-wrap .refraction{display:none!important}
-body.cx .table-wrap{background:var(--mod)!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:24px!important}
-body.cx .table-wrap th{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--dim)!important;font-size:12.5px!important}
-body.cx .table-wrap td{border-color:var(--line)!important}
-body.cx .featured-card .vs-val{font-weight:500!important;letter-spacing:-.04em}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .featured-card{border-color:transparent!important;background:var(--mod)!important;box-shadow:none!important;border-radius:24px!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .featured-card .liquidGlass-effect,body.cx:not(.cx-app,.cx-site,.cx-doc) .featured-card .liquidGlass-tint,body.cx:not(.cx-app,.cx-site,.cx-doc) .featured-card .liquidGlass-shine,body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap .refraction{display:none!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap{background:var(--mod)!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:24px!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap th{text-transform:none!important;letter-spacing:0!important;font-weight:500!important;color:var(--dim)!important;font-size:12.5px!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap td{border-color:var(--line)!important}
+body.cx:not(.cx-app,.cx-site,.cx-doc) .featured-card .vs-val{font-weight:500!important;letter-spacing:-.04em}
 /* phone menu button (the sidebar becomes a drawer below 769px) */
 .cx-menu{display:none;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;cursor:pointer;margin-right:8px}
 .cx-menu svg{width:18px;height:18px}
 .cx-scrim{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.55);display:none}
 @media(max-width:768px){
   .cx-menu{display:inline-flex}
-  body.cx #sidebar{position:fixed!important;top:0;bottom:0;left:0;height:100%;z-index:70;transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 0 60px rgba(0,0,0,.6)}
-  body.cx.cx-side #sidebar{transform:none}
-  body.cx.cx-side .cx-scrim{display:block}
-  body.cx .cain-content{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
-  body.cx header.cain-content{height:auto!important;min-height:60px;gap:8px}
-  body.cx header .flex-1.max-w-md,body.cx header .h-8.w-px,body.cx header > div:last-child > .dropdown:first-child{display:none!important}
-  body.cx header > div:last-child{gap:6px!important}
-  body.cx .ct-hero-row{grid-template-columns:minmax(0,1fr)!important;display:grid!important;gap:16px!important}
-  body.cx .ct-hero-main .grid.grid-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  body.cx .ct-widget{width:auto!important;max-width:none!important}
-  body.cx #earning-banner .px-10{padding-left:18px!important;padding-right:12px!important}
-  body.cx #earning-banner .pr-10{padding-right:14px!important}
-  body.cx h2.text-4xl{font-size:28px!important}
-  body.cx section .flex.items-center.justify-between.mb-6{flex-wrap:wrap;gap:12px}
-  body.cx #featured-cards{grid-template-columns:minmax(0,1fr)!important}
-  body.cx #featured-cards .vs-item,body.cx #featured-cards [class*="vs-"]{min-width:0}
-  body.cx .featured-card p{overflow-wrap:anywhere}
-  body.cx .featured-card .vs-val{white-space:nowrap;font-size:clamp(22px,7vw,30px)!important;letter-spacing:-.04em}
-  body.cx input,body.cx select,body.cx textarea{font-size:16px!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) #sidebar{position:fixed!important;top:0;bottom:0;left:0;height:100%;z-index:70;transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  body.cx:not(.cx-app,.cx-site,.cx-doc).cx-side #sidebar{transform:none}
+  body.cx:not(.cx-app,.cx-site,.cx-doc).cx-side .cx-scrim{display:block}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .cain-content{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) header.cain-content{height:auto!important;min-height:60px;gap:8px}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) header .flex-1.max-w-md,body.cx:not(.cx-app,.cx-site,.cx-doc) header .h-8.w-px,body.cx:not(.cx-app,.cx-site,.cx-doc) header > div:last-child > .dropdown:first-child{display:none!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) header > div:last-child{gap:6px!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-row{grid-template-columns:minmax(0,1fr)!important;display:grid!important;gap:16px!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-widget{width:auto!important;max-width:none!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) #earning-banner .px-10{padding-left:18px!important;padding-right:12px!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) #earning-banner .pr-10{padding-right:14px!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) h2.text-4xl{font-size:28px!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) section .flex.items-center.justify-between.mb-6{flex-wrap:wrap;gap:12px}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) #featured-cards{grid-template-columns:minmax(0,1fr)!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) #featured-cards .vs-item,body.cx:not(.cx-app,.cx-site,.cx-doc) #featured-cards [class*="vs-"]{min-width:0}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .featured-card p{overflow-wrap:anywhere}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .featured-card .vs-val{white-space:nowrap;font-size:clamp(22px,7vw,30px)!important;letter-spacing:-.04em}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) input,body.cx:not(.cx-app,.cx-site,.cx-doc) select,body.cx:not(.cx-app,.cx-site,.cx-doc) textarea{font-size:16px!important}
   /* vault table: cards */
-  body.cx .table-wrap{overflow:visible!important}
-  body.cx .table-wrap table{min-width:0!important;width:100%!important;display:block}
-  body.cx .table-wrap thead{display:none}
-  body.cx .table-wrap tbody{display:block}
-  body.cx .table-wrap tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:4px;padding:14px 16px;border-top:1px solid var(--line)}
-  body.cx .table-wrap tbody tr:first-child{border-top:0}
-  body.cx .table-wrap tbody td{display:flex!important;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 0!important;border:0!important;text-align:right!important;white-space:normal!important;min-width:0;width:auto!important}
-  body.cx .table-wrap tbody td::before{content:attr(data-label);color:var(--dim);font-size:11.5px;text-align:left;flex:none;max-width:55%;font-family:'Geist',sans-serif}
-  body.cx .table-wrap tbody td:first-child{grid-column:1/-1;justify-content:flex-start;text-align:left!important;padding-bottom:6px!important}
-  body.cx .table-wrap tbody td:first-child::before,body.cx .table-wrap tbody td[colspan]::before,body.cx .table-wrap tbody td.cx-nolabel::before{display:none}
-  body.cx .table-wrap tbody td[colspan]{grid-column:1/-1}
-  body.cx .table-wrap tbody td.cx-wide{grid-column:1/-1}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap{overflow:visible!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap table{min-width:0!important;width:100%!important;display:block}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap thead{display:none}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody{display:block}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:4px;padding:14px 16px;border-top:1px solid var(--line)}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody tr:first-child{border-top:0}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td{display:flex!important;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 0!important;border:0!important;text-align:right!important;white-space:normal!important;min-width:0;width:auto!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td::before{content:attr(data-label);color:var(--dim);font-size:11.5px;text-align:left;flex:none;max-width:55%;font-family:'Geist',sans-serif}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td:first-child{grid-column:1/-1;justify-content:flex-start;text-align:left!important;padding-bottom:6px!important}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td:first-child::before,body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td[colspan]::before,body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td.cx-nolabel::before{display:none}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td[colspan]{grid-column:1/-1}
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .table-wrap tbody td.cx-wide{grid-column:1/-1}
 }
-@media(max-width:380px){body.cx .ct-hero-main .grid.grid-cols-4 > *{padding:14px 12px}}
+@media(max-width:380px){body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > *{padding:14px 12px}}
+
+/* ============================================================================
+ * CAIN MINIMAL THEME: the rest of the site. Same look as the landing page and
+ * Cain Quant. Each page opts in with a class on <body>:
+ *   cx-app   sidebar pages (Token, Swap, Lending, Portfolio, More pages, vaults)
+ *   cx-site  top-nav pages (Tokenomics, Blog, Shop, Faucet)
+ *   cx-doc   legal pages
+ * Restyles existing markup only: ids, handlers and behaviour are unchanged.
+ * ========================================================================== */
+body.cx-app,body.cx-site,body.cx-doc{--cx-bg:#0d0d0f;--cx-mod:#1a1a1d;--cx-in:rgba(255,255,255,.045);--cx-line:rgba(255,255,255,.07);
+  --cx-dim:#9c9ca0;--cx-faint:#7a7a7f;--cx-serif:'Instrument Serif',Georgia,serif;--cx-mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-family:'Geist',ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;background:var(--cx-bg)!important;cursor:auto}
+html:has(body.cx-app),html:has(body.cx-site),html:has(body.cx-doc){background:#0d0d0f}
+body.cx :is(input,button,select,textarea){font-family:inherit}
+body.cx em.cx-em{font-family:var(--cx-serif,'Instrument Serif',Georgia,serif);font-style:italic;font-weight:400;font-size:1.1em;letter-spacing:-.01em;color:inherit}
+body.cx ::selection{background:rgba(255,255,255,.18)}
+
+/* ---------------------------------------------------------------- app pages */
+body.cx-app :is(main,.cain-main,.cain-scroll,.dot-grid,.bg-dot-grid){background-color:var(--cx-bg)!important;background-image:none!important}
+body.cx-app :is(main > header,.cain-topbar,main header.sticky){background:rgba(13,13,15,.86)!important;border-bottom-color:transparent!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.cx-app main > header input,body.cx-app .cain-topbar input,body.cx-app main header.sticky input{border-radius:999px!important}
+body.cx-app .cain-field{border-color:transparent;border-radius:999px;background:rgba(255,255,255,.05)}
+body.cx-app .cain-field.is-focused{border-color:rgba(255,255,255,.2);box-shadow:none}
+body.cx-app .cain-field.is-focused > .cain-field-icon{color:#fff}
+body.cx-app .card .cain-field,body.cx-app .card-grid .cain-field{border-radius:16px}
+
+/* page titles: Geist 500 with the last word in the serif accent */
+body.cx-app :is(.page-title,main h1){font-weight:500!important;letter-spacing:-.04em!important}
+body.cx-app .page-sub,body.cx-app .page-header p{color:var(--cx-dim)!important}
+
+/* modules: flat, borderless, 24px */
+body.cx-app :is(.card,.glass-card,.ct-panel,.ct-banner,.table-wrap,.swap-card,.route-card,.info-note,.lend-modal-inner,.token-modal-inner,.tl-detail-inner,.tokens-held-panel,.recent-drawer,.wallet-menu,.dropdown-menu,#wallet-dropdown,.position-item){
+  background:var(--cx-mod)!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.cx-app :is(.card,.glass-card,.ct-panel,.table-wrap,.swap-card){border-radius:24px!important}
+body.cx-app :is(.route-card,.info-note,.ct-banner){border-radius:18px!important}
+body.cx-app :is(.table-wrap,.ct-panel,.glass-card)::before,body.cx-app .table-wrap > .refraction,body.cx-app .liquidGlass-effect,body.cx-app .liquidGlass-tint,body.cx-app .liquidGlass-shine{display:none!important}
+body.cx-app .card-tight{border-radius:20px!important}
+/* boxes inside a module */
+body.cx-app :is(.token-box,.amount-box,.token-input-wrap,.ct-tile,.pair-card,.dtab-wrap,.lend-tabs,.ct-seg){background:var(--cx-in)!important;border-color:transparent!important;box-shadow:none!important}
+body.cx-app :is(.token-box,.amount-box,.token-input-wrap){border-radius:18px!important}
+body.cx-app .pair-card{background:var(--cx-mod)!important;border-radius:18px!important}
+body.cx-app .pair-card:hover{background:#202024!important}
+body.cx-app .card .card,body.cx-app .glass-card .glass-card{background:var(--cx-in)!important}
+
+/* labels: sentence case, dim */
+body.cx-app :is(.section-label,.stat-label,.cain-table th,.table-wrap thead th,.ct-label){text-transform:none!important;letter-spacing:0!important;color:var(--cx-dim)!important;font-weight:500!important}
+body.cx-app main :is(.uppercase.tracking-wider,.uppercase.tracking-widest,.uppercase[class*="tracking-[0."]){text-transform:none!important;letter-spacing:0!important}
+body.cx-app :is(.stat-value,.num){letter-spacing:-.03em}
+body.cx-app :is(.cain-table td,.table-wrap td){border-color:var(--cx-line)!important}
+
+/* actions: white pill for primary, soft pill for secondary, white pill for the selected tab */
+body.cx-app :is(.btn-primary,.ct-btn-white,.connect-big-btn,.action-btn-gradient){background:rgba(255,255,255,.94)!important;color:#0d0d0f!important;border-color:transparent!important;box-shadow:none!important;border-radius:999px!important;background-image:none!important}
+body.cx-app :is(.btn-primary,.ct-btn-white,.connect-big-btn,.action-btn-gradient):hover{background:#fff!important}
+body.cx-app :is(.btn:not(.btn-primary),.ct-btn-ghost,.refresh-btn){background:rgba(255,255,255,.06)!important;border-color:transparent!important;border-radius:999px!important;box-shadow:none!important}
+body.cx-app :is(.btn:not(.btn-primary),.ct-btn-ghost,.refresh-btn):hover{background:rgba(255,255,255,.11)!important}
+body.cx-app :is(.lend-tab.active,.dtab.active,.tab.active,.slip-opt.active,.lp-pill.active,.spread-pill.active,.sim-amt-btn.active,.ct-seg .on,.ct-seg button.active,.ct-seg [aria-pressed="true"]){background:rgba(255,255,255,.94)!important;color:#0d0d0f!important;border-color:transparent!important;box-shadow:none!important}
+body.cx-app :is(.lend-tabs,.dtab-wrap,.ct-seg){border-radius:999px!important}
+body.cx-app :is(.lend-tab,.dtab,.ct-seg button){border-radius:999px!important}
+body.cx-app .tab-active{border-bottom-color:#fff!important}
+body.cx-app :is(.pill,.badge-gray,.ct-tag,.ct-addr){border-color:transparent!important}
+
+/* 404 / footer */
+body.cx-app .site-footer{border-top-color:var(--cx-line)!important;background:transparent!important}
+
+/* ---------------------------------------------------------------- site pages (top nav) */
+body.cx-site,body.cx-doc{--bg:#0d0d0f;--bg-2:#0d0d0f;--bg-card:#1a1a1d;--bg-card2:#1a1a1d;--bg-pill:rgba(255,255,255,.06);--card:#1a1a1d;
+  --border:rgba(255,255,255,.07);--border-bright:rgba(255,255,255,.14);--text:#fff;--text-primary:#fff;--text-2:#9c9ca0;--text-secondary:#9c9ca0;
+  --text-3:#7a7a7f;--text-muted:#7a7a7f;--muted:#b8b8bc;--label:#7a7a7f;--gold:#f2f2f2;--gold-bright:#fff;--gold-dim:rgba(255,255,255,.07);--gold-glow:rgba(255,255,255,0);
+  --accent:#f2f2f2;--accent-dim:rgba(255,255,255,.07);--font:'Geist',ui-sans-serif,system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,Menlo,monospace}
+body.cx-site{font-weight:400!important}
+body.cx-site::after,body.cx-doc::after{opacity:0!important}
+body.cx-site :is(.hero-title,.section-title,.article-title){font-weight:500!important;letter-spacing:-.04em!important;color:#fff}
+body.cx-site :is(.hero-title em,.hero-title span,.hero-title .grad,.section-title em,.section-title span,.article-title em){font-family:var(--cx-serif)!important;font-style:italic!important;font-weight:400!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;letter-spacing:-.01em!important;font-size:1.08em}
+body.cx-site :is(.hero-desc,.hero-sub,.section-desc){color:var(--cx-dim)!important}
+body.cx-site nav#nav,body.cx-site nav.nav,body.cx-site header.nav,body.cx-site .nav{border-bottom-color:transparent!important}
+body.cx-site :is(.nav-cta,.launch-btn,.btn-gold,.cta-btn){border-radius:999px!important;box-shadow:none!important;white-space:nowrap}
+body.cx-site nav:not(.cx-sheet nav){background:rgba(13,13,15,.8)!important}
+/* the logo mark keeps the Cain gold, same as the sidebar */
+body.cx-site .nav-logo-icon,body.cx-doc .logo-mark{background:linear-gradient(135deg,#e4d4a8,#c8b68a)!important;box-shadow:none!important}
+/* shop tiers, faucet card: flat modules */
+body.cx-site .tier{background:#1a1a1d!important;border-color:transparent!important;box-shadow:none!important}
+body.cx-site .tier.featured{box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)!important}
+body.cx-site .faucet-card{background:#1a1a1d!important;box-shadow:none!important}
+body.cx-site .faucet-card::before,body.cx-site .faucet-card::after{display:none!important}
+
+/* ---------------------------------------------------------------- legal pages */
+body.cx-doc .doc-title{font-family:'Geist',ui-sans-serif,system-ui,sans-serif!important;font-weight:500!important;letter-spacing:-.04em!important}
+body.cx-doc .doc-title em.cx-em{font-size:1.12em}
+
+/* ---------------------------------------------------------------- phones */
+.cx-nav-btn{display:none}
+@media(max-width:768px){
+  body.cx-app #sidebar{position:fixed!important;top:0;bottom:0;left:0;height:100%!important;z-index:70;transform:translateX(-104%);transition:transform .22s ease;box-shadow:0 0 60px rgba(0,0,0,.6);width:240px!important}
+  body.cx-app.cx-side #sidebar{transform:none}
+  body.cx-app.cx-side .cx-scrim{display:block}
+  body.cx-app :is(main > header,.cain-topbar,main header.sticky){padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important;gap:8px}
+  body.cx-app .cain-scroll{padding:22px max(14px,env(safe-area-inset-right)) 90px max(14px,env(safe-area-inset-left))!important}
+  body.cx-app :is(.page-title,main h1){font-size:30px!important}
+  body.cx-app input,body.cx-app select,body.cx-app textarea,body.cx-site input,body.cx-site select,body.cx-site textarea{font-size:16px!important}
+  body.cx-app .card-grid,body.cx-app .grid-4,body.cx-app .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.cx-app .grid-2{grid-template-columns:minmax(0,1fr)!important}
+  /* tables become cards (labels come from the header row) */
+  body.cx-app table.cx-cards{min-width:0!important;width:100%!important;display:block}
+  body.cx-app table.cx-cards thead{display:none}
+  body.cx-app table.cx-cards tbody{display:block}
+  body.cx-app table.cx-cards tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:4px;padding:14px 16px;border-top:1px solid var(--cx-line)}
+  body.cx-app table.cx-cards tbody tr:first-child{border-top:0}
+  body.cx-app table.cx-cards tbody td{display:flex!important;justify-content:space-between;align-items:baseline;gap:8px;padding:2px 0!important;border:0!important;text-align:right!important;white-space:normal!important;min-width:0;width:auto!important;max-width:none!important}
+  body.cx-app table.cx-cards tbody td::before{content:attr(data-label);color:var(--cx-dim);font-size:11.5px;text-align:left;flex:none;max-width:55%}
+  body.cx-app table.cx-cards tbody td:first-child{grid-column:1/-1;justify-content:flex-start;text-align:left!important;padding-bottom:6px!important}
+  body.cx-app table.cx-cards tbody td:first-child::before,body.cx-app table.cx-cards tbody td[colspan]::before,body.cx-app table.cx-cards tbody td.cx-nolabel::before{display:none}
+  body.cx-app table.cx-cards tbody td[colspan],body.cx-app table.cx-cards tbody td.cx-wide{grid-column:1/-1}
+  body.cx-app :is(.table-scroll,.table-wrap):has(table.cx-cards){overflow:visible!important}
+  /* sortable tables keep their sort controls as a row of pills */
+  body.cx-app table.cx-cards:has(th.sortable,th[data-sort]) thead{display:block}
+  body.cx-app table.cx-cards:has(th.sortable,th[data-sort]) thead tr{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 10px;scrollbar-width:none}
+  body.cx-app table.cx-cards:has(th.sortable,th[data-sort]) thead tr::-webkit-scrollbar{display:none}
+  body.cx-app table.cx-cards:has(th.sortable,th[data-sort]) thead th{display:none}
+  body.cx-app table.cx-cards thead th:is(.sortable,[data-sort]){display:inline-flex!important;flex:none;align-items:center;height:32px;padding:0 12px!important;border-radius:999px;background:rgba(255,255,255,.06);white-space:nowrap;border:0!important;font-size:12.5px!important;width:auto!important}
+  /* top-nav pages: links move into a sheet */
+  body.cx-site .cx-nav-btn{display:inline-flex}
+  body.cx-site nav:not(.cx-sheet nav){padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important;gap:8px}
+  body.cx-site nav .nav-sub{display:none!important}
+  body.cx-site nav .nav-center,body.cx-site nav .nav-links > a.nav-link{display:none!important}
+  body.cx-site nav .nav-links{gap:6px!important}
+  body.cx-site .nav-right{gap:6px!important}
+  body.cx-site .nav-right > .nav-dd,body.cx-site .nav-right > .icon-btn{display:none!important}
+}
+@media(max-width:380px){body.cx-app .card-grid,body.cx-app .grid-4,body.cx-app .grid-3{grid-template-columns:minmax(0,1fr)!important}}
+.cx-nav-btn{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;cursor:pointer}
+.cx-nav-btn svg{width:18px;height:18px}
+.cx-sheet{position:fixed;inset:0;z-index:200;display:none}
+.cx-sheet.on{display:block}
+.cx-sheet > i{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.cx-sheet > nav{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));padding:10px;border-radius:24px;background:#1a1a1d;box-shadow:0 20px 60px rgba(0,0,0,.6);display:grid;gap:2px;max-height:calc(100vh - 20px);overflow:auto;font-family:'Geist',sans-serif}
+.cx-sheet > nav a{display:flex;align-items:center;height:46px;padding:0 16px;border-radius:14px;color:#e8e8ea;text-decoration:none;font-size:16px;font-weight:500}
+.cx-sheet > nav a:hover,.cx-sheet > nav a.on{background:rgba(255,255,255,.07);color:#fff}
+.cx-sheet > nav .cx-sheet-x{justify-self:end;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:20px;cursor:pointer}
+
+/* ---------------------------------------------------------------- phones: headers, Swap, vault pages */
+@media(max-width:768px){
+  body.cx-app main > header > div[style*="flex:1"],body.cx-app main > header > .cain-search-wrap{min-width:0;flex:1 1 0!important}
+  body.cx-app main > header kbd,body.cx-app .cain-topbar kbd,body.cx-app main > header [class*="cain-field-kbd"]{display:none!important}
+  body.cx-app main > header input[style]{padding-right:12px!important}
+  body.cx-app main > header > div:last-child,body.cx-app .cain-topbar-actions{gap:4px!important}
+  body.cx-app main > header div[style*="width:1px"],body.cx-app .cain-topbar .cain-divider{display:none!important}
+  /* Swap: one column, card fills the screen */
+  body.cx-app main > div:has(.swap-card){padding:20px max(14px,env(safe-area-inset-right)) 90px max(14px,env(safe-area-inset-left))!important}
+  body.cx-app main div:has(> div > .swap-card){flex-direction:column!important;width:100%!important;align-items:stretch!important;gap:16px!important}
+  body.cx-app main div:has(> .swap-card){align-items:stretch!important;width:100%!important}
+  body.cx-app .swap-card{width:100%!important;padding:20px!important}
+  body.cx-app :is(.info-note,.route-card,.tokens-held-panel,.pairs-grid,.pairs-label){width:auto!important;max-width:100%!important}
+  body.cx-app .pair-card{min-width:0}
+  body.cx-app .pair-card > div{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* vault pages (Tailwind desktop layout) */
+  body.cx-app main header.sticky{padding-top:10px!important;padding-bottom:10px!important}
+  body.cx-app main header.sticky .w-80{display:none!important}
+  body.cx-app main header.sticky > .flex.items-center.gap-3{gap:2px!important;margin-left:auto}
+  body.cx-app main [class*="max-w-[1400px]"]{padding:22px max(14px,env(safe-area-inset-right)) 90px max(14px,env(safe-area-inset-left))!important}
+  body.cx-app main .grid.grid-cols-12{grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
+  body.cx-app main :is(.col-span-8,.col-span-4){grid-column:auto!important}
+  body.cx-app main aside.sticky{position:static!important;order:-1}
+  body.cx-app main .col-span-8 .grid.grid-cols-2{grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
+  body.cx-app main .grid.grid-cols-3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
+  body.cx-app main .grid.grid-cols-3 > *{min-width:0}
+  body.cx-app main .text-6xl{font-size:38px!important;line-height:1.06!important;overflow-wrap:anywhere}
+  body.cx-app main .text-5xl{font-size:30px!important}
+  body.cx-app main .flex.gap-8.mb-10{overflow-x:auto;gap:20px!important;scrollbar-width:none;flex-wrap:nowrap}
+  body.cx-app main .flex.gap-8.mb-10::-webkit-scrollbar{display:none}
+  body.cx-app main .flex.gap-8.mb-10 > button{flex:none}
+  body.cx-app main .text-lg.leading-relaxed{font-size:15.5px!important}
+  body.cx-app main .grid.grid-cols-2.gap-12,body.cx-app main .grid.grid-cols-2.gap-10,body.cx-app main .grid.grid-cols-2.gap-16{grid-template-columns:minmax(0,1fr)!important;gap:28px!important}
+}
+/* vault pages between phone and wide desktop: deposit panel above the details, figures with room */
+@media(min-width:769px) and (max-width:1180px){
+  body.cx-app main .grid.grid-cols-12:has(> aside.sticky){grid-template-columns:minmax(0,1fr)!important;gap:32px!important}
+  body.cx-app main .grid.grid-cols-12:has(> aside.sticky) > :is(.col-span-8,.col-span-4){grid-column:auto!important}
+  body.cx-app main .grid.grid-cols-12 > aside.sticky{position:static!important;order:-1;max-width:560px}
+  body.cx-app main .grid.grid-cols-3:has(.text-5xl) .text-5xl{font-size:40px!important}
+}

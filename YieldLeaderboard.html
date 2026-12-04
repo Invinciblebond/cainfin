@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
 <script>
   tailwind.config = { theme: { extend: {
-    fontFamily: { sans: ['Inter', 'sans-serif'] },
+    fontFamily: { sans: ['Geist', 'sans-serif'] },
     colors: {
       'cain-black':'#060606','cain-sidebar':'#0a0a0a','cain-gray-text':'#888888',
       'cain-border':'rgba(255,255,255,0.1)','cain-green':'#00ffa3'
@@ -45,11 +45,13 @@
   .filters select, .filters input {
     background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
     border-radius: 10px; padding: 7px 12px; font-size: 12px; color: #fff;
-    outline: none; font-family: 'Inter', sans-serif;
+    outline: none; font-family: 'Geist', sans-serif;
   }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cain-theme.css">
 </head>
-<body class="h-full font-sans">
+<body class="cx cx-app h-full font-sans">
 <div class="app-shell">
 
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
@@ -416,4 +418,5 @@
 })();
 </script>
 <script src="/js/visit-beacon.js" defer></script>
+<script src="/js/cain-theme.js"></script>
 </body></html>
