@@ -20,102 +20,61 @@
   <meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #060606; --text: #f0f0f0; --muted: #b8b8b8; --label: #555;
-      --border: rgba(255,255,255,0.08); --accent: #ededed;
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      background-color: var(--bg);
-      background-image: radial-gradient(rgba(255,255,255,0.065) 1px, transparent 1px);
-      background-size: 28px 28px;
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 400;
-      line-height: 1.75;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-    .top-bar { display:flex; align-items:center; justify-content:center; padding:40px 24px 0; }
-    .logo-wrap { display:flex; align-items:center; gap:12px; text-decoration:none; }
-    .logo-mark { width:36px; height:36px; background:#fff; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .logo-mark-inner { width:18px; height:18px; background:#000; border-radius:4px; }
-    .logo-name { font-family:'DM Sans',sans-serif; font-weight:600; font-size:18px; color:#fff; letter-spacing:-0.3px; }
-    .logo-sub { font-size:10px; color:var(--label); text-transform:uppercase; letter-spacing:0.12em; margin-top:3px; }
-    .doc-wrap { max-width:740px; margin:60px auto 0; padding:0 24px 80px; }
-    .doc-header { margin-bottom:52px; padding-bottom:32px; border-bottom:1px solid var(--border); }
-    .doc-category { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:500; color:var(--accent); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:20px; }
-    .doc-category::before { content:''; display:block; width:20px; height:1px; background:var(--accent); opacity:0.6; }
-    .doc-title { font-family:'Instrument Serif',serif; font-size:clamp(38px,6vw,58px); font-weight:400; line-height:1.08; letter-spacing:-0.5px; color:#fff; margin-bottom:18px; }
-    .doc-meta { font-size:13px; color:var(--label); letter-spacing:0.02em; }
-    .doc-intro { font-size:15px; color:var(--muted); line-height:1.82; margin-bottom:48px; }
-    .doc-section { margin-bottom:44px; }
-    .doc-section h2 { font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600; color:var(--label); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
-    .doc-section p { font-size:15px; color:var(--muted); line-height:1.82; margin-bottom:14px; }
-    .doc-section p:last-child { margin-bottom:0; }
-    .doc-section ul { list-style:none; margin:10px 0 14px; padding:0; }
-    .doc-section ul li { font-size:15px; color:var(--muted); line-height:1.75; padding:4px 0 4px 20px; position:relative; }
-    .doc-section ul li::before { content:'–'; position:absolute; left:0; color:var(--label); }
-    .notice-box { margin-top:52px; border:1px solid rgba(255,255,255,0.132); border-radius:16px; background:rgba(255,255,255,0.024); padding:28px 32px; }
-    .notice-label { font-size:10px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:10px; }
-    .notice-box p { font-size:13px; color:#888; line-height:1.78; }
-    footer { margin-top:80px; border-top:1px solid var(--border); padding:52px 24px 36px; }
-    .footer-inner { max-width:740px; margin:0 auto; }
-    .footer-logo-row { display:flex; align-items:center; gap:10px; margin-bottom:36px; }
-    .footer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-bottom:40px; }
-    @media(max-width:580px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
-    .footer-col h4 { font-size:10px; font-weight:600; color:var(--label); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px; }
-    .footer-col a { display:block; font-size:13px; color:#666; text-decoration:none; margin-bottom:8px; transition:color .15s; }
-    .footer-col a:hover { color:var(--text); }
-    .footer-social { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
-    .social-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border:1px solid var(--border); border-radius:8px; font-size:12px; font-weight:500; color:#666; text-decoration:none; transition:color .15s,border-color .15s; }
-    .social-btn:hover { color:var(--text); border-color:rgba(255,255,255,0.2); }
-    .footer-bottom { padding-top:24px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-    .footer-bottom p { font-size:12px; color:var(--label); }
-    .footer-bottom-links { display:flex; gap:16px; }
-    .footer-bottom-links a { font-size:12px; color:var(--label); text-decoration:none; transition:color .15s; }
-    .footer-bottom-links a:hover { color:var(--muted); }
-      #pageLoader{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,0.072),#060606);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;}
-    #pageLoader .loader-ring{width:28px;height:28px;border:2px solid rgba(255,255,255,0.09);border-top:2px solid #ededed;border-radius:50%;animation:loaderSpin .7s linear infinite;}
-    @keyframes loaderSpin{to{transform:rotate(360deg);}}
-    #pageLoader .loader-logo{position:absolute;}
-    body{}
-    .logo-mark{background:linear-gradient(135deg,#ffffff,#ededed)!important;box-shadow:0 0 18px rgba(255,255,255,0.21);}
-    .logo-mark-inner{background:#0a0a0a!important;}
-    a{transition:color .2s;}
-    ::selection{background:rgba(255,255,255,0.15);color:#f0ede6;}
-  </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-doc">
-  <div class="top-bar">
-    <a class="logo-wrap" href="/">
-      <div class="logo-mark"><div class="logo-mark-inner"></div></div>
-      <div style="display:flex;flex-direction:column;line-height:1;">
-        <span class="logo-name">Cain</span>
-        <span class="logo-sub">Finance</span>
-      </div>
-    </a>
+<!-- Site navigation: shared top bar lives in /js/sidebar.js -->
+<script src="/js/sidebar.js"></script>
+
+<main class="dz workspace" id="legal-page">
+  <div class="page-head">
+    <div><div class="eyebrow">Legal</div><h1 class="page-title">Earn <em>Terms</em></h1></div>
+    <span class="muted small">Last updated: May 31, 2026</span>
   </div>
-
-  <div class="doc-wrap">
-    <div class="doc-header">
-      <div class="doc-category">Legal</div>
-      <h1 class="doc-title">Earn Terms</h1>
-      <p class="doc-meta">Last updated: May 31, 2026</p>
+  <div class="split-l">
+    <div class="sticky dz-toc">
+      <nav class="card toc" aria-label="Documents">
+        <a href="/termsofservice">Terms of Service</a>
+        <a href="/termsandconditions">Terms &amp; Conditions</a>
+        <a href="/Riskdisclosurestatement">Risk Disclosure</a>
+        <a href="/BorrowTerms">Borrow Terms</a>
+        <a href="/Earnterms" class="active" aria-current="page">Earn Terms</a>
+      </nav>
+      <nav class="toc sections" aria-label="On this page">
+        <a href="#s1">1. Nature of Earn Services</a>
+        <a href="#s2">2. No Deposit or Banking Relationship</a>
+        <a href="#s3">3. Acceptance of Risk</a>
+        <a href="#s4">4. Variable and Non-Guaranteed Yield</a>
+        <a href="#s5">5. Asset Pooling and Use</a>
+        <a href="#s6">6. Third-Party Protocol Dependency</a>
+        <a href="#s7">7. No Guarantee of Liquidity or Redemption</a>
+        <a href="#s8">8. Platform Discretion</a>
+        <a href="#s9">9. Fees and Reward Structure</a>
+        <a href="#s10">10. No Warranties</a>
+        <a href="#s11">11. Limitation of Liability</a>
+        <a href="#s12">12. No Fiduciary Duty</a>
+        <a href="#s13">13. Tax Responsibility</a>
+        <a href="#s14">14. Termination and Suspension</a>
+        <a href="#s15">15. Force Majeure</a>
+        <a href="#s16">16. Indemnification</a>
+        <a href="#s17">17. Entire Agreement</a>
+        <a href="#s18">18. Severability</a>
+        <a href="#s19">19. Governing Law</a>
+      </nav>
     </div>
-
-    <p class="doc-intro">These Earn Terms ("Earn Terms") govern your participation in any yield-generating, interest-bearing, staking, lending, or rewards-based products offered through Cain Finance (the "Earn Services"). These Earn Terms are incorporated into and form part of the Cain Finance Terms of Service. By using the Earn Services, you agree to these Earn Terms in full. If you do not agree, you must not participate in any Earn Services.</p>
-
-    <div class="doc-section"><h2>1. Nature of Earn Services</h2>
+    <article class="card prose dz-doc">
+      <div class="row" style="margin-bottom:20px"><span class="tag tag-neutral">Earn Terms</span><span class="muted small">~4 min read</span></div>
+      <p class="dz-lead">These Earn Terms ("Earn Terms") govern your participation in any yield-generating, interest-bearing, staking, lending, or rewards-based products offered through Cain Finance (the "Earn Services"). These Earn Terms are incorporated into and form part of the Cain Finance Terms of Service. By using the Earn Services, you agree to these Earn Terms in full. If you do not agree, you must not participate in any Earn Services.</p>
+      <section class="doc-section" id="s1"><h2>1. Nature of Earn Services</h2>
       <p>Cain Finance Earn Services are digital asset yield interfaces that may provide access to third-party liquidity markets, decentralized finance protocols, lending pools, staking mechanisms, or other blockchain-based yield strategies.</p>
       <p>The Earn Services are software-based interfaces only. Cain Finance does not itself operate a bank, deposit-taking institution, or regulated investment fund. You acknowledge that Earn Services are experimental financial tools involving significant risk.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>2. No Deposit or Banking Relationship</h2>
+    <section class="doc-section" id="s2"><h2>2. No Deposit or Banking Relationship</h2>
       <p>Nothing in these Earn Terms shall be interpreted to mean that:</p>
       <ul>
         <li>You are making a deposit with Cain Finance</li>
@@ -123,9 +82,9 @@
         <li>Your assets are insured or guaranteed</li>
       </ul>
       <p>All assets used in Earn Services remain digital crypto assets subject to blockchain network risks and third-party protocol exposure.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>3. Acceptance of Risk</h2>
+    <section class="doc-section" id="s3"><h2>3. Acceptance of Risk</h2>
       <p>By participating in Earn Services, you expressly acknowledge and accept that:</p>
       <ul>
         <li>You may lose some or all of your digital assets</li>
@@ -135,9 +94,9 @@
         <li>Third-party protocols may be hacked, paused, or become insolvent</li>
       </ul>
       <p>You assume full responsibility for all outcomes arising from your participation.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>4. Variable and Non-Guaranteed Yield</h2>
+    <section class="doc-section" id="s4"><h2>4. Variable and Non-Guaranteed Yield</h2>
       <p>Any displayed interest rates, APY figures, or reward estimates are:</p>
       <ul>
         <li>Indicative only</li>
@@ -145,9 +104,9 @@
         <li>Dependent on external market and protocol conditions</li>
       </ul>
       <p>Cain Finance does not guarantee that any specific yield will be achieved or maintained.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>5. Asset Pooling and Use</h2>
+    <section class="doc-section" id="s5"><h2>5. Asset Pooling and Use</h2>
       <p>Where applicable, you acknowledge that assets deposited into Earn Services may be:</p>
       <ul>
         <li>Pooled with assets from other users</li>
@@ -155,9 +114,9 @@
         <li>Reused, rehypothecated, or otherwise utilized within permitted protocols</li>
       </ul>
       <p>Cain Finance does not guarantee segregation of assets within underlying protocols.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>6. Third-Party Protocol Dependency</h2>
+    <section class="doc-section" id="s6"><h2>6. Third-Party Protocol Dependency</h2>
       <p>Earn Services may rely on external blockchain protocols, validators, liquidity providers, or smart contracts. Cain Finance has no control over and assumes no responsibility for:</p>
       <ul>
         <li>Protocol insolvency or failure</li>
@@ -166,9 +125,9 @@
         <li>Governance decisions or protocol upgrades</li>
         <li>Liquidity withdrawal or market disruption</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>7. No Guarantee of Liquidity or Redemption</h2>
+    <section class="doc-section" id="s7"><h2>7. No Guarantee of Liquidity or Redemption</h2>
       <p>While Cain Finance may provide withdrawal functionality, liquidity is not guaranteed. Withdrawals may be delayed, limited, or unavailable due to:</p>
       <ul>
         <li>Market conditions</li>
@@ -177,116 +136,61 @@
         <li>Security events</li>
       </ul>
       <p>Cain Finance is not liable for delays or inability to withdraw assets.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>8. Platform Discretion</h2>
+    <section class="doc-section" id="s8"><h2>8. Platform Discretion</h2>
       <p>Cain Finance reserves the right to modify, suspend, or terminate Earn Services at any time, including adjusting yield strategies, changing reward mechanisms, adding or removing supported protocols, or restricting access to certain Earn products. Continued use of Earn Services constitutes acceptance of such changes.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>9. Fees and Reward Structure</h2>
+    <section class="doc-section" id="s9"><h2>9. Fees and Reward Structure</h2>
       <p>Cain Finance may charge fees in connection with Earn Services, including but not limited to performance fees, management fees, or protocol routing fees. Fees may change at any time without prior notice.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>10. No Warranties</h2>
+    <section class="doc-section" id="s10"><h2>10. No Warranties</h2>
       <p>The Earn Services are provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, including merchantability, fitness for a particular purpose, non-infringement, continuous availability, or profitability or yield generation.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>11. Limitation of Liability</h2>
+    <section class="doc-section" id="s11"><h2>11. Limitation of Liability</h2>
       <p>To the maximum extent permitted by law, Cain Finance and its affiliates, contributors, developers, and partners shall not be liable for any losses arising from participation in Earn Services. This includes loss of deposited assets or digital tokens, loss of expected or actual yield, smart contract failure or exploitation, third-party protocol failure or insolvency, and market volatility or liquidity collapse.</p>
       <p>Cain Finance's total liability shall be limited to the total fees paid by the user in the 12 months preceding the claim, or £0 if no fees were paid.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>12. No Fiduciary Duty</h2>
+    <section class="doc-section" id="s12"><h2>12. No Fiduciary Duty</h2>
       <p>Nothing in these Earn Terms creates any fiduciary, advisory, agency, or trust relationship between Cain Finance and users. Cain Finance does not act in your best financial interest and has no obligation to do so.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>13. Tax Responsibility</h2>
+    <section class="doc-section" id="s13"><h2>13. Tax Responsibility</h2>
       <p>Users are solely responsible for determining and fulfilling any tax obligations arising from participation in Earn Services. Cain Finance does not provide tax advice.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>14. Termination and Suspension</h2>
+    <section class="doc-section" id="s14"><h2>14. Termination and Suspension</h2>
       <p>Cain Finance may suspend or terminate access to Earn Services at any time, with or without notice, for any reason including security, compliance, or operational concerns.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>15. Force Majeure</h2>
+    <section class="doc-section" id="s15"><h2>15. Force Majeure</h2>
       <p>Cain Finance shall not be liable for any failure or delay in performance resulting from events beyond its reasonable control, including blockchain failures, cyberattacks, regulatory actions, or infrastructure outages.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>16. Indemnification</h2>
+    <section class="doc-section" id="s16"><h2>16. Indemnification</h2>
       <p>You agree to indemnify and hold harmless Cain Finance from any claims, liabilities, losses, or expenses arising out of your use of Earn Services or violation of these Earn Terms.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>17. Entire Agreement</h2>
+    <section class="doc-section" id="s17"><h2>17. Entire Agreement</h2>
       <p>These Earn Terms, together with the Cain Finance Terms of Service, constitute the entire agreement governing Earn Services.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>18. Severability</h2>
+    <section class="doc-section" id="s18"><h2>18. Severability</h2>
       <p>If any provision is found invalid or unenforceable, the remaining provisions shall remain in full force and effect.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>19. Governing Law</h2>
+    <section class="doc-section" id="s19"><h2>19. Governing Law</h2>
       <p>These Earn Terms shall be governed by the jurisdiction selected by Cain Finance in its Terms of Service.</p>
-    </div>
-
-    <div class="notice-box">
-      <p class="notice-label">Important Notice</p>
-      <p>Participation in Earn Services involves substantial risk, including the potential loss of all deposited assets. No returns, yields, or liquidity are guaranteed under any circumstances. Cain Finance © 2026. All rights reserved.</p>
-    </div>
+    </section>
+      <div class="inset dz-notice"><div class="white">Important Notice</div><p>Participation in Earn Services involves substantial risk, including the potential loss of all deposited assets. No returns, yields, or liquidity are guaranteed under any circumstances. Cain Finance © 2026. All rights reserved.</p></div>
+    </article>
   </div>
+</main>
 
-  <footer>
-    <div class="footer-inner">
-      <div class="footer-logo-row">
-        <div class="logo-mark"><div class="logo-mark-inner"></div></div>
-        <span style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:#fff;">Cain Finance</span>
-      </div>
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>Legal</h4>
-          <a href="/termsofservice">Terms of Service</a>
-          <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-          <a href="/BorrowTerms">Borrow Terms</a>
-          <a href="/Earnterms">Earn Terms</a>
-          <a href="/termsandconditions">Terms &amp; Conditions</a>
-        </div>
-        <div class="footer-col">
-          <h4>Platform</h4>
-          <a href="/">Dashboard</a>
-          <a href="/solusdcvault">aCain Vault</a>
-          <a href="/faucet">Faucet</a>
-          <a href="/Swap">Swap</a>
-        </div>
-        <div class="footer-col">
-          <h4>Community</h4>
-          <a href="https://x.com/CainFinance" target="_blank" rel="noopener">X (Twitter)</a>
-          <a href="https://discord.gg/CainFinance" target="_blank" rel="noopener">Discord</a>
-          <a href="https://reddit.com/r/CainFinance" target="_blank" rel="noopener">Reddit</a>
-          <a href="https://t.me/CainFinance" target="_blank" rel="noopener">Telegram</a>
-          <a href="https://assets.backed.fi/" target="_blank" rel="noopener">Backed Finance</a>
-        </div>
-      </div>
-      <div class="footer-social">
-        <a class="social-btn" href="https://x.com/CainFinance" target="_blank" rel="noopener">𝕏 Twitter</a>
-        <a class="social-btn" href="https://discord.gg/CainFinance" target="_blank" rel="noopener">Discord</a>
-        <a class="social-btn" href="https://reddit.com/r/CainFinance" target="_blank" rel="noopener">Reddit</a>
-        <a class="social-btn" href="https://t.me/CainFinance" target="_blank" rel="noopener">Telegram</a>
-      </div>
-      <div class="footer-bottom">
-        <p>© 2026 Cain Finance. All rights reserved.</p>
-        <div class="footer-bottom-links">
-          <a href="/termsofservice">Terms</a>
-          <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-          <a href="/termsandconditions">T&amp;C</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-<div id="pageLoader"><div class="loader-ring"></div><svg class="loader-logo" viewBox="0 0 16 16" width="18" height="18" style="opacity:.6"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="#c8b68a"/></svg></div>
-<script>
-// Entrance loader
-setTimeout(()=>{const l=document.getElementById("pageLoader");l.style.opacity="0";setTimeout(()=>l.remove(),450);},550);
-</script>
 <script src="/js/visit-beacon.js" defer></script>
 <script src="/js/cain-theme.js"></script>
 </body>

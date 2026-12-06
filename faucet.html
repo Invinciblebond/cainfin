@@ -25,939 +25,15 @@
 
 <!-- Wallet Adapter widget styles (same bundle index.html uses) -->
 <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
-
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --bg: #0a0a0a;
-  --bg-card: #111111;
-  --bg-card2: #161616;
-  --bg-pill: #1e1e1e;
-  --border: rgba(255,255,255,0.08);
-  --border-bright: rgba(255,255,255,0.14);
-  --text-primary: #f0ede6;
-  --text-secondary: #888882;
-  --text-muted: #555550;
-  --accent: #ededed;
-  --accent-dim: rgba(255,255,255,0.09);
-  --green: #4ade80;
-  --blue-from: #4F46E5;
-  --blue-to: #7C3AED;
-  --font: 'Geist', sans-serif;
-  --mono: 'Geist Mono', monospace;
-}
-
-html { scroll-behavior: smooth; }
-
-body {
-  background: var(--bg);
-  color: var(--text-primary);
-  font-family: var(--font);
-  font-size: 14px;
-  line-height: 1.6;
-  min-height: 100vh;
-}
-
-/* ── NAV ── */
-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 32px;
-  height: 60px;
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  background: rgba(10,10,10,0.92);
-  backdrop-filter: blur(12px);
-  z-index: 100;
-}
-.nav-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-.nav-logo-icon {
-  width: 28px; height: 28px;
-  background: var(--accent);
-  border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-}
-.nav-logo-icon svg { width: 16px; height: 16px; }
-.nav-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-  background: var(--bg-pill);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 2px 7px;
-  margin-left: 4px;
-  font-family: var(--mono);
-  letter-spacing: 0.04em;
-}
-.nav-links {
-  display: flex; gap: 6px; align-items: center;
-}
-.nav-link {
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 13px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  transition: color 0.15s, background 0.15s;
-}
-.nav-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
-.nav-link.active { color: var(--accent); }
-
-/* ══════════════════════════════════════════════════════════════════════
-   WALLET WIDGET STYLING - copied 1:1 from index.html. This is a web-wide
-   feature and must stay byte-identical across pages. Do NOT edit here in
-   isolation; if it changes, it changes everywhere (see note in handoff).
-   ══════════════════════════════════════════════════════════════════════ */
-
-  /* Wallet button - used by the React widget's custom trigger button */
-  #wallet-btn {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.1);
-    padding: 8px 16px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 600;
-    color: white;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: background 0.15s;
-    white-space: nowrap;
-  }
-  #wallet-btn:hover { background: rgba(255,255,255,0.14); }
-
-  /* Connected address dropdown */
-  #wallet-dropdown {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    background: #111;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 14px;
-    min-width: 190px;
-    z-index: 200;
-    overflow: hidden;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.7);
-  }
-  #wallet-dropdown.hidden { display: none; }
-  #wallet-dropdown a {
-    display: block;
-    padding: 11px 16px;
-    font-size: 13px;
-    color: #aaa;
-    text-decoration: none;
-    transition: background 0.12s, color 0.12s;
-  }
-  #wallet-dropdown a:hover { background: rgba(255,255,255,0.05); color: #fff; }
-
-  /* ── Wallet Adapter modal theming - match Cain dark/glass aesthetic ──
-     The adapter modal markup is fixed (rendered by the bundle), but every
-     visual aspect below is controlled from here. Refined for spacing,
-     alignment, and breathing room against the popup border. */
-  .wallet-adapter-modal-overlay {
-    background: rgba(0,0,0,0.7) !important;
-    backdrop-filter: blur(6px);
-  }
-  .wallet-adapter-modal-wrapper {
-    background: #0f0f0f !important;
-    border: 1px solid rgba(255,255,255,0.08) !important;
-    border-radius: 24px !important;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.7) !important;
-    font-family: 'Geist', sans-serif !important;
-    /* breathing room between content and the popup border */
-    padding: 28px 24px 24px !important;
-    max-width: 400px !important;
-    width: calc(100% - 32px) !important;
-    box-sizing: border-box !important;
-  }
-  .wallet-adapter-modal-title {
-    color: #fff !important;
-    font-size: 18px !important;
-    font-weight: 600 !important;
-    line-height: 1.4 !important;
-    text-align: center !important;
-    /* leave room for the close button, keep title centered */
-    padding: 0 36px !important;
-    margin: 2px 0 22px !important;
-  }
-  /* The wallet list - even vertical spacing, full-width items, centered */
-  .wallet-adapter-modal-list {
-    margin: 0 !important;
-    padding: 0 !important;
-    list-style: none !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    width: 100% !important;
-  }
-  .wallet-adapter-modal-list li { margin: 0 !important; padding: 0 !important; }
-  .wallet-adapter-modal-list .wallet-adapter-button {
-    width: 100% !important;
-    height: 52px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 12px !important;
-    padding: 0 18px !important;
-    margin: 0 !important;
-    background: rgba(255,255,255,0.03) !important;
-    border: 1px solid rgba(255,255,255,0.07) !important;
-    border-radius: 14px !important;
-    font-size: 15px !important;
-    font-weight: 500 !important;
-    color: #f5f5f5 !important;
-    transition: background .15s, border-color .15s !important;
-  }
-  .wallet-adapter-modal-list .wallet-adapter-button:hover {
-    background: rgba(255,255,255,0.07) !important;
-    border-color: rgba(255,255,255,0.14) !important;
-  }
-  /* Keep the wallet icons a consistent size and aligned with the label */
-  .wallet-adapter-modal-list .wallet-adapter-button-start-icon,
-  .wallet-adapter-modal-list .wallet-adapter-button-start-icon img,
-  .wallet-adapter-modal-list .wallet-adapter-button-start-icon svg {
-    width: 26px !important;
-    height: 26px !important;
-    margin: 0 !important;
-  }
-  /* "Detected" / status text pushed to the right edge */
-  .wallet-adapter-modal-list .wallet-adapter-button-end-icon,
-  .wallet-adapter-modal-list .wallet-adapter-button span:last-child:not(:first-child) {
-    margin-left: auto !important;
-  }
-  /* "More options" toggle - centered with a little space above */
-  .wallet-adapter-modal-list-more {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    margin: 16px auto 0 !important;
-    color: #888 !important;
-    font-size: 13px !important;
-    cursor: pointer !important;
-  }
-  .wallet-adapter-modal-list-more svg { fill: #888 !important; }
-  /* Close button - squared, inset from the corner */
-  .wallet-adapter-modal-button-close {
-    background: rgba(255,255,255,0.05) !important;
-    top: 18px !important;
-    right: 18px !important;
-    padding: 8px !important;
-    border-radius: 10px !important;
-    transition: background .15s !important;
-  }
-  .wallet-adapter-modal-button-close:hover { background: rgba(255,255,255,0.1) !important; }
-
-/* ════════════════════ END shared wallet widget styling ════════════════════ */
-
-/* ── HERO SECTION ── */
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: 72px 32px 80px;
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 520px;
-  gap: 48px;
-  align-items: center;
-}
-
-.hero::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-glow {
-  position: absolute;
-  top: -120px;
-  left: -80px;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(255,255,255,0.042) 0%, transparent 70%);
-  pointer-events: none;
-  border-radius: 50%;
-}
-
-.hero-left { position: relative; z-index: 1; }
-
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-family: var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  border: 1px solid rgba(255,255,255,0.15);
-  background: rgba(255,255,255,0.048);
-  border-radius: 100px;
-  padding: 4px 12px;
-  margin-bottom: 22px;
-}
-.eyebrow-dot {
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%,100% { opacity: 1; }
-  50% { opacity: 0.3; }
-}
-
-.hero-title {
-  font-size: 52px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: var(--text-primary);
-  margin-bottom: 18px;
-}
-.hero-title span { color: var(--accent); }
-
-.hero-desc {
-  font-size: 15px;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 420px;
-  margin-bottom: 32px;
-}
-
-.hero-stats {
-  display: flex;
-  gap: 32px;
-}
-.hero-stat-item { display: flex; flex-direction: column; gap: 3px; }
-.hero-stat-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
-}
-.hero-stat-value {
-  font-size: 20px;
-  font-weight: 500;
-  color: var(--text-primary);
-  letter-spacing: -0.01em;
-  font-family: var(--mono);
-}
-.hero-stat-value.green { color: var(--green); }
-
-/* ── FAUCET CARD ── */
-.faucet-card {
-  position: relative;
-  z-index: 1;
-  background: linear-gradient(135deg, var(--blue-from) 0%, var(--blue-to) 100%);
-  border-radius: 28px;
-  padding: 36px;
-  box-shadow: 0 32px 72px rgba(79,70,229,0.35), 0 8px 24px rgba(0,0,0,0.5);
-  overflow: hidden;
-}
-
-.faucet-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px);
-  background-size: 36px 36px;
-  pointer-events: none;
-  border-radius: 28px;
-}
-
-.faucet-card::after {
-  content: '';
-  position: absolute;
-  top: -80px; right: -80px;
-  width: 280px; height: 280px;
-  background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.faucet-card-inner {
-  position: relative;
-  z-index: 2;
-}
-
-.faucet-card-title {
-  font-size: 28px;
-  font-weight: 600;
-  color: #fff;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  margin-bottom: 6px;
-}
-.faucet-card-sub {
-  font-size: 13px;
-  color: rgba(255,255,255,0.55);
-  margin-bottom: 28px;
-}
-
-.field-label {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: rgba(255,255,255,0.5);
-  margin-bottom: 8px;
-}
-
-.field-group { margin-bottom: 18px; }
-
-/* Chain selector */
-.chain-selector { position: relative; }
-
-.chain-select-btn {
-  width: 100%;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.18);
-  border-radius: 14px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-  color: #fff;
-  font-family: var(--font);
-  font-size: 13px;
-  backdrop-filter: blur(8px);
-}
-.chain-select-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.28); }
-.chain-select-btn.open { border-color: rgba(255,255,255,0.4); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-
-.chain-select-left { display: flex; align-items: center; gap: 10px; }
-.chain-icon {
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.chain-name { font-size: 14px; font-weight: 500; color: #fff; }
-.chain-amount { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px; font-family: var(--mono); }
-
-.chain-speed {
-  font-size: 10px;
-  padding: 2px 7px;
-  border-radius: 100px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.chain-speed.fast {
-  background: rgba(74,222,128,0.15);
-  border: 1px solid rgba(74,222,128,0.3);
-  color: #4ade80;
-}
-.chain-speed.eod {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.14);
-  color: rgba(255,255,255,0.45);
-}
-
-.chevron {
-  color: rgba(255,255,255,0.5);
-  transition: transform 0.2s;
-  flex-shrink: 0;
-}
-.chevron.open { transform: rotate(180deg); }
-
-.chain-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0; right: 0;
-  background: #3730a3;
-  border: 1px solid rgba(255,255,255,0.22);
-  border-top: none;
-  border-bottom-left-radius: 14px;
-  border-bottom-right-radius: 14px;
-  overflow: hidden;
-  z-index: 50;
-}
-.chain-dropdown.open { display: block; }
-.chain-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  cursor: pointer;
-  transition: background 0.1s;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.chain-option:last-child { border-bottom: none; }
-.chain-option:hover { background: rgba(255,255,255,0.08); }
-.chain-option.selected { background: rgba(255,255,255,0.12); }
-
-/* Wallet input */
-.wallet-input {
-  width: 100%;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.18);
-  border-radius: 14px;
-  padding: 14px 16px;
-  font-size: 13px;
-  color: #fff;
-  font-family: var(--mono);
-  outline: none;
-  transition: border-color 0.15s, background 0.15s;
-  backdrop-filter: blur(8px);
-}
-.wallet-input::placeholder { color: rgba(255,255,255,0.3); font-family: var(--font); }
-.wallet-input:focus { border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.15); }
-
-.input-hint {
-  margin-top: 8px;
-  font-size: 11px;
-  color: rgba(255,255,255,0.45);
-  line-height: 1.55;
-}
-.input-hint strong { color: rgba(255,255,255,0.75); }
-.input-hint .processing-note {
-  display: block;
-  margin-top: 4px;
-}
-.processing-note.fast-note { color: #4ade80; }
-.processing-note.eod-note  { color: rgba(255,255,255,0.4); }
-
-/* Turnstile container */
-.cf-turnstile-container { margin-bottom: 18px; }
-
-.turnstile-reload {
-  background: rgba(248,113,113,0.12);
-  border: 1px solid rgba(248,113,113,0.35);
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 18px;
-  font-size: 12px;
-  color: #fecaca;
-  line-height: 1.5;
-}
-.turnstile-reload strong { color: #fff; }
-.turnstile-reload a { color: #fff; text-decoration: underline; cursor: pointer; }
-
-/* Send button */
-.faucet-btn {
-  width: 100%;
-  padding: 16px;
-  background: #fff;
-  color: #3730a3;
-  border: none;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 700;
-  font-family: var(--font);
-  cursor: pointer;
-  transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  letter-spacing: -0.01em;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
-}
-.faucet-btn:hover { opacity: 0.93; box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
-.faucet-btn:active { transform: scale(0.99); }
-.faucet-btn-icon { font-size: 16px; }
-
-.faucet-footer {
-  margin-top: 16px;
-  font-size: 11px;
-  color: rgba(255,255,255,0.35);
-  text-align: center;
-  line-height: 1.6;
-}
-.faucet-footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
-.faucet-footer a:hover { color: rgba(255,255,255,0.8); }
-
-/* Chain color tokens */
-.ic-algo  { background: #000; color: #fff; }
-.ic-eth   { background: #627EEA; color: #fff; }
-.ic-sol   { background: linear-gradient(135deg,#9945FF,#14F195); color: #fff; }
-.ic-matic { background: #8247E5; color: #fff; }
-.ic-avax  { background: #E84142; color: #fff; }
-
-/* ── DIVIDER ── */
-.section-divider {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 0;
-}
-
-/* ── CTA SECTION ── */
-.cta-section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 64px 32px;
-}
-.cta-inner {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 40px 48px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  position: relative;
-  overflow: hidden;
-}
-.cta-inner::before {
-  content: '';
-  position: absolute;
-  top: -60px; right: -60px;
-  width: 240px; height: 240px;
-  background: radial-gradient(circle, rgba(255,255,255,0.048) 0%, transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
-}
-.cta-left { flex: 1; }
-.cta-eyebrow {
-  font-size: 11px;
-  font-family: var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 10px;
-}
-.cta-title {
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  margin-bottom: 8px;
-  line-height: 1.3;
-}
-.cta-desc {
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.65;
-  max-width: 420px;
-}
-.cta-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--accent);
-  color: #0a0a0a;
-  border: none;
-  border-radius: 9px;
-  padding: 12px 22px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: var(--font);
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: opacity 0.15s, transform 0.1s, background 0.2s;
-}
-.cta-btn:hover { opacity: 0.88; }
-.cta-btn:active { transform: scale(0.98); }
-.cta-btn.connected {
-  background: rgba(74,222,128,0.15);
-  border: 1px solid rgba(74,222,128,0.4);
-  color: var(--green);
-  cursor: default;
-}
-.cta-btn.connected:hover { opacity: 1; }
-.metamask-icon { font-size: 18px; }
-.cta-btn.connected .metamask-icon { display: none; }
-
-/* ── POOLS SECTION ── */
-.pools-section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px 80px;
-}
-.pools-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-.pools-title {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--text-muted);
-}
-.pools-subtitle {
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  margin-top: 4px;
-}
-.pools-link {
-  font-size: 12px;
-  color: var(--accent);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.pools-link:hover { opacity: 0.75; }
-
-.pools-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.pool-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 20px 22px;
-  cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s;
-  text-decoration: none;
-  display: block;
-  position: relative;
-  overflow: hidden;
-}
-.pool-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.024) 0%, transparent 60%);
-  opacity: 0;
-  transition: opacity 0.2s;
-  border-radius: 14px;
-}
-.pool-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
-.pool-card:hover::after { opacity: 1; }
-
-.pool-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.pool-tokens { display: flex; align-items: center; }
-.pool-token-icon {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  border: 2px solid var(--bg-card);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.pool-token-icon:nth-child(2) { margin-left: -10px; }
-
-.pool-badge {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 100px;
-  border: 1px solid;
-}
-.pool-badge.active {
-  background: rgba(74,222,128,0.1);
-  border-color: rgba(74,222,128,0.25);
-  color: var(--green);
-}
-.pool-badge.new {
-  background: rgba(255,255,255,0.06);
-  border-color: rgba(255,255,255,0.15);
-  color: var(--accent);
-}
-
-.pool-pair {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-primary);
-  margin-bottom: 3px;
-  letter-spacing: -0.01em;
-}
-.pool-vault-name {
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-bottom: 16px;
-  font-family: var(--mono);
-}
-.pool-stats { display: flex; gap: 20px; }
-.pool-stat { display: flex; flex-direction: column; gap: 2px; }
-.pool-stat-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-}
-.pool-stat-value {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-primary);
-  font-family: var(--mono);
-}
-.pool-stat-value.green { color: var(--green); }
-
-.pool-action {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.pool-action-text { font-size: 12px; color: var(--text-muted); }
-.pool-action-arrow { color: var(--accent); font-size: 14px; }
-
-/* ── FUND-TYPE / STRATEGY SECTION ── */
-.funds-section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px 80px;
-}
-.funds-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-.fund-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 22px;
-  text-decoration: none;
-  display: block;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.15s, transform 0.15s;
-}
-.fund-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
-.fund-icon {
-  width: 38px; height: 38px;
-  border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 17px;
-  margin-bottom: 16px;
-  background: var(--accent-dim);
-  border: 1px solid rgba(255,255,255,0.15);
-  color: var(--accent);
-}
-.fund-name {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-primary);
-  margin-bottom: 5px;
-  letter-spacing: -0.01em;
-}
-.fund-desc {
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.55;
-  margin-bottom: 16px;
-  min-height: 54px;
-}
-.fund-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-.fund-metric { display: flex; flex-direction: column; gap: 2px; }
-.fund-metric-label {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-}
-.fund-metric-value {
-  font-size: 13px;
-  font-weight: 500;
-  font-family: var(--mono);
-  color: var(--text-primary);
-}
-.fund-metric-value.green { color: var(--green); }
-.fund-tag {
-  font-size: 10px;
-  color: var(--accent);
-  background: var(--accent-dim);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 100px;
-  padding: 3px 9px;
-}
-
-/* ── FOOTER ── */
-footer {
-  border-top: 1px solid var(--border);
-  padding: 24px 32px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 1200px;
-  margin: 0 auto;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-footer a { color: var(--text-muted); text-decoration: none; }
-footer a:hover { color: var(--text-secondary); }
-
-/* ── ANIMATIONS ── */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.hero-left { animation: fadeUp 0.45s ease both; }
-.faucet-card { animation: fadeUp 0.45s ease 0.08s both; }
-.cta-inner { animation: fadeUp 0.45s ease 0.12s both; }
-.pool-card { animation: fadeUp 0.4s ease both; }
-.pool-card:nth-child(1) { animation-delay: 0.10s; }
-.pool-card:nth-child(2) { animation-delay: 0.16s; }
-.pool-card:nth-child(3) { animation-delay: 0.22s; }
-.pool-card:nth-child(4) { animation-delay: 0.28s; }
-.pool-card:nth-child(5) { animation-delay: 0.34s; }
-.pool-card:nth-child(6) { animation-delay: 0.40s; }
-.fund-card { animation: fadeUp 0.4s ease both; }
-.fund-card:nth-child(1) { animation-delay: 0.08s; }
-.fund-card:nth-child(2) { animation-delay: 0.14s; }
-.fund-card:nth-child(3) { animation-delay: 0.20s; }
-.fund-card:nth-child(4) { animation-delay: 0.26s; }
-
-@media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; padding: 40px 20px 48px; }
-  .faucet-card { animation-delay: 0s; }
-  .pools-grid { grid-template-columns: 1fr; }
-  .funds-grid { grid-template-columns: 1fr 1fr; }
-  .cta-inner { flex-direction: column; align-items: flex-start; padding: 28px; }
-  .hero-title { font-size: 36px; }
-  nav { padding: 0 20px; }
-  .pools-section, .cta-section, .funds-section { padding-left: 20px; padding-right: 20px; }
-  footer { flex-direction: column; gap: 12px; text-align: center; }
-}
-</style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-site">
+<!-- Site navigation: shared top bar lives in /js/sidebar.js -->
+<script src="/js/sidebar.js"></script>
   <!-- Statcounter -->
 <script type="text/javascript">
 var sc_project=13247747;
@@ -967,375 +43,83 @@ var sc_security="a9baf927";
 <script type="text/javascript" src="https://www.statcounter.com/counter/counter.js" async></script>
 <noscript><div class="statcounter"><a title="hit counter" href="https://statcounter.com/" target="_blank"><img class="statcounter" src="https://c.statcounter.com/13247747/0/a9baf927/1/" alt="hit counter" referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 
-<!-- NAV -->
-<nav>
-  <a href="/" class="nav-logo">
-    <div class="nav-logo-icon">
-      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="#0a0a0a"/>
-      </svg>
-    </div>
-    cain
-    <span class="nav-sub">faucet</span>
-  </a>
-  <div class="nav-links">
-    <a href="/solusdcvault" class="nav-link">Vaults</a>
-    <a href="/" class="nav-link">Earn</a>
-    <a href="/Swap" class="nav-link">Swap</a>
-    <a href="/faucet" class="nav-link active">Faucet</a>
-    <a href="/Tokenomics" class="nav-link">Tokenomics</a>
-    <a href="/blog" class="nav-link">Blog</a>
-    <a href="/shop" class="nav-link">Shop</a>
-    <!-- ══ WALLET: React (Wallet Adapter) island mounts here ══
-         Mount markup copied 1:1 from index.html - same bundle, same root id,
-         same wrapper. The widget renders its connect button + connected
-         dropdown into #cain-wallet-root and writes state into window.cainWallet. -->
-    <div style="position:relative;">
-      <div id="cain-wallet-root"></div>
+<!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+<div><div id="cain-wallet-root"></div></div>
+
+<main class="dz workspace" id="faucet-page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow"><span class="live-dot"></span>Mainnet token faucet</div>
+      <h1 class="hero-title">Cain <em class="serif">faucet</em></h1>
+      <p class="page-sub">Get tokens across supported mainnet networks to explore Cain vaults and interact with our private credit infrastructure.</p>
     </div>
   </div>
-</nav>
 
-<!-- HERO + FAUCET -->
-<div style="max-width:1200px;margin:0 auto;position:relative;">
-  <div class="hero">
-    <div class="hero-glow"></div>
+  <section class="card kpi-grid c3">
+    <div class="kpi-cell"><span class="kpi-label">Distributed</span><span class="kpi-value">$2.4M</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Networks</span><span class="kpi-value">5</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Daily limit</span><span class="kpi-value">$0<span class="dim">.01 / chain</span></span></div>
+  </section>
 
-    <div class="hero-left">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-dot"></span>
-        Mainnet Token Faucet
+  <div class="split">
+    <section class="card">
+      <h2 class="card-title">Request tokens</h2><p class="card-desc" style="margin:4px 0 18px">One request per wallet, per day. Pick a network.</p>
+      <div class="dz-nets" id="chainSelector">
+          <button type="button" class="dz-net chain-option selected" onclick="selectChain('algo',this)"><span class="asset-badge lg" style="background:#e6e6e6;color:#000">A</span><span><b>Algorand</b><small>⚡ Fast</small></span></button>
+          <button type="button" class="dz-net chain-option" onclick="selectChain('eth',this)"><span class="asset-badge lg"><img src="/assets/chains/ethereum.png" alt=""></span><span><b>Ethereum</b><small>End of day</small></span></button>
+          <button type="button" class="dz-net chain-option" onclick="selectChain('sol',this)"><span class="asset-badge lg"><img src="/assets/chains/solana.png" alt=""></span><span><b>Solana</b><small>End of day</small></span></button>
+          <button type="button" class="dz-net chain-option" onclick="selectChain('matic',this)"><span class="asset-badge lg" style="background:#8247e5;color:#fff">⬡</span><span><b>Polygon</b><small>⚡ Fast</small></span></button>
+          <button type="button" class="dz-net chain-option" onclick="selectChain('avax',this)"><span class="asset-badge lg" style="background:#e84142;color:#fff">▲</span><span><b>Avalanche</b><small>End of day</small></span></button>
       </div>
-      <h1 class="hero-title">
-        Cain<br/><span>Finance</span><br/>Faucet
-      </h1>
-      <p class="hero-desc">
-        Get tokens across supported mainnet networks to explore Cain vaults and interact with our private credit infrastructure.
-      </p>
-      <div class="hero-stats">
-        <div class="hero-stat-item">
-          <span class="hero-stat-label">Distributed</span>
-          <span class="hero-stat-value">$2.4M</span>
-        </div>
-        <div class="hero-stat-item">
-          <span class="hero-stat-label">Networks</span>
-          <span class="hero-stat-value">5</span>
-        </div>
-        <div class="hero-stat-item">
-          <span class="hero-stat-label">Daily Limit</span>
-          <span class="hero-stat-value green">$0.01 / chain</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- FAUCET CARD -->
-    <div class="faucet-card">
-      <div class="faucet-card-inner">
-        <div class="faucet-card-title">Request Tokens</div>
-        <div class="faucet-card-sub">One request per wallet, per day. Pick a network.</div>
-
-        <div class="field-group">
-          <label class="field-label">Select Network</label>
-          <div class="chain-selector" id="chainSelector">
-            <button class="chain-select-btn" type="button" onclick="toggleDropdown()" id="chainBtn">
-              <div class="chain-select-left">
-                <div class="chain-icon ic-algo" id="selectedIcon">A</div>
-                <div>
-                  <div class="chain-name" id="selectedName">Algorand</div>
-                  <div class="chain-amount" id="selectedAmount">$0.01 / day</div>
-                </div>
-              </div>
-              <svg class="chevron" id="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            <div class="chain-dropdown" id="chainDropdown">
-              <div class="chain-option selected" onclick="selectChain('algo','Algorand','$0.01 / day','A','ic-algo','$0.01 in ALGO','fast',this)">
-                <div class="chain-select-left">
-                  <div class="chain-icon ic-algo">A</div>
-                  <div><div class="chain-name">Algorand</div><div class="chain-amount">$0.01 / day</div></div>
-                </div>
-                <span class="chain-speed fast">⚡ Fast</span>
-              </div>
-              <div class="chain-option" onclick="selectChain('eth','Ethereum','$0.01 / day','Ξ','ic-eth','$0.01 in ETH','eod',this)">
-                <div class="chain-select-left">
-                  <div class="chain-icon ic-eth">Ξ</div>
-                  <div><div class="chain-name">Ethereum</div><div class="chain-amount">$0.01 / day</div></div>
-                </div>
-                <span class="chain-speed eod">End of day</span>
-              </div>
-              <div class="chain-option" onclick="selectChain('sol','Solana','$0.01 / day','◎','ic-sol','$0.01 in SOL','eod',this)">
-                <div class="chain-select-left">
-                  <div class="chain-icon ic-sol">◎</div>
-                  <div><div class="chain-name">Solana</div><div class="chain-amount">$0.01 / day</div></div>
-                </div>
-                <span class="chain-speed eod">End of day</span>
-              </div>
-              <div class="chain-option" onclick="selectChain('matic','Polygon','$0.01 / day','⬡','ic-matic','$0.01 in POL','fast',this)">
-                <div class="chain-select-left">
-                  <div class="chain-icon ic-matic">⬡</div>
-                  <div><div class="chain-name">Polygon</div><div class="chain-amount">$0.01 / day</div></div>
-                </div>
-                <span class="chain-speed fast">⚡ Fast</span>
-              </div>
-              <div class="chain-option" onclick="selectChain('avax','Avalanche','$0.01 / day','▲','ic-avax','$0.01 in AVAX','eod',this)">
-                <div class="chain-select-left">
-                  <div class="chain-icon ic-avax">▲</div>
-                  <div><div class="chain-name">Avalanche</div><div class="chain-amount">$0.01 / day</div></div>
-                </div>
-                <span class="chain-speed eod">End of day</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Wallet Address</label>
-          <input class="wallet-input" type="text" id="walletAddr" placeholder="Connect your wallet or enter your chain address" autocomplete="off" />
-          <p class="input-hint">
-            You can request <strong id="hintToken">$0.01 in ALGO</strong> per day on this network.
-            <span class="processing-note fast-note" id="processingNote">⚡ Algorand &amp; Polygon process quickly due to low on-chain gas fees.</span>
-          </p>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Verification</label>
-          <div class="cf-turnstile-container">
-            <div class="cf-turnstile"
+      <label class="muted small" for="walletAddr" style="display:block;margin-bottom:6px">Wallet address</label>
+      <input class="input lg mono" type="text" id="walletAddr" placeholder="Connect your wallet or paste your Algorand address" autocomplete="off" spellcheck="false">
+      <p class="note" style="margin:8px 0 18px">You can request <span class="white" id="hintToken">$0.01 in ALGO</span> per day on this network. <span id="processingNote">Algorand and Polygon process quickly thanks to low gas fees.</span></p>
+      <div class="dz-verify"><div class="cf-turnstile"
                  data-sitekey="0x4AAAAAADSm6Mwd6EeNXj7W"
                  data-theme="dark"
                  data-callback="onTurnstileSuccess"
                  data-expired-callback="onTurnstileExpire"
                  data-error-callback="onTurnstileError">
-            </div>
-          </div>
-          <div class="turnstile-reload" id="turnstileReload" style="display:none;">
-            <strong>Verification couldn't load.</strong>
-            Please <a onclick="location.reload()">reload the page</a> and try again.
-            If it keeps failing, disable any ad/script blockers for this site.
-          </div>
-        </div>
+            </div></div>
+      <div class="note" id="turnstileReload" style="display:none;margin-bottom:16px"><span class="white">Verification couldn't load.</span> Please <a class="link" style="cursor:pointer" onclick="location.reload()">reload the page</a> and try again. If it keeps failing, disable any ad or script blockers for this site.</div>
+      <button class="btn btn-primary btn-lg btn-block" id="faucetBtn" onclick="requestTokens()"><span id="faucetBtnText">Send $0.01 in ALGO</span></button>
+    </section>
 
-        <button class="faucet-btn" id="faucetBtn" onclick="requestTokens()">
-          <span class="faucet-btn-icon">⬡</span>
-          <span id="faucetBtnText">Send $0.01 in ALGO</span>
-        </button>
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom:8px">Connect to see what you could stake</h2>
+      <p class="card-desc">Earn up to 25%* APR. Link your wallet to discover eligible pools based on your holdings, and earn real yield across Cain's private credit vaults with tokens you already own.</p>
+      <button class="btn btn-ghost btn-block" style="margin-top:16px" id="ctaConnectBtn" onclick="triggerConnect()"><span id="ctaConnectLabel">Connect wallet</span></button>
+      <div class="divider"></div>
+      <div class="kv"><span>Fast networks</span><b>Algorand, Polygon</b></div>
+      <div class="kv"><span>End of day</span><b>Ethereum, Solana, Avalanche</b></div>
+      <p class="note" style="margin-top:12px">Real assets on mainnet networks. Need help? <a class="link" href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Join Discord</a>.</p>
+    </section>
+  </div>
 
-        <div class="faucet-footer">
-          Powered by <a href="#">Cain Finance</a> · Real assets on mainnet networks.<br/>
-          Need help? <a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Join Discord</a>
-        </div>
-      </div>
+  <section class="card">
+    <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Available vaults</span><span class="muted">· live pools &amp; staking</span></div><a class="link small" href="/">View all vaults →</a></div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Pair</th><th>Vault</th><th class="num">APY</th><th class="num">TVL</th><th class="num">Duration</th><th>Category</th><th></th></tr></thead>
+      <tbody>
+          <tr class="click" onclick="location.href='/vault?pool=9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq'"><td><div class="contract-cell"><span id="fp-0-logo"></span><a class="primary" id="fp-0-pair" href="/vault?pool=9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq">-</a></div></td><td class="muted">Cain Omega Liquid · I</td><td class="num" id="fp-0-apy">-</td><td class="num mono" id="fp-0-tvl">-</td><td class="num">90d</td><td class="muted">Private Credit · Short Duration</td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+          <tr class="click" onclick="location.href='/vault?pool=27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy'"><td><div class="contract-cell"><span id="fp-1-logo"></span><a class="primary" id="fp-1-pair" href="/vault?pool=27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy">-</a></div></td><td class="muted">Cain BlackIron LiquidVein · II</td><td class="num" id="fp-1-apy">-</td><td class="num mono" id="fp-1-tvl">-</td><td class="num">60d</td><td class="muted">Investment Grade · Senior</td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+          <tr class="click" onclick="location.href='/vault?pool=DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX'"><td><div class="contract-cell"><span id="fp-2-logo"></span><a class="primary" id="fp-2-pair" href="/vault?pool=DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX">-</a></div></td><td class="muted">Cain VoidSpar LiquidEdge · I</td><td class="num" id="fp-2-apy">-</td><td class="num mono" id="fp-2-tvl">-</td><td class="num">45d</td><td class="muted">Working Capital · SEA</td><td class="num"><span class="tag tag-blue">New</span></td></tr>
+          <tr class="click" onclick="location.href='/vault?pool=Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa'"><td><div class="contract-cell"><span id="fp-3-logo"></span><a class="primary" id="fp-3-pair" href="/vault?pool=Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa">-</a></div></td><td class="muted">Cain PaleOnyx ColdFlow · I</td><td class="num" id="fp-3-apy">-</td><td class="num mono" id="fp-3-tvl">-</td><td class="num">90d</td><td class="muted">Payment Receivables · MENA</td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+          <tr class="click" onclick="location.href='/vault?pool=2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y'"><td><div class="contract-cell"><span id="fp-4-logo"></span><a class="primary" id="fp-4-pair" href="/vault?pool=2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y">-</a></div></td><td class="muted">Cain GunOpal IronFlow · II</td><td class="num" id="fp-4-apy">-</td><td class="num mono" id="fp-4-tvl">-</td><td class="num">30d</td><td class="muted">High Yield · LATAM</td><td class="num"><span class="tag tag-blue">New</span></td></tr>
+          <tr class="click" onclick="location.href='/vault?pool=5pobXosbeGSCRG3HdaRiw2TaihDDQMXkHFVbUTF24weM'"><td><div class="contract-cell"><span id="fp-5-logo"></span><a class="primary" id="fp-5-pair" href="/vault?pool=5pobXosbeGSCRG3HdaRiw2TaihDDQMXkHFVbUTF24weM">-</a></div></td><td class="muted">Cain BlackAgate VoidStream · I</td><td class="num" id="fp-5-apy">-</td><td class="num mono" id="fp-5-tvl">-</td><td class="num">60d</td><td class="muted">Diversified · Global</td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+      </tbody></table></div>
+  </section>
+
+  <div>
+    <h2 class="dz-h2">Ways to put <em class="serif">capital to work</em></h2>
+    <div class="grid-4">
+      <section class="card feature"><div class="row-between"><span class="asset-badge lg" style="background:#3779ed;color:#fff">◈</span><span class="tag tag-neutral">Open</span></div><div class="white" style="font-size:16px">Liquid Vault</div><p class="card-desc grow">Deposit and redeem on demand. Diversified exposure to short-duration private credit with daily liquidity.</p><div class="row-between dz-rule"><span class="muted small">Target APY</span><span class="mono white">9–14%</span></div></section>
+      <section class="card feature"><div class="row-between"><span class="asset-badge lg" style="background:#3fd68c;color:#000">⇄</span><span class="tag tag-neutral">Open</span></div><div class="white" style="font-size:16px">Lending Vault</div><p class="card-desc grow">Supply stablecoins to overcollateralized borrowers. Earn floating yield driven by on-chain utilization.</p><div class="row-between dz-rule"><span class="muted small">Supply APY</span><span class="mono white">6–11%</span></div></section>
+      <section class="card feature"><div class="row-between"><span class="asset-badge lg" style="background:#eda23c;color:#000">▤</span><span class="tag tag-neutral">Open</span></div><div class="white" style="font-size:16px">Money Market</div><p class="card-desc grow">Tokenized treasuries and cash-equivalent instruments. Capital preservation with predictable short-term return.</p><div class="row-between dz-rule"><span class="muted small">Yield</span><span class="mono white">4–5%</span></div></section>
+      <section class="card feature"><div class="row-between"><span class="asset-badge lg" style="background:#8167d9;color:#fff">✦</span><span class="tag tag-blue">New</span></div><div class="white" style="font-size:16px">Liquid Staking</div><p class="card-desc grow">Stake native assets and receive a liquid receipt token usable across Cain vaults while it accrues rewards.</p><div class="row-between dz-rule"><span class="muted small">Staking APY</span><span class="mono white">5–8%</span></div></section>
     </div>
-
   </div>
-</div>
-
-<hr class="section-divider" />
-
-<!-- CTA SECTION -->
-<div class="cta-section">
-  <div class="cta-inner">
-    <div class="cta-left">
-      <div class="cta-eyebrow">- Start Staking</div>
-      <h2 class="cta-title">Connect your wallet to see<br/>what tokens you could stake</h2>
-      <p class="cta-desc">Earn upto 25%* APR - Link your wallet to discover eligible pools based on your holdings. Earn real yield across Cain's private credit vaults with tokens you already own.</p>
-    </div>
-    <button class="cta-btn" id="ctaConnectBtn" onclick="triggerConnect()">
-      <span class="metamask-icon">🦊</span>
-      <span id="ctaConnectLabel">Connect MetaMask</span>
-    </button>
-  </div>
-</div>
-
-<!-- POOLS SECTION (6 live slots wired to infofetchworker) -->
-<div class="pools-section">
-  <div class="pools-header">
-    <div>
-      <div class="pools-title">Available Vaults</div>
-      <div class="pools-subtitle">Live Pools &amp; Staking Opportunities</div>
-    </div>
-    <a href="#" class="pools-link">View all vaults ↗</a>
-  </div>
-
-  <div class="pools-grid">
-
-    <a class="pool-card" id="faucet-pool-0" href="#">
-      <div class="pool-top">
-        <div class="pool-tokens">
-          <div class="pool-token-icon ic-algo">A</div>
-          <div class="pool-token-icon" style="background:var(--bg-pill);border-color:var(--border);color:var(--accent);margin-left:-10px;">$</div>
-        </div>
-        <span class="pool-badge active">● Live</span>
-      </div>
-      <div class="pool-pair" id="fp-0-pair">ALGO / USDC</div>
-      <div class="pool-vault-name">Cain Omega Liquid · I</div>
-      <div class="pool-stats">
-        <div class="pool-stat"><span class="pool-stat-label">APY</span><span class="pool-stat-value green" id="fp-0-apy">11.91%</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">TVL</span><span class="pool-stat-value" id="fp-0-tvl">$4.2M</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">Duration</span><span class="pool-stat-value">90d</span></div>
-      </div>
-      <div class="pool-action"><span class="pool-action-text">Private Credit · Short Duration</span><span class="pool-action-arrow">↗</span></div>
-    </a>
-
-    <a class="pool-card" id="faucet-pool-1" href="#">
-      <div class="pool-top">
-        <div class="pool-tokens">
-          <div class="pool-token-icon ic-eth">Ξ</div>
-          <div class="pool-token-icon" style="background:var(--bg-pill);border-color:var(--border);color:var(--accent);margin-left:-10px;">$</div>
-        </div>
-        <span class="pool-badge active">● Live</span>
-      </div>
-      <div class="pool-pair" id="fp-1-pair">ETH / USDC</div>
-      <div class="pool-vault-name">Cain BlackIron LiquidVein · II</div>
-      <div class="pool-stats">
-        <div class="pool-stat"><span class="pool-stat-label">APY</span><span class="pool-stat-value green" id="fp-1-apy">9.44%</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">TVL</span><span class="pool-stat-value" id="fp-1-tvl">$6.8M</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">Duration</span><span class="pool-stat-value">60d</span></div>
-      </div>
-      <div class="pool-action"><span class="pool-action-text">Investment Grade · Senior</span><span class="pool-action-arrow">↗</span></div>
-    </a>
-
-    <a class="pool-card" id="faucet-pool-2" href="#">
-      <div class="pool-top">
-        <div class="pool-tokens">
-          <div class="pool-token-icon ic-sol">◎</div>
-          <div class="pool-token-icon" style="background:var(--bg-pill);border-color:var(--border);color:var(--accent);margin-left:-10px;">$</div>
-        </div>
-        <span class="pool-badge new">✦ New</span>
-      </div>
-      <div class="pool-pair" id="fp-2-pair">SOL / USDC</div>
-      <div class="pool-vault-name">Cain VoidSpar LiquidEdge · I</div>
-      <div class="pool-stats">
-        <div class="pool-stat"><span class="pool-stat-label">APY</span><span class="pool-stat-value green" id="fp-2-apy">13.20%</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">TVL</span><span class="pool-stat-value" id="fp-2-tvl">$1.9M</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">Duration</span><span class="pool-stat-value">45d</span></div>
-      </div>
-      <div class="pool-action"><span class="pool-action-text">Working Capital · SEA</span><span class="pool-action-arrow">↗</span></div>
-    </a>
-
-    <a class="pool-card" id="faucet-pool-3" href="#">
-      <div class="pool-top">
-        <div class="pool-tokens">
-          <div class="pool-token-icon ic-matic">⬡</div>
-          <div class="pool-token-icon" style="background:var(--bg-pill);border-color:var(--border);color:var(--accent);margin-left:-10px;">$</div>
-        </div>
-        <span class="pool-badge active">● Live</span>
-      </div>
-      <div class="pool-pair" id="fp-3-pair">POL / USDC</div>
-      <div class="pool-vault-name">Cain PaleOnyx ColdFlow · I</div>
-      <div class="pool-stats">
-        <div class="pool-stat"><span class="pool-stat-label">APY</span><span class="pool-stat-value green" id="fp-3-apy">10.75%</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">TVL</span><span class="pool-stat-value" id="fp-3-tvl">$3.1M</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">Duration</span><span class="pool-stat-value">90d</span></div>
-      </div>
-      <div class="pool-action"><span class="pool-action-text">Payment Receivables · MENA</span><span class="pool-action-arrow">↗</span></div>
-    </a>
-
-    <a class="pool-card" id="faucet-pool-4" href="#">
-      <div class="pool-top">
-        <div class="pool-tokens">
-          <div class="pool-token-icon ic-avax">▲</div>
-          <div class="pool-token-icon" style="background:var(--bg-pill);border-color:var(--border);color:var(--accent);margin-left:-10px;">$</div>
-        </div>
-        <span class="pool-badge new">✦ New</span>
-      </div>
-      <div class="pool-pair" id="fp-4-pair">AVAX / USDC</div>
-      <div class="pool-vault-name">Cain GunOpal IronFlow · II</div>
-      <div class="pool-stats">
-        <div class="pool-stat"><span class="pool-stat-label">APY</span><span class="pool-stat-value green" id="fp-4-apy">14.08%</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">TVL</span><span class="pool-stat-value" id="fp-4-tvl">$890K</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">Duration</span><span class="pool-stat-value">30d</span></div>
-      </div>
-      <div class="pool-action"><span class="pool-action-text">High Yield · LATAM</span><span class="pool-action-arrow">↗</span></div>
-    </a>
-
-    <a class="pool-card" id="faucet-pool-5" href="#">
-      <div class="pool-top">
-        <div class="pool-tokens">
-          <div class="pool-token-icon" style="background:var(--bg-pill);color:var(--accent);">◆</div>
-          <div class="pool-token-icon" style="background:var(--bg-pill);border-color:var(--border);color:var(--accent);margin-left:-10px;">$</div>
-        </div>
-        <span class="pool-badge active">● Live</span>
-      </div>
-      <div class="pool-pair" id="fp-5-pair">CAIN / USDC</div>
-      <div class="pool-vault-name">Cain BlackAgate VoidStream · I</div>
-      <div class="pool-stats">
-        <div class="pool-stat"><span class="pool-stat-label">APY</span><span class="pool-stat-value green" id="fp-5-apy">-</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">TVL</span><span class="pool-stat-value" id="fp-5-tvl">-</span></div>
-        <div class="pool-stat"><span class="pool-stat-label">Duration</span><span class="pool-stat-value">60d</span></div>
-      </div>
-      <div class="pool-action"><span class="pool-action-text">Diversified · Global</span><span class="pool-action-arrow">↗</span></div>
-    </a>
-
-  </div>
-</div>
-
-<hr class="section-divider" style="max-width:1200px;margin:0 auto;" />
-
-<!-- FUND-TYPE / STRATEGY SECTION -->
-<div class="funds-section" style="padding-top:64px;">
-  <div class="pools-header">
-    <div>
-      <div class="pools-title">Product Suite</div>
-      <div class="pools-subtitle">Ways to Put Capital to Work</div>
-    </div>
-    <a href="#" class="pools-link">Explore strategies ↗</a>
-  </div>
-
-  <div class="funds-grid">
-    <a class="fund-card" href="#">
-      <div class="fund-icon">◈</div>
-      <div class="fund-name">Liquid Vault</div>
-      <div class="fund-desc">Deposit and redeem on demand. Diversified exposure to short-duration private credit with daily liquidity.</div>
-      <div class="fund-foot">
-        <div class="fund-metric"><span class="fund-metric-label">Target APY</span><span class="fund-metric-value green">9–14%</span></div>
-        <span class="fund-tag">Open</span>
-      </div>
-    </a>
-
-    <a class="fund-card" href="#">
-      <div class="fund-icon">⇄</div>
-      <div class="fund-name">Lending Vault</div>
-      <div class="fund-desc">Supply stablecoins to overcollateralized borrowers. Earn floating yield driven by on-chain utilization.</div>
-      <div class="fund-foot">
-        <div class="fund-metric"><span class="fund-metric-label">Supply APY</span><span class="fund-metric-value green">6–11%</span></div>
-        <span class="fund-tag">Open</span>
-      </div>
-    </a>
-
-    <a class="fund-card" href="#">
-      <div class="fund-icon">▤</div>
-      <div class="fund-name">Money Market</div>
-      <div class="fund-desc">Tokenized treasuries and cash-equivalent instruments. Capital preservation with predictable short-term return.</div>
-      <div class="fund-foot">
-        <div class="fund-metric"><span class="fund-metric-label">Yield</span><span class="fund-metric-value green">4–5%</span></div>
-        <span class="fund-tag">Open</span>
-      </div>
-    </a>
-
-    <a class="fund-card" href="#">
-      <div class="fund-icon">✦</div>
-      <div class="fund-name">Liquid Staking</div>
-      <div class="fund-desc">Stake native assets and receive a liquid receipt token usable across Cain vaults while it accrues rewards.</div>
-      <div class="fund-foot">
-        <div class="fund-metric"><span class="fund-metric-label">Staking APY</span><span class="fund-metric-value green">5–8%</span></div>
-        <span class="fund-tag">New</span>
-      </div>
-    </a>
-  </div>
-</div>
-
-<hr class="section-divider" style="max-width:1200px;margin:0 auto;" />
-<footer>
-  <span>© 2025 Cain Finance. All rights reserved. · <a href="#">faucet.cain.finance</a></span>
-  <div style="display:flex;gap:20px;">
-    <a href="#">Terms</a>
-    <a href="#">Privacy</a>
-    <a href="#">Docs</a>
-    <a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Discord</a>
-  </div>
-</footer>
+</main>
 
 <script>
 const WORKER_URL = 'https://cainfin-worker.doffecul.workers.dev';
@@ -1349,48 +133,22 @@ const chains = {
 };
 
 const processingMessages = {
-  fast: { cls: 'processing-note fast-note', text: '⚡ Algorand & Polygon process quickly due to low on-chain gas fees.' },
-  eod:  { cls: 'processing-note eod-note',  text: '🕐 This network is processed at the end of each day due to higher gas fees.' },
+  fast: 'Algorand and Polygon process quickly thanks to low gas fees.',
+  eod:  'This network is processed at the end of each day due to higher gas fees.',
 };
 
 let selected = 'algo';
 let turnstileToken = null;
 
-function toggleDropdown() {
-  document.getElementById('chainBtn').classList.toggle('open');
-  document.getElementById('chainDropdown').classList.toggle('open');
-  document.getElementById('chevron').classList.toggle('open');
-}
-
-function selectChain(id, name, amount, icon, cls, token, speed, el) {
+function selectChain(id, el) {
   selected = id;
-  document.getElementById('selectedIcon').textContent   = icon;
-  document.getElementById('selectedIcon').className     = 'chain-icon ' + cls;
-  document.getElementById('selectedName').textContent   = name;
-  document.getElementById('selectedAmount').textContent = amount;
-  document.getElementById('hintToken').textContent      = token;
-  document.getElementById('faucetBtnText').textContent  = 'Send ' + token;
-
-  const note = document.getElementById('processingNote');
-  const msg  = processingMessages[speed];
-  note.className = msg.cls;
-  note.innerHTML = msg.text;
-
-  document.querySelectorAll('.chain-option').forEach(o => o.classList.remove('selected'));
-  el.classList.add('selected');
-  document.getElementById('chainBtn').classList.remove('open');
-  document.getElementById('chainDropdown').classList.remove('open');
-  document.getElementById('chevron').classList.remove('open');
+  const c = chains[id];
+  document.getElementById('hintToken').textContent      = c.token;
+  document.getElementById('faucetBtnText').textContent  = 'Send ' + c.token;
+  document.getElementById('walletAddr').placeholder     = 'Connect your wallet or paste your ' + c.name + ' address';
+  document.getElementById('processingNote').textContent = processingMessages[c.speed];
+  document.querySelectorAll('.chain-option').forEach(o => o.classList.toggle('selected', o === el));
 }
-
-document.addEventListener('click', e => {
-  const sel = document.getElementById('chainSelector');
-  if (!sel.contains(e.target)) {
-    document.getElementById('chainBtn').classList.remove('open');
-    document.getElementById('chainDropdown').classList.remove('open');
-    document.getElementById('chevron').classList.remove('open');
-  }
-});
 
 // --- Turnstile callbacks ---
 function onTurnstileSuccess(token) { turnstileToken = token; document.getElementById('turnstileReload').style.display = 'none'; }
@@ -1416,18 +174,18 @@ async function requestTokens() {
   const c    = chains[selected];
 
   if (!addr) {
-    document.getElementById('walletAddr').style.borderColor = 'rgba(248,113,113,0.6)';
+    document.getElementById('walletAddr').style.borderColor = '#a8464c';
     setTimeout(() => document.getElementById('walletAddr').style.borderColor = '', 1500);
     return;
   }
   if (!turnstileToken) {
     txt.textContent = 'Complete verification first';
-    btn.style.background = 'rgba(248,113,113,0.3)';
-    setTimeout(() => { btn.style.background = ''; txt.textContent = 'Send ' + c.token; }, 2500);
+    btn.classList.add('is-err');
+    setTimeout(() => { btn.classList.remove('is-err', 'is-ok'); txt.textContent = 'Send ' + c.token; }, 2500);
     return;
   }
 
-  btn.disabled = true; btn.style.opacity = '0.6'; txt.textContent = 'Sending…';
+  btn.disabled = true; txt.textContent = 'Sending…';
 
   let res;
   try {
@@ -1446,11 +204,11 @@ async function requestTokens() {
 
   if (res.ok && data.success) {
     txt.textContent = 'Claimed! It may take up to 2 hours to process your claim of ' + c.token;
-    btn.style.background = '#4ade80'; btn.style.color = '#0a0a0a';
+    btn.classList.add('is-ok');
     turnstileToken = null;
     if (window.turnstile) { try { window.turnstile.reset(); } catch (e) {} }
     setTimeout(() => {
-      btn.disabled = false; btn.style.opacity = ''; btn.style.background = ''; btn.style.color = '';
+      btn.disabled = false; btn.classList.remove('is-err', 'is-ok');
       txt.textContent = 'Send ' + c.token;
     }, 5000);
     return;
@@ -1464,9 +222,9 @@ async function requestTokens() {
 
 function showError(btn, txt, c, message, holdMs = 3000) {
   txt.textContent = message;
-  btn.style.background = 'rgba(248,113,113,0.3)';
+  btn.classList.add('is-err');
   setTimeout(() => {
-    btn.disabled = false; btn.style.opacity = ''; btn.style.background = '';
+    btn.disabled = false; btn.classList.remove('is-err', 'is-ok');
     txt.textContent = 'Send ' + c.token;
   }, holdMs);
 }
@@ -1545,7 +303,7 @@ function syncWalletUI() {
     }
   } else {
     _balAddr = null;
-    if (ctaLabel) ctaLabel.textContent = 'Connect MetaMask';
+    if (ctaLabel) ctaLabel.textContent = 'Connect wallet';
     if (ctaBtn)   ctaBtn.classList.remove('connected');
   }
 }
@@ -1575,8 +333,8 @@ setInterval(syncWalletUI, 800);
   // First 6 IDs from infofetchworker (cards 0–1 + rows 2–5), mapped to the
   // six faucet pool slots top→bottom.
   var POOL_IDS = [
-    'HGxMfonx2vMRGVpHNvj6JbVM5JUjN8xYFS1UGXMYeaAo',
-    '6FQQyf7UcyU86TZC1cmAcfC4a18SJyDggEKtQfTJWmfs',
+    '9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq',
+    '27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy',
     'DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX',
     'Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa',
     '2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y',
@@ -1607,10 +365,13 @@ setInterval(syncWalletUI, 800);
   function applyPool(i, pool) {
     if (!pool || pool.ok === false) {
       console.warn('[CainFaucetPools] slot ' + i + ' ok=false', pool);
-      return; // keep existing placeholder values
+      return; // row keeps its dashes
     }
     var pair = pairOf(pool);
-    if (pair) setText('fp-' + i + '-pair', pair);
+    if (pair) {
+      setText('fp-' + i + '-pair', pair);
+      document.getElementById('fp-' + i + '-logo').innerHTML = DZ.pair(pool.tokenASymbol, pool.tokenBSymbol);
+    }
 
     if (pool.apr != null)        setText('fp-' + i + '-apy', Number(pool.apr).toFixed(2) + '%');
     else if (pool.feeTier)       setText('fp-' + i + '-apy', pool.feeTier);
@@ -1627,7 +388,7 @@ setInterval(syncWalletUI, 800);
       .then(function (data) {
         var pools = (data && data.pools) || [];
         POOL_IDS.forEach(function (id, i) {
-          var p = pools.find(function (x) { return x && (x.id === id || x.requestId === id); }) || pools[i];
+          var p = pools.find(function (x) { return x && (x.id === id || x.requestId === id); });
           applyPool(i, p);
         });
       })

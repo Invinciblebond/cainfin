@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="legal">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Legal</h1>
+        <p class="page-sub">Template for all five legal documents. The real text from each page drops into the same layout.</p>
+      </div>
+      <span class="muted small">Last updated Dec 1, 2026</span>
+    </div>
+
+    <div class="split-l">
+      <nav class="card toc sticky" style="padding:10px" aria-label="Documents">
+        <a href="#tos" class="active" data-doc="tos">Terms of Service</a>
+        <a href="#tc" data-doc="tc">Terms &amp; Conditions</a>
+        <a href="#risk" data-doc="risk">Risk Disclosure</a>
+        <a href="#borrow" data-doc="borrow">Borrow Terms</a>
+        <a href="#earn" data-doc="earn">Earn Terms</a>
+      </nav>
+
+      <article class="card prose" style="padding:32px 36px">
+        <div class="row" style="margin-bottom:20px"><span class="tag tag-neutral" id="docTag">Terms of Service</span><span class="muted small">~8 min read</span></div>
+        <h2>1. Acceptance of terms</h2>
+        <p>By accessing or using Cain Finance, including the Earn, Swap, Lending and Portfolio pages, you agree to be bound by these terms. If you do not agree, do not use the protocol.</p>
+        <h2>2. Nature of the service</h2>
+        <p>Cain is a non-custodial interface to smart contracts on Solana and other supported networks. Cain never holds your private keys and cannot reverse, cancel or modify transactions you sign.</p>
+        <ul><li>Vault deposits route into third-party pools such as Byreal CLMM.</li><li>Swaps route through Jupiter.</li><li>Lending and borrowing route through Jupiter Lend.</li></ul>
+        <h2>3. Fees</h2>
+        <p>A flat $0.20 fee applies to each vault deposit and withdrawal. Swap fees are shown before you sign. $CAIN holders may qualify for reduced fees.</p>
+        <h2>4. Risks</h2>
+        <p>Digital assets are volatile. Concentrated-liquidity positions are exposed to impermanent loss and can fall out of range. Read the Risk Disclosure Statement before using any vault.</p>
+        <p class="note" style="margin-top:28px">Prototype placeholder copy. Not legal text.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    function pick() {
+      var k = (location.hash || '#tos').slice(1);
+      document.querySelectorAll('[data-doc]').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-doc') === k); if (a.getAttribute('data-doc') === k) document.getElementById('docTag').textContent = a.textContent; });
+    }
+    addEventListener('hashchange', pick); pick();
+  </script>
+</body>
+</html>

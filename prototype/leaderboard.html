@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yield Leaderboard — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="leaderboard">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Solana yield <em>leaderboard</em></h1>
+        <p class="page-sub">Live APY and TVL for every tracked Solana pool from DefiLlama, benchmarked against Cain's Byreal pools.</p>
+      </div>
+      <div class="row"><span class="muted small">Refreshed 4m ago</span><button class="pill">↻ Refresh</button></div>
+    </div>
+
+    <section class="card kpi-grid c4">
+      <div class="kpi-cell"><span class="kpi-label">Pools tracked</span><span class="kpi-value">1,846</span><span class="kpi-sub">Solana chain</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Total TVL</span><span class="kpi-value">$9<span class="dim">.41B</span></span><span class="kpi-sub">Across tracked pools</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Median APY</span><span class="kpi-value">7<span class="dim">.82%</span></span><span class="kpi-sub">Pools over $1M TVL</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Cain pools</span><span class="kpi-value">10</span><span class="kpi-sub">Byreal CLMM</span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Cain pools vs the field</span></div><div class="pill-group" data-select><button class="pill sm active">APY</button><button class="pill sm">TVL</button></div></div>
+      <div id="vsChart"></div>
+      <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span>Cain pool</div><div class="legend-item"><span class="legend-sq" style="background:#333"></span>Field median by category</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="pill-group" data-select><button class="pill active">All Solana pools</button><button class="pill">Any TVL</button><button class="pill">&gt; $100K</button><button class="pill">&gt; $1M</button><button class="pill">&gt; $10M</button></div>
+        <div class="pill-group" data-select><button class="pill sm active">Top 50</button><button class="pill sm">Top 100</button><button class="pill sm">Top 250</button><button class="pill sm">All</button></div>
+      </div>
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>#</th><th>Project</th><th>Pool</th><th class="num sort">TVL ▼</th><th class="num">Base APY</th><th class="num">Reward APY</th><th class="num">Total APY</th><th>30d</th></tr></thead>
+        <tbody id="lb"></tbody>
+      </table></div>
+      <p class="note" style="margin-top:14px">APY figures are reported by DefiLlama and refresh roughly hourly; Cain pool APR comes from Byreal pool fees over the trailing window. Yield is not guaranteed and past performance does not predict future returns. See the <a href="legal.html#risk">risk disclosure</a>.</p>
+    </section>
+  </main>
+
+  <script>
+    var cain = ['Alpha SPYx', 'BlackOpal', 'MSTRx', 'CRCLx', 'SUI', 'COINx', 'NVDAx', 'AMZNx', 'SOL/USD1', 'WLFI'];
+    var apy = [12.97, 13.2, 14.82, 12.1, 18.44, 9.73, 16.05, 11.38, 21.6, 24.12], field = [7.8, 8.1, 7.8, 6.2, 11.4, 5.1, 7.8, 7.8, 9.9, 12.0];
+    var data = [], colors = [];
+    apy.forEach(function (v, i) { data.push(v, field[i]); colors.push('#3779ed', '#333'); });
+    Dream.bars('#vsChart', data, { h: 200, color: colors, gap: 4, y: ['25%', '0%'] });
+    document.querySelector('#vsChart .chart-x') || document.getElementById('vsChart').insertAdjacentHTML('beforeend', '<div class="chart-x" style="padding-right:54px">' + cain.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>');
+
+    var p = [
+      ['Jito', 'JitoSOL', '2.41B', 7.12, 0, '#3fd68c'], ['Kamino', 'USDC', '1.18B', 6.84, 1.2, '#3779ed'], ['Marinade', 'mSOL', '842M', 7.05, 0, '#42a5d4'], ['Jupiter', 'JLP', '760M', 31.2, 0, '#c7f284'],
+      ['Sanctum', 'INF', '512M', 7.9, 0.4, '#8167d9'], ['Drift', 'USDC', '388M', 9.6, 2.1, '#e87c82'], ['Cain', 'SOL / USD1', '5.42M', 21.6, 0, '#e6e6e6', 1], ['Raydium', 'SOL-USDC', '204M', 18.4, 3.2, '#f5b841'],
+      ['Orca', 'SOL-USDC', '188M', 16.9, 0, '#eda23c'], ['Meteora', 'SOL-USDC DLMM', '142M', 22.4, 0, '#e87c82'], ['Cain', 'NVDAx / USDC', '3.31M', 16.05, 0, '#e6e6e6', 1], ['Save', 'USDC', '120M', 5.8, 0.9, '#3779ed'],
+      ['Cain', 'WLFI / USDC', '318K', 24.12, 0, '#e6e6e6', 1], ['marginfi', 'USDC', '98M', 7.4, 1.1, '#3fd68c']
+    ];
+    document.getElementById('lb').innerHTML = p.map(function (r, i) {
+      return '<tr class="click' + (r[6] ? ' hl' : '') + '"><td class="mono muted">' + (i + 1) + '</td>' +
+        '<td><div class="contract-cell"><span class="asset-badge" style="background:' + r[5] + '">' + r[0][0] + '</span><span class="primary">' + r[0] + '</span>' + (r[6] ? '<span class="tag tag-blue">Cain</span>' : '') + '</div></td>' +
+        '<td class="muted">' + r[1] + '</td><td class="num mono">$' + r[2] + '</td><td class="num">' + r[3].toFixed(2) + '%</td><td class="num muted">' + (r[4] ? r[4].toFixed(2) + '%' : '—') + '</td>' +
+        '<td class="num primary">' + (r[3] + r[4]).toFixed(2) + '%</td><td><div style="width:80px" data-spark="' + (40 + i) + '" data-h="20"></div></td></tr>';
+    }).join('');
+  </script>
+</body>
+</html>

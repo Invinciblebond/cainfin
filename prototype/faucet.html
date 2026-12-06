@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faucet — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+  <style>
+    .net { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--rule-subtle); cursor: pointer; transition: border-color 120ms; text-align: left; color: inherit; width: 100%; }
+    .net:hover { border-color: #333; }
+    .net.active { border-color: var(--blue-main); }
+  </style>
+</head>
+<body data-page="faucet">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow"><span class="live-dot"></span>Mainnet token faucet</div>
+        <h1 class="hero-title">Cain <em class="serif">faucet</em></h1>
+        <p class="page-sub">Get tokens across supported mainnet networks to explore Cain vaults and our private credit infrastructure.</p>
+      </div>
+    </div>
+
+    <section class="card kpi-grid c3">
+      <div class="kpi-cell"><span class="kpi-label">Distributed</span><span class="kpi-value">$2<span class="dim">.4M</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Networks</span><span class="kpi-value">5</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Daily limit</span><span class="kpi-value">$0<span class="dim">.01 / chain</span></span></div>
+    </section>
+
+    <div class="split">
+      <section class="card">
+        <div class="card-header"><div><h2 class="card-title">Request tokens</h2><p class="card-desc" style="margin-top:4px">One request per wallet, per day. Pick a network.</p></div></div>
+        <div class="grid-3" data-select style="gap:10px;margin-bottom:18px">
+          <button class="net active"><span class="asset-badge lg" style="background:#e6e6e6">A</span><div><div class="white">Algorand</div><div class="cell-sub">⚡ Fast</div></div></button>
+          <button class="net"><span class="asset-badge lg"><img src="../assets/chains/ethereum.png" alt=""></span><div><div class="white">Ethereum</div><div class="cell-sub">End of day</div></div></button>
+          <button class="net"><span class="asset-badge lg"><img src="../assets/chains/solana.png" alt=""></span><div><div class="white">Solana</div><div class="cell-sub">End of day</div></div></button>
+          <button class="net"><span class="asset-badge lg" style="background:#8247e5;color:#fff">⬡</span><div><div class="white">Polygon</div><div class="cell-sub">⚡ Fast</div></div></button>
+          <button class="net"><span class="asset-badge lg" style="background:#e84142;color:#fff">▲</span><div><div class="white">Avalanche</div><div class="cell-sub">End of day</div></div></button>
+        </div>
+        <div class="muted small" style="margin-bottom:6px">Wallet address</div>
+        <input class="input lg mono" placeholder="Paste your Algorand address" />
+        <p class="note" style="margin:8px 0 18px">You can request $0.01 in ALGO per day on this network. Algorand and Polygon process quickly thanks to low gas fees.</p>
+        <div class="inset row" style="margin-bottom:16px"><span class="asset-badge" style="background:#22a35f;color:#c1ebd0">✓</span><span class="muted small">Verification placeholder · human check goes here</span></div>
+        <button class="btn btn-primary btn-lg btn-block">Send $0.01 in ALGO</button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title" style="margin-bottom:8px">Connect to see what you could stake</h2>
+        <p class="card-desc">Earn up to 25%* APR. Link your wallet to discover eligible pools based on your holdings.</p>
+        <button class="btn btn-ghost btn-block" style="margin-top:16px" data-open="#walletModal">Connect wallet</button>
+        <div class="divider"></div>
+        <div class="kv"><span>Recent requests</span><b class="mono">1,204 today</b></div>
+        <div class="kv"><span>Fastest network</span><b>Algorand · ~4s</b></div>
+        <p class="note" style="margin-top:12px">Need help? <a href="#">Join Discord</a>.</p>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Available vaults</span><span class="muted">· live pools &amp; staking</span></div><a class="link small" href="index.html#vaults">View all vaults →</a></div>
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>Pair</th><th>Vault</th><th class="num">APY</th><th class="num">TVL</th><th class="num">Duration</th><th>Category</th><th></th></tr></thead>
+        <tbody>
+          <tr class="click"><td class="primary">ALGO / USDC</td><td class="muted">Cain Omega Liquid · I</td><td class="num up">11.91%</td><td class="num mono">$4.2M</td><td class="num">90d</td><td class="muted">Private Credit · Short Duration</td><td><span class="tag tag-buy">Live</span></td></tr>
+          <tr class="click"><td class="primary">ETH / USDC</td><td class="muted">Cain BlackIron LiquidVein · II</td><td class="num up">9.44%</td><td class="num mono">$6.8M</td><td class="num">60d</td><td class="muted">Investment Grade · Senior</td><td><span class="tag tag-buy">Live</span></td></tr>
+          <tr class="click"><td class="primary">SOL / USDC</td><td class="muted">Cain VoidSpar LiquidEdge · I</td><td class="num up">13.20%</td><td class="num mono">$1.9M</td><td class="num">45d</td><td class="muted">Working Capital · SEA</td><td><span class="tag tag-blue">New</span></td></tr>
+          <tr class="click"><td class="primary">POL / USDC</td><td class="muted">Cain PaleOnyx ColdFlow · I</td><td class="num up">10.75%</td><td class="num mono">$3.1M</td><td class="num">90d</td><td class="muted">Payment Receivables · MENA</td><td><span class="tag tag-buy">Live</span></td></tr>
+          <tr class="click"><td class="primary">AVAX / USDC</td><td class="muted">Cain GunOpal IronFlow · II</td><td class="num up">14.08%</td><td class="num mono">$890K</td><td class="num">30d</td><td class="muted">High Yield · LATAM</td><td><span class="tag tag-blue">New</span></td></tr>
+          <tr class="click"><td class="primary">CAIN / USDC</td><td class="muted">Cain BlackAgate VoidStream · I</td><td class="num muted">—</td><td class="num muted">—</td><td class="num">60d</td><td class="muted">Diversified · Global</td><td><span class="tag tag-buy">Live</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <div>
+      <h2 class="card-title" style="font-size:24px;letter-spacing:-0.6px;margin:12px 0 16px">Ways to put <em class="serif">capital to work</em></h2>
+      <div class="grid-4">
+        <section class="card feature"><span class="asset-badge lg" style="background:#3779ed;color:#fff">◈</span><div class="white">Liquid Vault</div><p class="card-desc">Deposit and redeem on demand. Short-duration private credit with daily liquidity.</p><div class="row-between"><span class="muted small">Target APY</span><span class="mono white">9–14%</span></div></section>
+        <section class="card feature"><span class="asset-badge lg" style="background:#3fd68c">⇄</span><div class="white">Lending Vault</div><p class="card-desc">Supply stablecoins to overcollateralized borrowers. Floating yield from utilization.</p><div class="row-between"><span class="muted small">Supply APY</span><span class="mono white">6–11%</span></div></section>
+        <section class="card feature"><span class="asset-badge lg" style="background:#eda23c">▤</span><div class="white">Money Market</div><p class="card-desc">Tokenized treasuries and cash equivalents. Capital preservation, predictable return.</p><div class="row-between"><span class="muted small">Yield</span><span class="mono white">4–5%</span></div></section>
+        <section class="card feature"><span class="asset-badge lg" style="background:#8167d9;color:#fff">✦</span><div class="white">Liquid Staking <span class="tag tag-blue">New</span></div><p class="card-desc">Stake native assets, get a liquid receipt usable across Cain vaults.</p><div class="row-between"><span class="muted small">Staking APY</span><span class="mono white">5–8%</span></div></section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

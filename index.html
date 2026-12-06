@@ -685,6 +685,9 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="h-full font-sans overflow-hidden">
 
@@ -710,24 +713,14 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
-<main class="flex-1 flex flex-col h-full overflow-y-auto dot-grid">
+<main class="flex-1 flex flex-col h-full overflow-y-auto">
+<div class="dz workspace" id="earn">
 
-  <div id="faucet-promo" class="cain-content px-8 pt-5">
-    <div class="glass rounded-2xl flex items-center justify-between gap-4 pl-5 pr-3 py-3.5">
-      <a href="/faucet" class="flex items-center gap-3 flex-1 min-w-0" style="text-decoration:none;color:inherit;">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(0,255,163,0.1);border:1px solid rgba(0,255,163,0.2);">
-          <svg class="w-4 h-4" style="color:#00ffa3;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-        </div>
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-white leading-tight">New to Cain? Check out our faucet.</p>
-          <p class="text-xs text-cain-gray-text mt-0.5 truncate">Claim free tokens to try the platform.</p>
-        </div>
-      </a>
-      <button onclick="document.getElementById('faucet-promo').remove();" aria-label="Dismiss" class="p-1.5 rounded-lg text-cain-gray-text hover:text-white hover:bg-white/5 flex-shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-      </button>
-    </div>
-  </div>
+  <!-- Faucet banner -->
+  <a id="faucet-promo" class="card banner hover" href="/faucet.html">
+    <div class="row"><span class="live-dot"></span><span class="white">New to Cain?</span><span class="muted hide-sm">Claim free tokens on the faucet to try the platform.</span></div>
+    <span class="row" style="gap:10px"><span class="muted">Open faucet →</span><button type="button" class="icon-btn" style="width:26px;height:26px" aria-label="Dismiss" onclick="event.preventDefault();event.stopPropagation();document.getElementById('faucet-promo').remove();">✕</button></span>
+  </a>
   <script>
     // Hide the faucet banner if the user arrived from the faucet page.
     (function () {
@@ -748,356 +741,191 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     })();
   </script>
 
-  <header class="cain-content h-16 px-8 flex items-center justify-between shrink-0">
-    <div class="flex-1 max-w-md">
-      <div class="relative">
-        <span class="absolute inset-y-0 left-3 flex items-center text-cain-gray-text">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-        </span>
-        <input class="w-full bg-white/5 border border-white/10 rounded-xl py-2 pl-10 pr-16 text-sm focus:outline-none focus:ring-1 focus:ring-white/20" placeholder="Search vaults and markets" type="text">
-        <span class="absolute inset-y-0 right-3 flex items-center gap-1 text-[10px] text-cain-gray-text font-medium uppercase">
-          <kbd class="px-1.5 py-0.5 border border-white/20 rounded bg-white/5">⌘</kbd>
-          <kbd class="px-1.5 py-0.5 border border-white/20 rounded bg-white/5">K</kbd>
-        </span>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div class="hide-mount"><div id="cain-wallet-root"></div></div>
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">LP yield, <em>aggregated</em></h1>
+      <p class="page-sub">Deposit USDC once. Cain routes it into Solana's deepest concentrated-liquidity pools and real-world asset vaults.</p>
+    </div>
+  </div>
+
+  <!-- Key figures (live: hero-balance / available-balance from wallet; fees from /js/cain-token.js) -->
+  <section class="card kpi-grid" aria-label="Your position" data-ct-status>
+    <div class="kpi-cell"><span class="kpi-label">Your balance</span><span class="kpi-value"><span id="hero-balance">$0.00</span><span id="balance-spinner" class="dz-spin" style="display:none"></span></span></div>
+    <div class="kpi-cell"><span class="kpi-label">Current APY</span><span class="kpi-value">0.00%</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Total earnings</span><span class="kpi-value">$0.00</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Active redemptions</span><span class="kpi-value">$0.00</span></div>
+    <div class="kpi-cell" style="position:relative;">
+      <span class="kpi-label">Available to invest</span>
+      <span id="available-balance" class="kpi-value" style="cursor:default;">$0.00</span>
+      <div id="invest-tooltip" class="dz-tip" style="display:none;">
+        <p class="card-desc" id="invest-tooltip-text">Stablecoin balance in your wallet that you can invest in Cain vaults.</p>
+        <div id="invest-tooltip-loader" style="display:none; margin-top:10px;"><div class="meter"><i style="width:40%;animation:tooltipLoad 0.8s ease-in-out infinite alternate;"></i></div></div>
+        <div id="invest-tooltip-tokens" style="margin-top:10px;"></div>
       </div>
     </div>
-    <div class="flex items-center gap-3">
-      <div class="dropdown" style="position:relative;">
-        <button onclick="toggleLegalMenu()" class="flex items-center gap-1.5 px-3 py-2 hover:bg-white/5 rounded-lg text-cain-gray-text text-sm font-medium transition-colors">
-          Legal
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-        </button>
-        <div id="legal-menu" class="popup-menu">
-          <a href="/termsofservice">Terms of Service</a>
-          <a href="/termsandconditions">Terms &amp; Conditions</a>
-          <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-          <a href="/BorrowTerms">Borrow Terms</a>
-          <a href="/Earnterms">Earn Terms</a>
-        </div>
-      </div>
-      <div class="dropdown">
-        <button onclick="toggleDropdown()" class="p-2 hover:bg-white/5 rounded-lg text-cain-gray-text">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-        </button>
-        <div id="community-dropdown" class="popup-menu">
-          <a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://x.com/CainFinance" target="_blank" rel="noopener">X</a>
-          <a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Discord</a>
-          <a href="https://www.reddit.com/r/CainFinanceSolana/" target="_blank" rel="noopener">Reddit</a>
-          <a href="/Tokenomics">Cain Token</a>
-          <a href="mailto:cain@cain.finance">Contact</a>
-        </div>
-      </div>
-      <div class="h-8 w-px bg-white/10 mx-1"></div>
+    <div class="kpi-cell"><span class="kpi-label">Total fees earnt · $CAIN</span><span class="kpi-value" data-ct="feesSolUnit">-</span></div>
+  </section>
 
-      <div style="position:relative;">
-        <div id="cain-wallet-root"></div>
-      </div>
+  <!-- Balance -->
+  <section class="card" aria-label="Your balance">
+    <div class="card-header">
+      <div class="card-title-row"><span class="live-dot"></span><span>Your balance</span></div>
     </div>
-  </header>
-
-  <!-- $CAIN hero - variant B (main). Live values come from /js/cain-token.js. -->
-  <section class="cain-content px-8 pt-4" data-ab-only="b" data-ct-status>
-    <div class="ct-glass ct-hero">
-      <div class="ct-hero-pitch">
-        <span class="ct-chip">$CAIN is live on pump.fun</span>
-        <h1>Swap on Cain.<br>Get paid in $CAIN.</h1>
-        <p>Every $CAIN swap in our Swap page receives a small bonus that is distributed at the end of each day. You will be given approximately 0.3% of your trade size in $CAIN tokens, at no extra cost. Think of it as an airdrop.</p>
-        <div class="ct-hero-actions">
-          <a class="ct-btn ct-btn-white" href="/Swap">Swap to earn</a>
-          <a class="ct-btn ct-btn-green" data-ct-href="pumpfunHref" href="https://pump.fun/coin/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump" target="_blank" rel="noopener">Buy $CAIN</a>
-          <a class="ct-link" href="/CainToken.html" style="font-size:14px;padding:12px 8px;">How the bonus works</a>
+    <div class="live-grid">
+      <div class="live-stats">
+        <div>
+          <div class="live-stat-val" id="balance-mirror">$0.00</div>
+          <div class="live-stat-label"><span class="up">+$0.00 (0.00%)</span> in the last month</div>
         </div>
+        <div>
+          <div class="live-stat-val" id="available-mirror">$0.00</div>
+          <div class="live-stat-label">Stablecoins in your wallet you can invest</div>
+        </div>
+        <div class="row"><a class="btn btn-primary" href="#vaults">Start earning</a><a class="btn btn-ghost" href="/Swap">Get USDC</a></div>
       </div>
-      <div class="ct-hero-stats">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="ct-label">Fees Earnt</span>
-          <span class="ct-chip" data-ct="statusLabel">Loading</span>
-        </div>
-        <div class="ct-big"><b data-ct="feesSol">-</b><span>SOL</span></div>
-        <div class="ct-sub-row">
-          <span class="ct-usd" data-ct="feesUsdApprox"></span>
-          <span class="ct-delta" data-ct="fees24hLine"></span>
-        </div>
-        <div class="ct-pricebox">
-          <div>
-            <div class="ct-mini-label" style="margin-bottom:4px;">$CAIN price</div>
-            <span class="ct-p" data-ct="priceUsd">-</span><span class="ct-change" data-ct="change24h" data-ct-tone="changeTone"></span>
-          </div>
-          <svg class="ct-spark" data-ct-spark viewBox="0 0 120 36" preserveAspectRatio="none" role="img" aria-label="$CAIN price over the last 24 hours"></svg>
-        </div>
-        <div class="ct-trust">
-          <span><span data-ct="holders">-</span> holders</span><span aria-hidden="true">·</span>
-          <span>Dev sells: <b data-ct="devSellCount" data-ct-tone="devSellTone" style="font-weight:600;">-</b></span><span aria-hidden="true">·</span>
-          <a class="ct-link" href="/CainToken.html">Verify on-chain</a>
-        </div>
-      </div>
+      <div data-dz-ghost="Your balance history appears here once you deposit into a vault."></div>
     </div>
   </section>
 
-  <section class="cain-content px-8 pt-6 pb-8">
-    <div class="ct-hero-row">
-    <div class="ct-hero-main">
-    <div class="mb-6">
-      <div class="flex items-center gap-1 text-cain-gray-text text-xs mb-1 cursor-pointer select-none">
-        Your balance
-        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-      </div>
-      <h2 style="font-size:38px; font-weight:700; letter-spacing:-1px; line-height:1; margin-bottom:4px; display:flex; align-items:center; gap:10px;">
-        <span id="hero-balance">$0.00</span>
-        <span id="balance-spinner" style="display:none; width:16px; height:16px; border:2px solid rgba(255,255,255,0.1); border-top-color:#00ffa3; border-radius:50%; animation:balSpin 0.6s linear infinite;"></span>
-      </h2>
-      <p class="text-cain-green text-xs font-medium">+$0.00 (0.00%) in the Last 1M</p>
-    </div>
-    <div class="grid grid-cols-4 gap-6 mb-6 border-t border-white/5 pt-5">
-      <div class="space-y-1">
-        <p style="font-size:10px; color:#666; text-transform:uppercase; letter-spacing:0.07em; border-bottom:1px dashed rgba(255,255,255,0.12); padding-bottom:3px; width:fit-content;">Current APY</p>
-        <p class="text-lg font-semibold">0.00%</p>
-      </div>
-      <div class="space-y-1">
-        <p style="font-size:10px; color:#666; text-transform:uppercase; letter-spacing:0.07em; border-bottom:1px dashed rgba(255,255,255,0.12); padding-bottom:3px; width:fit-content;">Total earnings</p>
-        <p class="text-lg font-semibold">$0.00</p>
-      </div>
-      <div class="space-y-1">
-        <p style="font-size:10px; color:#666; text-transform:uppercase; letter-spacing:0.07em; border-bottom:1px dashed rgba(255,255,255,0.12); padding-bottom:3px; width:fit-content;">Active redemptions</p>
-        <p class="text-lg font-semibold">$0.00</p>
-      </div>
-      <div class="space-y-1" style="position:relative;">
-        <p style="font-size:10px; color:#666; text-transform:uppercase; letter-spacing:0.07em; border-bottom:1px dashed rgba(255,255,255,0.12); padding-bottom:3px; width:fit-content;">Available to invest</p>
-        <p id="available-balance" class="text-lg font-semibold" style="cursor:default;">$0.00</p>
-        <div id="invest-tooltip" style="display:none; position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%); background:#1a1a1a; border:1px solid rgba(255,255,255,0.1); border-radius:16px; padding:16px 20px; min-width:260px; z-index:100; box-shadow:0 12px 40px rgba(0,0,0,0.7);">
-          <p style="font-size:13px; color:#999; line-height:1.6;" id="invest-tooltip-text">Stablecoin balance in your wallet that you can invest in Cain vaults.</p>
-          <div id="invest-tooltip-loader" style="display:none; margin-top:10px;">
-            <div style="width:100%; height:2px; background:rgba(255,255,255,0.08); border-radius:1px; overflow:hidden;">
-              <div style="width:40%; height:100%; background:#00ffa3; border-radius:1px; animation:tooltipLoad 0.8s ease-in-out infinite alternate;"></div>
-            </div>
-          </div>
-          <div id="invest-tooltip-tokens" style="margin-top:10px;"></div>
-        </div>
-      </div>
-    </div>
-    <div class="flex items-center gap-3">
-      <button class="px-7 py-2.5 bg-white text-black font-semibold rounded-full text-sm hover:bg-gray-100 transition-colors">Start earning</button>
-      <button onclick="window.location.href='/Swap'" class="px-7 py-2.5 bg-white/8 border border-white/10 font-semibold rounded-full text-sm hover:bg-white/15 transition-colors" style="background:rgba(255,255,255,0.06);">Get USDC</button>
-    </div>
-    </div>
-
-    <!-- $CAIN price widget - variant A (control). -->
-    <aside class="ct-widget" data-ab-only="a" data-ct-status aria-label="$CAIN live price">
-      <div class="ct-widget-top">
-        <div class="ct-widget-token">
-          <span class="ct-token-mark" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,7 89,28.5 89,71.5 50,93 11,71.5 11,28.5" fill="#1a1610"></polygon></svg></span>
-          <b>$CAIN</b>
-          <span class="ct-tag">pump.fun</span>
-        </div>
-        <span class="ct-chip" data-ct="statusLabel">Loading</span>
+  <div class="grid-2">
+    <!-- $CAIN (live values from /js/cain-token.js) -->
+    <section class="card" data-ct-status aria-label="$CAIN live price">
+      <div class="card-header">
+        <div class="card-title-row"><span class="asset-badge" style="background:#e6e6e6">C</span><span class="white">$CAIN</span><span class="tag tag-neutral">pump.fun</span></div>
+        <span class="tag tag-neutral" data-ct="statusLabel">Loading</span>
       </div>
       <div class="ct-widget-pre" data-ct-show="isPre" hidden>
-        <b>Launching soon on pump.fun</b>
-        <span>Price and chart go live here the moment $CAIN starts trading.</span>
+        <div class="white">Launching soon on pump.fun</div>
+        <div class="card-desc">Price and chart go live here the moment $CAIN starts trading.</div>
       </div>
-      <div data-ct-show="notPre">
-        <div class="ct-widget-price">
-          <span class="ct-price" data-ct="priceUsd">-</span>
-          <span class="ct-change" data-ct="change24h" data-ct-tone="changeTone"></span>
-          <span class="ct-muted" style="font-size:11px;">24h</span>
+      <div class="row-between" style="align-items:flex-end" data-ct-show="notPre">
+        <div>
+          <div class="big-metric" style="margin-bottom:4px" data-ct="priceUsd">-</div>
+          <div class="small"><span data-ct="change24h" data-ct-tone="changeTone"></span> <span class="muted">· 24h</span></div>
         </div>
-        <svg class="ct-spark" data-ct-spark viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="$CAIN price over the last 24 hours" style="margin-top:8px;"></svg>
+        <div class="dz-spark" data-ct-area data-h="56" role="img" aria-label="$CAIN price over the last 24 hours"></div>
       </div>
-      <div class="ct-widget-stats">
-        <div><div class="ct-mini-label">Market cap</div><div class="ct-val" data-ct="mcapCompact">-</div></div>
-        <div><div class="ct-mini-label">Holders</div><div class="ct-val" data-ct="holders">-</div></div>
-        <div><div class="ct-mini-label">Fees earnt</div><div class="ct-val" data-ct="feesSolUnit">-</div></div>
+      <div class="divider"></div>
+      <div class="grid-3" style="gap:12px">
+        <div><div class="stat-val" data-ct="mcapCompact">-</div><div class="stat-label">Market cap</div></div>
+        <div><div class="stat-val" data-ct="holders">-</div><div class="stat-label">Holders</div></div>
+        <div><div class="stat-val" data-ct="feesSolUnit">-</div><div class="stat-label">Total fees earnt</div></div>
       </div>
-      <div class="ct-widget-actions">
-        <a class="ct-btn ct-btn-green" data-ct-show="notPre" data-ct-href="pumpfunHref" href="https://pump.fun/coin/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump" target="_blank" rel="noopener">Buy $CAIN</a>
-        <button type="button" class="ct-btn" data-ct-show="isPre" disabled hidden>Buy $CAIN · soon</button>
-        <a class="ct-btn ct-btn-ghost" href="/CainToken.html">Details</a>
+      <div class="row wrap" style="margin-top:18px">
+        <a class="btn btn-primary" data-ct-show="notPre" data-ct-href="pumpfunHref" href="https://pump.fun/coin/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump" target="_blank" rel="noopener">Buy $CAIN</a>
+        <button type="button" class="btn btn-ghost" data-ct-show="isPre" disabled hidden>Buy $CAIN · soon</button>
+        <a class="btn btn-ghost" href="/CainToken.html">Details</a>
+        <span class="muted small" style="margin-left:auto">Dev sells: <b data-ct="devSellCount" data-ct-tone="devSellTone" style="font-weight:400">-</b> · <a class="link" href="/CainToken.html">Verify</a></span>
       </div>
-      <div class="ct-foot" data-ct="footLine">Connecting…</div>
-    </aside>
+      <div class="note" style="margin-top:12px" data-ct="footLine">Connecting…</div>
+    </section>
+
+    <!-- Swap bonus -->
+    <section class="card feature">
+      <div class="card-title-row"><span>Swap to earn</span></div>
+      <h2 class="card-title" style="font-size:24px;letter-spacing:-0.6px">Swap on Cain. <em class="serif">Get paid in $CAIN.</em></h2>
+      <p class="card-desc">Every $CAIN swap in our Swap page receives a small bonus that is distributed at the end of each day. You will be given approximately 0.3% of your trade size in $CAIN tokens, at no extra cost. Think of it as an airdrop.</p>
+      <div class="inset row-between">
+        <div><div class="stat-val">≈0<span class="dim">.3%</span></div><div class="stat-label">Bonus per swap</div></div>
+        <div><div class="stat-val">Daily</div><div class="stat-label">Paid out</div></div>
+        <div class="hide-sm"><div class="stat-val">$0<span class="dim">.00</span></div><div class="stat-label">Extra cost</div></div>
+      </div>
+      <div class="row"><a class="btn btn-primary" href="/Swap">Swap to earn</a><a class="link small" href="/CainToken.html">How the bonus works</a></div>
+    </section>
+  </div>
+
+  <!-- Onboarding -->
+  <section class="card" id="earning-banner">
+    <div class="card-header">
+      <div><h2 class="card-title">Get ready to start earning</h2><p class="card-desc" style="margin-top:4px">Complete these steps to unlock earning on Cain.</p></div>
+      <div class="row" style="min-width:200px"><div class="meter green grow"><i id="earning-bar" style="width:0%"></i></div><span class="muted small" id="earning-count">0/3 completed</span></div>
+    </div>
+    <div class="grid-3" style="gap:12px" id="earning-panel">
+      <div class="inset step" id="earning-step-1" style="border-top:1px solid var(--rule-subtle)"><span class="step-n">1</span><div><div class="white">Connect your wallet</div><div class="cell-sub">Link a supported wallet to get started.</div></div></div>
+      <a class="inset step" href="/faucet.html" style="border-top:1px solid var(--rule-subtle)"><span class="step-n">2</span><div><div class="white">Claim from the faucet</div><div class="cell-sub">Grab some free tokens to try things out.</div></div></a>
+      <a class="inset step" href="#vaults" style="border-top:1px solid var(--rule-subtle)"><span class="step-n">3</span><div><div class="white">Deposit into a vault</div><div class="cell-sub">Pick a vault and start earning yield.</div></div></a>
     </div>
   </section>
 
-  <section class="cain-content px-8 mb-10">
-    <div id="earning-banner" class="glass rounded-3xl overflow-hidden relative">
-      <div onclick="toggleEarning()" class="cursor-pointer h-32 flex items-center">
-        <div class="flex-1 px-10">
-          <h3 class="text-xl font-bold mb-1">Get ready to start earning</h3>
-          <p class="text-orange-500 text-xs font-medium">0/3 completed</p>
-        </div>
-        <div class="absolute right-0 top-0 bottom-0 w-1/2 overflow-hidden pointer-events-none">
-          <div class="absolute right-6 top-1/2 -translate-y-1/2 h-[200%] flex items-center justify-end" style="-webkit-mask-image:radial-gradient(ellipse 75% 75% at 60% 50%, #000 55%, transparent 90%); mask-image:radial-gradient(ellipse 75% 75% at 60% 50%, #000 55%, transparent 90%);">
-            <img alt="USDC Coin" class="h-full object-contain" src="https://static.vecteezy.com/system/resources/previews/024/093/471/non_2x/usd-coin-usdc-glass-crypto-coin-3d-illustration-free-png.png">
-          </div>
-        </div>
-        <div class="pr-10 z-10">
-          <div class="w-8 h-8 rounded-full bg-black/50 flex items-center justify-center border border-white/10">
-            <svg id="earning-chevron" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-          </div>
-        </div>
-      </div>
-      <div id="earning-panel">
-        <div class="px-10 pb-8 pt-2 border-t border-white/5">
-          <p class="text-xs text-cain-gray-text mb-4 mt-4">Complete these steps to unlock earning on Cain.</p>
-          <div class="space-y-3">
-            <div class="earning-step">
-              <div class="step-num">1</div>
-              <div>
-                <p class="text-sm font-semibold text-white">Connect your wallet</p>
-                <p class="text-xs text-cain-gray-text mt-0.5">Link a supported wallet to get started.</p>
-              </div>
-            </div>
-            <div class="earning-step">
-              <div class="step-num">2</div>
-              <div>
-                <p class="text-sm font-semibold text-white">Claim from the faucet</p>
-                <p class="text-xs text-cain-gray-text mt-0.5">Grab some free tokens to try things out.</p>
-              </div>
-            </div>
-            <div class="earning-step">
-              <div class="step-num">3</div>
-              <div>
-                <p class="text-sm font-semibold text-white">Deposit into a vault</p>
-                <p class="text-xs text-cain-gray-text mt-0.5">Pick a vault and start earning yield.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="cain-content px-8 mb-10">
-    <div class="link-strip">
-      <a class="ls-chip" href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.32 4.37A19.8 19.8 0 0015.43 2.9a13.9 13.9 0 00-.63 1.28 18.3 18.3 0 00-5.6 0A13.7 13.7 0 008.56 2.9a19.7 19.7 0 00-4.89 1.47C.57 8.98-.27 13.47.15 17.9a19.9 19.9 0 006.04 3.05c.49-.66.92-1.37 1.29-2.11-.71-.27-1.39-.6-2.03-.98.17-.13.34-.26.5-.4a14.2 14.2 0 0012.1 0c.16.14.33.28.5.4-.64.39-1.32.72-2.03.99.37.74.8 1.44 1.29 2.11a19.8 19.8 0 006.04-3.05c.5-5.15-.84-9.6-3.53-13.54zM8.02 15.2c-1.18 0-2.16-1.08-2.16-2.41 0-1.33.95-2.42 2.16-2.42s2.18 1.09 2.16 2.42c0 1.33-.95 2.41-2.16 2.41zm7.96 0c-1.18 0-2.16-1.08-2.16-2.41 0-1.33.95-2.42 2.16-2.42s2.18 1.09 2.16 2.42c0 1.33-.95 2.41-2.16 2.41z"/></svg>
-        <span>Discord</span>
-      </a>
-      <a class="ls-chip" href="https://x.com/CainFinance" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.82l4.71 6.23 5.46-6.23zm-1.16 17.52h1.83L7.01 4.13H5.05l12.03 15.64z"/></svg>
-        <span>X</span>
-      </a>
-      <a class="ls-chip" href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 007.86 10.92c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 015.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.26 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0023.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
-        <span>GitHub</span>
-      </a>
-      <a class="ls-chip" href="https://www.reddit.com/r/CainFinanceSolana/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M24 11.78a2.6 2.6 0 00-4.4-1.86 12.8 12.8 0 00-6.96-2.22l1.18-5.56 3.87.82a1.85 1.85 0 103.7-.13 1.85 1.85 0 00-3.5-.83l-4.32-.92a.45.45 0 00-.54.35L11.7 7.7a12.8 12.8 0 00-7.06 2.22 2.6 2.6 0 10-2.87 4.26 5.2 5.2 0 00-.06.8c0 4.07 4.74 7.38 10.58 7.38s10.58-3.31 10.58-7.38a5 5 0 00-.06-.79A2.6 2.6 0 0024 11.78zM6.2 13.64a1.85 1.85 0 113.7 0 1.85 1.85 0 01-3.7 0zm10.34 4.9a6.94 6.94 0 01-4.55 1.41 6.94 6.94 0 01-4.55-1.42.45.45 0 01.63-.64 6.1 6.1 0 003.92 1.16 6.1 6.1 0 003.92-1.17.45.45 0 11.63.65zm-.34-3.05a1.85 1.85 0 111.85-1.85 1.85 1.85 0 01-1.85 1.85z"/></svg>
-        <span>Reddit</span>
-      </a>
-      <a class="ls-chip" href="/Tokenomics">
-        <svg viewBox="0 0 100 100" fill="currentColor" stroke="none"><polygon points="50,7 89,28.5 89,71.5 50,93 11,71.5 11,28.5"/></svg>
-        <span>Cain Token</span>
-      </a>
-      <a class="ls-chip" href="mailto:cain@cain.finance">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        <span>Contact</span>
-      </a>
-
-      <span class="ls-div"></span>
-
-      <a class="ls-chip" href="/termsofservice">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        <span>Terms of Service</span>
-      </a>
-      <a class="ls-chip" href="/termsandconditions">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        <span>Terms &amp; Conditions</span>
-      </a>
-      <a class="ls-chip" href="/Riskdisclosurestatement">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        <span>Risk Disclosure</span>
-      </a>
-      <a class="ls-chip" href="/BorrowTerms">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        <span>Borrow Terms</span>
-      </a>
-      <a class="ls-chip" href="/Earnterms">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        <span>Earn Terms</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="cain-content px-8 pb-20">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-4xl font-bold">Explore our vaults</h2>
-      <div class="flex items-center gap-3">
-        <div class="dropdown">
-          <button onclick="toggleAssetMenu()" class="flex items-center gap-2 px-4 py-2 border border-white/10 rounded-xl text-sm font-medium hover:bg-white/5 transition-colors">
-            Asset classes
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-          </button>
-          <div id="asset-menu" class="popup-menu" style="left:0;right:auto;">
-            <a href="#">Stocks</a>
-            <a href="#">Funds</a>
-            <a href="#">Lending</a>
-            <a href="#">Cryptocurrency</a>
-          </div>
-        </div>
-        <button class="p-2.5 border border-white/10 rounded-xl hover:bg-white/5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-        </button>
+  <!-- Vaults (live APR/TVL filled in by the pool loader below) -->
+  <section class="card" id="vaults">
+    <div class="card-header">
+      <div class="card-title-row"><span class="white" style="font-size:18px">Explore our vaults</span><span class="muted">· 10 vaults</span></div>
+      <div class="pill-group" id="vault-filter">
+        <button class="pill active" data-f="all">All</button><button class="pill" data-f="stocks">Stocks</button><button class="pill" data-f="funds">Funds</button><button class="pill" data-f="lending">Lending</button><button class="pill" data-f="crypto">Cryptocurrency</button>
       </div>
     </div>
 
-    <div id="featured-cards" style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;"></div>
+    <div class="grid-2" id="featured-cards" style="gap:14px;margin-bottom:18px"></div>
     <script>
     (function(){var cards=[
-      {id:0,href:'/solusdcvault.html',bg:'#000',img:'https://i.postimg.cc/X7jsHZ32/image.png',alt:'BlackOpal',name:'BlackOpal LiquidStone II',cat:'Payment financing',desc:'Investment grade short-duration payment receivables. Designed for consistent, risk-adjusted income.'},
-      {id:1,href:'/sp500lp.html',bg:'#000',img:'https://i.postimg.cc/P5zN3JyD/spyx-usdc-sw-ap-200x200.png',alt:'Alpha',name:'Alpha',cat:'Diversified Index',desc:"Cain’s flagship real-world yield vault, providing passive exposure to a diversified portfolio of Cain’s top yield-generating assets"}
+      {id:0,href:'/solusdcvault.html',img:'https://i.postimg.cc/X7jsHZ32/image.png',alt:'BlackOpal',name:'BlackOpal LiquidStone II',cat:'Payment financing',tag:'Featured',f:'funds',desc:'Investment grade short-duration payment receivables. Designed for consistent, risk-adjusted income.'},
+      {id:1,href:'/sp500lp.html',img:'https://i.postimg.cc/P5zN3JyD/spyx-usdc-sw-ap-200x200.png',alt:'Alpha',name:'Alpha',cat:'Diversified Index',tag:'Flagship',f:'funds stocks',desc:"Cain’s flagship real-world yield vault, providing passive exposure to a diversified portfolio of Cain’s top yield-generating assets"}
     ];var ct=document.getElementById('featured-cards');cards.forEach(function(c){
-      var a=document.createElement('a');a.className='featured-card';a.id='pool-card-'+c.id;a.href=c.href;a.style.cssText='text-decoration:none;color:inherit;display:block;';
-      a.innerHTML='<div class="liquidGlass-effect"></div><div class="liquidGlass-tint"></div><div class="liquidGlass-shine"></div><div class="liquidGlass-content"><div class="vault-header"><div class="vault-icon" style="background:'+c.bg+'"><img src="'+c.img+'" alt="'+c.alt+'" /></div><div><div class="vault-name">'+c.name+'</div><div class="vault-cat">'+c.cat+'</div></div></div><div class="vault-desc">'+c.desc+'</div><div class="vault-stats"><div class="vs-item"><label>APR</label><div class="vs-val green" id="pool-'+c.id+'-apr">-</div></div><div class="vs-item"><label>TVL</label><div class="vs-val" id="pool-'+c.id+'-tvl">-</div></div></div><div style="display:flex;gap:16px;margin-top:10px;padding-top:8px;"><span style="font-size:11px;color:#555;">Fees 7d: <span id="pool-'+c.id+'-fee7d" style="color:#999;">-</span></span><span style="font-size:11px;color:#555;">Vol 24h: <span id="pool-'+c.id+'-vol" style="color:#999;">-</span></span></div><div id="pool-'+c.id+'-meta" style="font-size:10px;color:#3a3a3a;margin-top:14px;letter-spacing:0.04em;">Loading live data…</div></div>';
+      var a=document.createElement('a');a.className='inset feature';a.id='pool-card-'+c.id;a.href=c.href;a.setAttribute('data-f',c.f);
+      a.innerHTML='<div class="feature-top"><span class="asset-badge xl" style="background:#000;border:1px solid #222"><img src="'+c.img+'" alt="'+c.alt+'"></span><div class="grow"><div class="white" style="font-size:16px">'+c.name+'</div><div class="cell-sub">'+c.cat+'</div></div><span class="tag tag-blue">'+c.tag+'</span></div>'+
+        '<p class="card-desc">'+c.desc+'</p>'+
+        '<div class="row-between"><div><div class="stat-val up" id="pool-'+c.id+'-apr">-</div><div class="stat-label">APR</div></div><div><div class="stat-val" id="pool-'+c.id+'-tvl">-</div><div class="stat-label">TVL</div></div><div><div class="stat-val" style="font-size:16px" id="pool-'+c.id+'-fee7d">-</div><div class="stat-label">Fees 7d</div></div><div><div class="stat-val" style="font-size:16px" id="pool-'+c.id+'-vol">-</div><div class="stat-label">Vol 24h</div></div></div>'+
+        '<div class="note" id="pool-'+c.id+'-meta">Loading live data…</div>';
       ct.appendChild(a);
     });})();
     </script>
 
     <div class="table-wrap">
-      <div class="refraction"></div>
-      <table>
-        <thead>
-          <tr>
-            <th>Vault</th><th>Token</th><th>APY</th><th>TVL</th>
-            <th>Assets</th><th>Available networks</th><th>Supported apps</th>
-          </tr>
-        </thead>
+      <table class="tbl">
+        <thead><tr><th>Vault</th><th>Token</th><th class="num">APY</th><th class="num">TVL</th><th>Assets</th><th>Networks</th><th>Supported apps</th></tr></thead>
         <tbody id="vault-rows"></tbody>
-        <script>
-        (function(){var rows=[
-          {i:2,cls:'c-alpha',letter:'α',name:'MSTRx / USDC',cat:'Diversified Index',token:'MSTRX / USDC',pool:'DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX',dots:[{bg:'#3b82f6',c:'#fff',l:'A'},{bg:'#7c3aed',c:'#fff',l:'X'},{bg:'#0d9488',c:'#fff',l:'U'},{bg:'#16a34a',c:'#fff',l:'B'}],pill:'+1'},
-          {i:3,cls:'c-opal',letter:'◈',name:'CRCLx / USDC',cat:'Payment financing',token:'CRCLX / USDC',pool:'Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa',dots:[{bg:'#3b82f6',c:'#fff',l:'B'},{bg:'#eab308',c:'#000',l:'T'}]},
-          {i:4,cls:'c-basis',letter:'B',name:'SUI / USDC',cat:'Crypto Basis',token:'SUI / USDC',pool:'2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y',dots:[{bg:'#f97316',c:'#fff',l:'B'},{bg:'#0d9488',c:'#fff',l:'E'}]},
-          {i:5,cls:'c-treasury',letter:'T',name:'COINx / USDC',cat:'US Treasuries',token:'COINX / USDC',pool:'5pobXosbeGSCRG3HdaRiw2TaihDDQMXkHFVbUTF24weM',dots:[{bg:'#3b82f6',c:'#fff',l:'M'},{bg:'#16a34a',c:'#fff',l:'O'}]},
-          {i:6,cls:'c-wisdom',letter:'W',name:'NVDAx / USDC',cat:'Private Credit',token:'NVDAX / USDC',pool:'GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg',dots:[{bg:'#38bdf8',c:'#0c2233',l:'W'},{bg:'#eab308',c:'#000',l:'T'}]},
-          {i:7,cls:'c-credit',letter:'C',name:'AMZNx / USDC',cat:'Private Credit',token:'AMZNX / USDC',pool:'5bWgqeKbHpxVGxdxSEJ9FGjU8AyNhCMuGGhHFBoakQvj',dots:[{bg:'#f87171',c:'#2a1212',l:'C'},{bg:'#f97316',c:'#fff',l:'R'}]},
-          {i:8,cls:'c-falcon',letter:'X',name:'SOL / USD1',cat:'Prime Brokerage Lending',token:'SOL / USD1',pool:'DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT',dots:[{bg:'#1d4ed8',c:'#fff',l:'F'}]},
-          {i:9,cls:'c-acrdx',letter:'A',name:'WLFI / USDC',cat:'Private Credit',token:'WLFI / USDC',pool:'81sG64oGK7Z1nhwGRnTNCgJq2zHZL2J14uH29cokUUtn',dots:[{bg:'#4ade80',c:'#122212',l:'A'}]}
-        ];var tb=document.getElementById('vault-rows');rows.forEach(function(r){
-          var ds=r.dots.map(function(d){return '<div class="ad" style="background:'+d.bg+';color:'+d.c+';">'+d.l+'</div>';}).join('')+(r.pill?'<span class="count-pill">'+r.pill+'</span>':'');
-          var tr=document.createElement('tr');tr.setAttribute('data-pool-index',r.i);
-          if(r.pool){tr.style.cursor='pointer';tr.addEventListener('click',function(){location.href='/vault?pool='+r.pool;});}
-          tr.innerHTML='<td><div class="row-flex"><div class="row-logo '+r.cls+'">'+r.letter+'</div><div><div class="rv-name" id="row-'+r.i+'-name">'+r.name+'</div><div class="rv-cat">'+r.cat+'</div></div></div></td><td><span class="token-badge" id="row-'+r.i+'-token">'+r.token+'</span></td><td><span class="apy-plain" id="row-'+r.i+'-apy">-</span></td><td class="tvl-val" id="row-'+r.i+'-tvl">-</td><td><div class="asset-dots">'+ds+'</div></td><td><div class="nets"><div class="nd nd-pu">S</div></div></td><td><div class="nets"><div class="nd nd-gr">☁</div></div></td>';
-          tb.appendChild(tr);
-        });})();
-        </script>
       </table>
+      <script>
+      (function(){var rows=[
+        {i:2,name:'MSTRx / USDC',cat:'Diversified Index',token:'MSTRX / USDC',f:'stocks',pool:'DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX'},
+        {i:3,name:'CRCLx / USDC',cat:'Payment financing',token:'CRCLX / USDC',f:'stocks',pool:'Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa'},
+        {i:4,name:'SUI / USDC',cat:'Crypto Basis',token:'SUI / USDC',f:'crypto',pool:'2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y'},
+        {i:5,name:'COINx / USDC',cat:'US Treasuries',token:'COINX / USDC',f:'stocks',pool:'5pobXosbeGSCRG3HdaRiw2TaihDDQMXkHFVbUTF24weM'},
+        {i:6,name:'NVDAx / USDC',cat:'Private Credit',token:'NVDAX / USDC',f:'stocks',pool:'GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg'},
+        {i:7,name:'AMZNx / USDC',cat:'Private Credit',token:'AMZNX / USDC',f:'stocks',pool:'5bWgqeKbHpxVGxdxSEJ9FGjU8AyNhCMuGGhHFBoakQvj'},
+        {i:8,name:'SOL / USD1',cat:'Prime Brokerage Lending',token:'SOL / USD1',f:'lending',pool:'DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT'},
+        {i:9,name:'WLFI / USDC',cat:'Private Credit',token:'WLFI / USDC',f:'crypto',pool:'81sG64oGK7Z1nhwGRnTNCgJq2zHZL2J14uH29cokUUtn'}
+      ];var tb=document.getElementById('vault-rows');rows.forEach(function(r){
+        var tr=document.createElement('tr');tr.setAttribute('data-pool-index',r.i);tr.setAttribute('data-f',r.f);
+        if(r.pool){tr.className='click';tr.addEventListener('click',function(){location.href='/vault?pool='+r.pool;});}
+        tr.innerHTML='<td><div class="contract-cell">'+DZ.pair(r.name.split(' / ')[0],r.name.split(' / ')[1])+'<div><div class="primary" id="row-'+r.i+'-name">'+r.name+'</div><div class="cell-sub">'+r.cat+'</div></div></div></td>'+
+          '<td><span class="tag tag-neutral mono" id="row-'+r.i+'-token">'+r.token+'</span></td>'+
+          '<td class="num primary" id="row-'+r.i+'-apy">-</td>'+
+          '<td class="num mono" id="row-'+r.i+'-tvl">-</td>'+
+          '<td><span class="badge-stack">'+r.name.split(' / ').map(function(t){return DZ.badge(t);}).join('')+'</span></td>'+
+          '<td><span class="badge-stack"><span class="asset-badge"><img src="/assets/chains/solana.png" alt="Solana" onerror="this.parentNode.textContent=\'S\'"></span></span></td>'+
+          '<td><span class="badge-stack"><span class="asset-badge" style="background:#3fd68c">B</span><span class="asset-badge" style="background:#eda23c">J</span></span> <span class="muted small">Byreal · Jupiter</span></td>';
+        tb.appendChild(tr);
+      });})();
+      /* Asset-class filter (prototype pills) */
+      (function(){var bar=document.getElementById('vault-filter');bar.addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;
+        bar.querySelectorAll('.pill').forEach(function(x){x.classList.toggle('active',x===b);});var f=b.getAttribute('data-f');
+        document.querySelectorAll('#vault-rows tr, #featured-cards > a').forEach(function(el){var c=' '+(el.getAttribute('data-f')||'')+' ';el.style.display=(f==='all'||c.indexOf(' '+f+' ')>=0)?'':'none';});});})();
+      </script>
     </div>
-
-    <div style="margin-top:56px; padding-top:48px; border-top:1px solid rgba(255,255,255,0.05);">
-      <h2 class="text-3xl font-semibold mb-3" style="color:#e8e8e8;">Private vaults</h2>
-      <p style="font-size:13px; color:#555; line-height:1.7; max-width:560px; margin-bottom:20px;">
-        Private investment strategies backed by large institutions and built on Cain.
-        Reach out to us on <a href="https://discord.gg/k8STqQgFuM" style="color:#aaa; text-decoration:underline; text-decoration-color:#333; transition:text-decoration-color 0.15s;" onmouseover="this.style.textDecorationColor='#aaa'" onmouseout="this.style.textDecorationColor='#333'">Discord</a> or <a href="https://x.com/CainFinance" style="color:#aaa; text-decoration:underline; text-decoration-color:#333;" onmouseover="this.style.textDecorationColor='#aaa'" onmouseout="this.style.textDecorationColor='#333'">X</a> to work with us on creating a new vault.
-      </p>
-      <div style="margin-top:16px; padding:32px; text-align:center; color:#555; font-size:14px; border:1px solid rgba(255,255,255,0.05); border-radius:12px;">
-        No vaults yet
-      </div>
-    </div>
-
   </section>
+
+  <!-- Private vaults -->
+  <section class="card">
+    <div class="card-header" style="margin-bottom:8px"><h2 class="card-title">Private vaults</h2><span class="tag tag-neutral">Institutional</span></div>
+    <p class="card-desc" style="max-width:560px">Private investment strategies backed by large institutions and built on Cain. Reach out on <a class="link" href="https://discord.gg/k8STqQgFuM">Discord</a> or <a class="link" href="https://x.com/CainFinance">X</a> to work with us on a new vault.</p>
+    <div class="empty" style="border:1px dashed #222;border-radius:12px;margin-top:16px">No private vaults yet</div>
+  </section>
+</div>
 </main>
+<script>
+  /* Step 1 of the checklist follows the real wallet connection. */
+  (function(){function set(on){var s=document.getElementById('earning-step-1');s.classList.toggle('done',on);s.querySelector('.step-n').textContent=on?'✓':'1';
+    document.getElementById('earning-bar').style.width=on?'33%':'0%';document.getElementById('earning-count').textContent=(on?1:0)+'/3 completed';}
+    window.addEventListener('cain:connected',function(){set(true);});window.addEventListener('cain:disconnected',function(){set(false);});if(window.cainWallet&&window.cainWallet.ready)set(true);})();
+  /* Mirror the live balance figures into the balance card (prototype layout shows them twice). */
+  (function(){function link(src,dst){var s=document.getElementById(src),d=document.getElementById(dst);if(!s||!d)return;var f=function(){d.textContent=s.textContent;};f();new MutationObserver(f).observe(s,{childList:true,characterData:true,subtree:true});}
+    link('hero-balance','balance-mirror');link('available-balance','available-mirror');})();
+</script>
 </div>
 
 <script>
@@ -1468,9 +1296,8 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
  *
  * What is read where
  *   price / mcap / curve progress  pump.fun bonding-curve account (exact)
- *   Fees Earnt                     creator fee vault balance + every claim the
- *                                  creator has made (scanned from its own
- *                                  transactions, cached in this browser)
+ *   Fees Earnt                     the creator fee recorded in every $CAIN trade
+ *                                  since launch (cached in this browser)
  *   dev holding / buys / sells     dev wallet token account + same scan
  *
  * Fills any element carrying data-ct / data-ct-* attributes on the page.
@@ -1691,7 +1518,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
               return chain;
             }
             if (!chain.lastSig || c.complete) return chain;
-            return rpc('getTransaction', [chain.lastSig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]).then(function (tx) {
+            return rpc('getTransaction', [chain.lastSig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]).then(function (tx) {
               var d = lamportDelta(tx, curve);
               if (d) chain.lastTrade = { side: d > 0 ? 'buy' : 'sell', sol: Math.abs(d) / LAMPORTS, at: (chain.lastSig.blockTime || 0) * 1000, signature: chain.lastSig.signature };
               return chain;
@@ -1726,50 +1553,111 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     });
   }
 
-  /* Claims and dev buys/sells. Fee claims are signed by the coin's creator,
-     so scanning the creator's (and the dev wallet's) own transactions is a
-     short list - not every trade. Progress is cached in this browser. */
-  function scanKey() { return 'cain_ct_scan_v1:' + CFG.mint; }
-  function scanWallets() {
-    if (!S.addr || !S.addr.vault) return Promise.resolve();
-    var st = lsGet(scanKey()) || { cursors: {}, claimed: 0, bought: 0, sold: 0, sells: 0 };
-    if (st.creator && st.creator !== S.addr.creator) st = { cursors: {}, claimed: 0, bought: 0, sold: 0, sells: 0 };
-    st.creator = S.addr.creator;
-    var since = S.jup && S.jup.createdAt ? Date.parse(S.jup.createdAt) / 1000 - 3600 : 0;
-    var wallets = S.addr.creator === CFG.dev ? [CFG.dev] : [S.addr.creator, CFG.dev];
-    var chain = Promise.resolve(), okAll = true;
-    wallets.forEach(function (w) {
-      chain = chain.then(function () {
-        var opts = { limit: 1000 };
-        if (st.cursors[w]) opts.until = st.cursors[w];
-        return rpc('getSignaturesForAddress', [w, opts]).then(function (sigs) {
-          sigs = (sigs || []).filter(function (s) { return !s.err && (!since || !s.blockTime || s.blockTime >= since); }).reverse();
-          var batch = sigs.slice(0, SCAN_TX_PER_RUN);
-          return pool(batch, 3, function (s) {
-            return rpc('getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
-          }).then(function (txs) {
-            for (var i = 0; i < batch.length; i++) {
-              var tx = txs[i];
-              if (tx === false) break;         /* request failed: stop here and retry next time */
-              if (tx && tx.meta && !tx.meta.err) {
-                var dv = lamportDelta(tx, S.addr.vault);
-                if (dv < 0) st.claimed += -dv;
-                var dw = tokenDelta(tx, S.addr.ammAuth, WSOL);
-                if (dw < 0) st.claimed += -dw;
-                if (w === CFG.dev) {
-                  var dd = tokenDelta(tx, CFG.dev, CFG.mint);
-                  if (dd > 0) st.bought += dd;
-                  if (dd < 0) { st.sold += -dd; st.sells += 1; }
-                }
-              }
-              st.cursors[w] = batch[i].signature;
-            }
-            st.complete = sigs.length <= SCAN_TX_PER_RUN;
-          });
-        }).catch(function () { okAll = false; /* method unavailable / rate-limited: keep what we have */ });
+  /* Fees and dev trades, all time.
+     Fees Earnt adds up the creator fee pump.fun records in every $CAIN trade.
+     The creator fee vault can't be used for this: it is shared by every coin
+     the dev wallet launched. START holds the totals up to its two signatures;
+     the browser adds whatever happened since and caches it.
+     Many public RPC nodes only keep about two days of history and answer with
+     a short list or nothing, so a list only counts once it reaches the last
+     transaction already added, and an empty answer is asked again. */
+  var START = {
+    trade: '41DRp1eYvEbkSLFJfbBuSa73mh4WANJoJr6FXbvdcvcHuxSJMUd3NbFMx48qmnQ7nHdvXxEeMPSWCJieANskXa5U', fees: 1191454202, claimSlot: 477016168,
+    dev: '4wrkKgtX5eMxX1egRBPJA2c3khdjr6RSpWrZgph7avcrZga99yybvoiEtrLMeCp42SdMo3RYRhjkxVabVgTMgacY', bought: 5272727232064, sold: 0, sells: 0
+  };
+  var TRADE_EVENT = [189, 219, 127, 211, 78, 230, 97, 238];
+  function scanKey() { return 'cain_ct_scan_v2:' + CFG.mint; }
+  function freshScan() {
+    return { start: START.trade, trade: START.trade, dev: START.dev, fees: START.fees, open: [], claimSlot: START.claimSlot,
+      bought: START.bought, sold: START.sold, sells: START.sells };
+  }
+  function loadScan() {
+    var st = lsGet(scanKey());
+    return st && st.start === START.trade && Array.isArray(st.open) ? st : freshScan();
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function again(fn, tries) {      /* fn resolves to null when this node couldn't answer */
+    return fn().catch(function () { return null; }).then(function (v) {
+      if (v != null) return v;
+      if (tries <= 1) throw new Error('no answer');
+      return wait(700).then(function () { return again(fn, tries - 1); });
+    });
+  }
+  /* Successful transactions after `last`, oldest first. */
+  function sigsSince(addr, last) {
+    function page(before, got) {
+      var limit = before ? 1000 : 100, opts = { limit: limit }, end = -1;
+      if (before) opts.before = before;
+      return again(function () {
+        return rpc('getSignaturesForAddress', [addr, opts]).then(function (s) {
+          s = s || [];
+          end = s.map(function (x) { return x.signature; }).indexOf(last);
+          return end >= 0 || s.length === limit ? s : null;      /* ended before `last`: a node without the history */
+        });
+      }, 10).then(function (s) {
+        if (end >= 0) return got.concat(s.slice(0, end)).filter(function (x) { return !x.err; }).reverse();
+        if (got.length > 20000) throw new Error('too far back');
+        return page(s[s.length - 1].signature, got.concat(s));
+      });
+    }
+    return page(null, []);
+  }
+  function getTx(sig) {
+    return again(function () { return rpc('getTransaction', [sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]); }, 14);
+  }
+  function b58bytes(s) {
+    var n = 0n, out = [];
+    for (var i = 0; i < s.length; i++) n = n * 58n + BigInt(B58.indexOf(s[i]));
+    var h = n.toString(16);
+    if (h.length % 2) h = '0' + h;
+    for (var j = 0; j < h.length; j += 2) out.push(parseInt(h.substr(j, 2), 16));
+    return new Uint8Array(out);
+  }
+  /* Creator fee (lamports) of the $CAIN trades inside one transaction. */
+  function creatorFee(tx) {
+    var sum = 0;
+    ((tx.meta && tx.meta.innerInstructions) || []).forEach(function (g) {
+      g.instructions.forEach(function (ix) {
+        if (ix.programId !== PUMP || !ix.data || ix.data.length < 250) return;
+        var b = b58bytes(ix.data);
+        if (b.length < 233 || TRADE_EVENT.some(function (v, i) { return b[8 + i] !== v; })) return;
+        if (b58encode(b.slice(16, 48)) === CFG.mint) sum += Number(u64(b, 225));
       });
     });
-    return chain.then(function () { st.at = Date.now(); if (okAll) st.okAt = st.at; S.scan = st; lsSet(scanKey(), st); });
+    return sum;
+  }
+  function follow(st, field, addr, add) {
+    return sigsSince(addr, st[field]).then(function (sigs) {
+      var batch = sigs.slice(0, SCAN_TX_PER_RUN);
+      return pool(batch, 3, function (s) { return getTx(s.signature); }).then(function (txs) {
+        for (var i = 0; i < batch.length; i++) {
+          if (!txs[i]) break;                  /* not answered: continue from here next time */
+          if (txs[i].meta && !txs[i].meta.err) add(txs[i]);
+          st[field] = batch[i].signature;
+        }
+      });
+    }).catch(function () { /* keep the last total, try again next run */ });
+  }
+  function scanWallets() {
+    if (!S.addr || !S.addr.vault) return Promise.resolve();
+    var st = loadScan();
+    return follow(st, 'trade', S.addr.curve, function (tx) {
+      var f = creatorFee(tx);
+      if (f) { st.fees += f; st.open.push([tx.slot, f]); }
+    }).then(function () {
+      return follow(st, 'dev', CFG.dev, function (tx) {
+        if (lamportDelta(tx, S.addr.vault) < 0) st.claimSlot = Math.max(st.claimSlot, tx.slot);
+        var dd = tokenDelta(tx, CFG.dev, CFG.mint), keys = keysOf(tx);
+        var trade = keys.indexOf(S.addr.curve) >= 0 || keys.indexOf(PUMP_AMM) >= 0;   /* airdrops and transfers aren't buys or sells */
+        if (trade && dd > 0) st.bought += dd;
+        if (trade && dd < 0) { st.sold += -dd; st.sells += 1; }
+      });
+    }).then(function () {
+      st.open = st.open.filter(function (o) { return o[0] > st.claimSlot; });
+      st.at = Date.now();
+      S.scan = st;
+      lsSet(scanKey(), st);
+    });
   }
 
   /* GeckoTerminal: one pool lookup, then candles on demand. */
@@ -1822,12 +1710,15 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       priceSol = isNum(solUsd) ? priceUsd / solUsd : null;
     }
     var supply = c ? c.supply : (S.jup && S.jup.totalSupply) || 1e9;
-    var scanOk = !!(S.scan && S.scan.okAt);   /* only trust claims / dev totals once a scan has succeeded */
-    var claimed = scanOk ? S.scan.claimed : 0;
-    var unclaimed = S.chain ? S.chain.unclaimedLamports : null;
-    var feesSol = 1.24;
+    var scan = S.scan, graduated = !!(c && c.complete);
+    /* PumpSwap trades aren't added up here yet: after graduation show a dash, not a total that stopped growing */
+    var fees = scan && !graduated ? scan.fees : null;
+    var unclaimed = fees == null ? null : scan.open.reduce(function (v, o) { return v + o[1]; }, 0);
+    var feesSol = fees == null ? null : fees / LAMPORTS;
     var st24 = S.jup && S.jup.stats24h;
     var vol24 = st24 ? (Number(st24.buyVolume) || 0) + (Number(st24.sellVolume) || 0) : null;
+    /* Jupiter omits 24h stats for quiet tokens: add up the candles instead */
+    if (vol24 == null && S.hist24) vol24 = S.hist24.reduce(function (v, k) { return k.t >= Date.now() - 864e5 && isNum(k.v) ? v + k.v : v; }, 0);
     var change = st24 && isNum(st24.priceChange) ? st24.priceChange : null;
     if (change == null && S.hist24 && S.hist24.length > 1 && isNum(priceUsd)) change = (priceUsd / S.hist24[0].o - 1) * 100;
     var mcapUsd = isNum(priceUsd) ? priceUsd * supply : null;
@@ -1837,16 +1728,16 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       priceSol: priceSol, priceUsd: priceUsd, change: change, supply: supply,
       mcapUsd: mcapUsd, athUsd: ath, athAt: ath === S.athUsd ? S.athAt : Date.now(),
       feesSol: feesSol, feesUsd: isNum(feesSol) && isNum(solUsd) ? feesSol * solUsd : null,
-      claimedSol: scanOk ? claimed / LAMPORTS : null, unclaimedSol: unclaimed == null ? null : unclaimed / LAMPORTS,
+      claimedSol: fees == null ? null : (fees - unclaimed) / LAMPORTS, unclaimedSol: unclaimed == null ? null : unclaimed / LAMPORTS,
       fees24Sol: isNum(vol24) && isNum(solUsd) && solUsd > 0 ? (vol24 * FEE_RATE) / solUsd : null,
       fees24Usd: isNum(vol24) ? vol24 * FEE_RATE : null,
       vol24: vol24, buys: st24 ? st24.numBuys : null, sells: st24 ? st24.numSells : null,
       holders: S.jup && isNum(S.jup.holderCount) ? S.jup.holderCount : null,
       top10: S.jup && S.jup.audit && isNum(S.jup.audit.topHoldersPercentage) ? S.jup.audit.topHoldersPercentage : null,
       devBal: devBal, devPct: isNum(devBal) && supply ? (devBal / supply) * 100 : null,
-      devBought: scanOk ? S.scan.bought / Math.pow(10, DECIMALS) : null,
-      devSold: scanOk ? S.scan.sold / Math.pow(10, DECIMALS) : null,
-      devSells: scanOk ? S.scan.sells : null,
+      devBought: scan ? S.scan.bought / Math.pow(10, DECIMALS) : null,
+      devSold: scan ? S.scan.sold / Math.pow(10, DECIMALS) : null,
+      devSells: scan ? S.scan.sells : null,
       progress: c ? (c.complete ? 100 : Math.max(0, Math.min(100, (1 - c.rTok / INITIAL_REAL_TOKENS) * 100))) : null,
       complete: c ? c.complete : false,
       lastTrade: S.chain ? S.chain.lastTrade : null
@@ -1870,7 +1761,9 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     if (v === 0) return (pre || '') + '0';
     return (pre || '') + v.toFixed(Math.min(12, Math.max(4, Math.ceil(-Math.log10(v)) + 3)));
   }
-  function sol(v, dp) { return isNum(v) ? fx(v, dp == null ? 3 : dp) + ' SOL' : ' - '; }
+  /* Amounts under 0.01 SOL get enough decimals to show a figure instead of 0.000 */
+  function solDp(v) { var a = Math.abs(v); return a > 0 && a < 0.01 ? Math.min(9, Math.ceil(-Math.log10(a)) + 1) : 3; }
+  function sol(v, dp) { return isNum(v) ? fx(v, dp == null ? solDp(v) : dp) + ' SOL' : ' - '; }
   function int(v) { return isNum(v) ? Math.round(v).toLocaleString('en-US') : ' - '; }
   function kfmt(v) {
     if (!isNum(v)) return ' - ';
@@ -1935,7 +1828,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       holders: int(n.holders),
       top10: pct(n.top10),
 
-      feesSol: isNum(n.feesSol) ? fx(n.feesSol, 3) : ' - ',
+      feesSol: isNum(n.feesSol) ? fx(n.feesSol, solDp(n.feesSol)) : ' - ',
       feesSolUnit: sol(n.feesSol),
       feesUsdApprox: isNum(n.feesUsd) ? '≈ ' + usd(n.feesUsd) : '',
       fees24hLine: isNum(n.fees24Sol) ? '≈ +' + sol(n.fees24Sol) + ' in the last 24h' : '',
@@ -2002,6 +1895,16 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
   /* ── Sparkline (24h price) ──────────────────────────────────────────── */
   function drawSparks() {
     var pts = (S.hist24 || []).filter(function (k) { return isNum(k.c); });
+    each('[data-ct-area]', function (el) {
+      if (!window.DZ) return;
+      var big = el.hasAttribute('data-axis');
+      if (pts.length < 2) { if (big) DZ.ghost(el, 'The 24h price line appears after a few trades.', 1); else el.innerHTML = ''; return; }
+      /* Trades are sparse, so the price holds level until the next one (step line). */
+      el.classList.remove('dz-ghost');
+      var line = pts.map(function (k) { return { t: k.t, v: k.c }; }), cur = numbers().priceUsd;
+      if (isNum(cur)) line.push({ t: Date.now(), v: cur });   /* ends on the live price shown beside it */
+      DZ.area(el, line, { h: +el.getAttribute('data-h') || 56, step: pts.length < 40, axis: big, to: Date.now(), fmt: function (v) { return tiny(v, '$'); } });
+    });
     each('svg[data-ct-spark]', function (svg) {
       var vb = (svg.getAttribute('viewBox') || '0 0 300 56').split(/\s+/).map(Number), w = vb[2], h = vb[3];
       if (pts.length < 2) { svg.innerHTML = ''; svg.classList.add('ct-empty'); return; }
@@ -2152,8 +2055,10 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     if (document.hidden) return Promise.resolve();
     return loadChain().then(render);
   }
+  var slowAt = 0;
   function slow() {
     if (document.hidden) return Promise.resolve();
+    slowAt = Date.now();
     return Promise.all([loadJupiter(), loadSolUsd(), loadHistory()])
       .then(scanWallets).then(render, render);
   }
@@ -2161,7 +2066,8 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
   function boot() {
     if (!document.querySelector('[data-ct],[data-ct-status],[data-ct-feeschart]')) return;
     if (!window.crypto || !crypto.subtle || typeof BigInt === 'undefined') return;   /* very old browsers: leave the dashes */
-    S.scan = lsGet(scanKey());
+    S.scan = loadScan();
+    try { localStorage.removeItem('cain_ct_scan_v1:' + CFG.mint); } catch (e) { /* private mode */ }
     wireCopy();
     each('[data-ct-feeschart]', function (el) { charts.push(new FeesChart(el)); });
     render();
@@ -2169,7 +2075,9 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     setInterval(fast, FAST_MS);
     setInterval(slow, SLOW_MS);
     setInterval(render, 5000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) fast(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) return;
+      fast().then(function () { if (Date.now() - slowAt >= SLOW_MS) return slow(); });   /* opened or left in a background tab */
+    });
   }
 
   window.CainToken = { config: CFG, view: view, refresh: function () { return fast().then(slow); } };

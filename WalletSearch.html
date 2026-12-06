@@ -55,6 +55,9 @@
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-app h-full font-sans">
 <div class="app-shell">
@@ -62,189 +65,70 @@
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
-<main class="cain-main dot-grid">
+<main class="cain-main" style="overflow-y:auto">
+<div class="dz workspace" id="wallet-page">
 
-  <header class="cain-topbar">
-    <div style="flex:1;"><span class="src-tag" id="scan-meta">-</span></div>
-    <div class="cain-topbar-actions">
-      <div class="cain-divider"></div>
-      <div style="position:relative;"><div id="cain-wallet-root"></div></div>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div><div id="cain-wallet-root"></div></div>
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Wallet <em>search</em></h1>
+      <p class="page-sub">Balances, tokens, Cain LP positions and Polymarket history: one batched lookup per address.</p>
     </div>
-  </header>
-
-  <div class="cain-scroll">
-    <div class="cain-content">
-
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">User Wallet Search</h2>
-          <p class="page-sub">Balances, tokens, Cain LP positions and Polymarket history - one batched lookup per address.</p>
-        </div>
-      </div>
-
-      <!-- ═══ SEARCH ═══ -->
-      <div class="search-hero">
-        <div class="search-row">
-          <div class="cain-field cain-field-lg" id="addr-field">
-            <span class="cain-field-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-            </span>
-            <input class="cain-field-input" id="addr" type="text" spellcheck="false" autocomplete="off"
-                   autocapitalize="off" aria-label="Wallet address"
-                   placeholder="Solana address, or 0x… Polygon address">
-            <span class="cain-field-tail">
-              <span class="cain-field-chip" id="chain-chip" style="display:none;"></span>
-              <button class="cain-field-btn" id="addr-clear" type="button" aria-label="Clear address">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" stroke-width="2.5"/></svg>
-              </button>
-              <span class="cain-field-kbd"><kbd id="kbd-mod">⌘</kbd><kbd>K</kbd></span>
-            </span>
-          </div>
-          <button class="btn btn-primary" id="go-btn">Search</button>
-          <button class="btn" id="paste-btn">Paste</button>
-          <button class="btn hidden" id="mine-btn">Use my wallet</button>
-        </div>
-        <div class="cain-field-hint" id="addr-hint"></div>
-        <div class="chip-row">
-          <span class="src-tag" style="margin-right:4px;">Try:</span>
-          <button class="chip" data-addr="0x2a2c53bd278c04da9962fcf96490e17f3dfb9bc1">Top Polymarket wallet</button>
-          <button class="chip" data-addr="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9">Sample Solana wallet</button>
-        </div>
-      </div>
-
-      <div id="err" class="err-banner hidden"></div>
-
-      <!-- ═══ EMPTY STATE ═══ -->
-      <div id="empty" class="state" style="padding:70px 20px;">
-        Enter a wallet address to scan it.
-      </div>
-
-      <!-- ═══ RESULTS ═══ -->
-      <div id="results" class="hidden">
-
-        <div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
-          <div style="min-width:0;">
-            <div class="stat-label">Scanned address</div>
-            <div class="addr-mono" id="r-addr">-</div>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span class="pill pill-gray" id="r-kind">-</span>
-            <a class="btn" id="r-explorer" target="_blank" rel="noopener" style="padding:7px 14px;font-size:12px;">Explorer</a>
-          </div>
-        </div>
-
-        <!-- Overview tiles -->
-        <div class="card-grid grid-4" style="margin-top:14px;">
-          <div class="card">
-            <div class="stat-label">SOL balance</div>
-            <div class="stat-value num" id="t-sol">-</div>
-            <div class="stat-sub" id="t-sol-usd">-</div>
-          </div>
-          <div class="card">
-            <div class="stat-label">Stablecoins</div>
-            <div class="stat-value num" id="t-stable">-</div>
-            <div class="stat-sub">USDC · USDT · USDH · USDS</div>
-          </div>
-          <div class="card">
-            <div class="stat-label">Tokens held</div>
-            <div class="stat-value num" id="t-tokens">-</div>
-            <div class="stat-sub">Non-zero balances</div>
-          </div>
-          <div class="card">
-            <div class="stat-label">Gold (PAXG)</div>
-            <div class="stat-value num" id="t-gold">-</div>
-            <div class="stat-sub" id="t-gold-chg">Market context · proxy</div>
-          </div>
-        </div>
-
-        <!-- Capital flow -->
-        <div class="section-label">Capital flow</div>
-        <div class="card">
-          <div class="sankey-box"><svg id="sankey" preserveAspectRatio="xMidYMid meet"></svg></div>
-          <div class="stat-sub" id="sankey-note" style="text-align:center;">-</div>
-        </div>
-
-        <!-- Token holdings -->
-        <div class="section-label">Token holdings</div>
-        <div class="table-wrap">
-          <div class="table-scroll">
-            <table class="cain-table">
-              <thead><tr><th>Token</th><th class="t-right">Amount</th><th>Mint</th></tr></thead>
-              <tbody id="token-body"><tr><td colspan="3" class="state">-</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Cain LP positions -->
-        <div class="section-label">Cain LP positions <span class="src-tag">· Byreal CLMM</span></div>
-        <div class="table-wrap">
-          <div class="table-scroll">
-            <table class="cain-table">
-              <thead><tr><th>Pool</th><th class="t-right">Liquidity</th><th class="t-right">Range</th><th class="t-right">Status</th></tr></thead>
-              <tbody id="lp-body"><tr><td colspan="4" class="state">-</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Polymarket -->
-        <div class="section-label">Polymarket activity</div>
-        <div class="table-wrap">
-          <div class="table-scroll">
-            <table class="cain-table">
-              <thead><tr><th>Time</th><th>Type</th><th>Market</th><th class="t-right">Size</th><th class="t-right">Value</th></tr></thead>
-              <tbody id="pm-body"><tr><td colspan="5" class="state">-</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="info-note">
-        <span>One search issues four requests total - a single batched Solana RPC call, one token-metadata lookup, one Byreal call and one Polymarket call - and the whole result is cached, so repeating a search costs no network. Read-only: no transaction is ever constructed here.</span>
-      </div>
-
-
-      <!-- Static nav: real links in the served HTML so crawlers can follow them
-           without executing /js/sidebar.js. -->
-      <footer class="site-footer">
-        <div class="site-footer-cols">
-          <div>
-            <h4>Product</h4>
-            <a href="/">Earn</a>
-            <a href="/Swap">Swap</a>
-            <a href="/Lending">Lending</a>
-            <a href="/Portfolio">Portfolio</a>
-          </div>
-          <div>
-            <h4>Vaults</h4>
-            <a href="/sp500lp">S&amp;P 500 LP</a>
-            <a href="/solusdcvault">SOL / USDC</a>
-            <a href="/YieldLeaderboard">Yield Leaderboard</a>
-            <a href="/MarketInfo">Market Info</a>
-          </div>
-          <div>
-            <h4>Explore</h4>
-            <a href="/WalletSearch">Wallet Search</a>
-            <a href="/Tokenomics">CAIN Token</a>
-            <a href="/blog">Blog</a>
-            <a href="/shop">Shop</a>
-          </div>
-          <div>
-            <h4>Legal</h4>
-            <a href="/termsofservice">Terms of Service</a>
-            <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-            <a href="/Earnterms">Earn Terms</a>
-            <a href="/BorrowTerms">Borrow Terms</a>
-          </div>
-        </div>
-        <div class="site-footer-base">
-          <span>Cain Finance - LP yield aggregator on Solana.</span>
-          <a href="/faucet" style="display:inline;">Faucet</a>
-        </div>
-      </footer>
-
-    </div>
+    <span class="muted small" id="scan-meta"></span>
   </div>
+
+  <section class="card">
+    <div class="dz-search">
+      <div class="dz-field lg" id="addr-field"><svg class="dz-fi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Wallet address" placeholder="Solana or 0x… Polygon address"><span id="chain-chip" style="display:none"></span><button id="addr-clear" type="button" aria-label="Clear address"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="dz-kbd"><kbd id="kbd-mod">⌘</kbd><kbd>K</kbd></span></div>
+      <button class="btn btn-primary btn-lg" id="go-btn">Search</button>
+    </div>
+    <div class="cain-field-hint" id="addr-hint"></div>
+    <div class="row wrap" style="margin-top:14px;gap:8px"><button class="pill sm" id="paste-btn">Paste</button><button class="pill sm hidden" id="mine-btn">Use my wallet</button><span class="muted small" style="margin-left:6px">Try:</span><button class="pill sm chip" data-addr="0x2a2c53bd278c04da9962fcf96490e17f3dfb9bc1">Top Polymarket wallet</button><button class="pill sm chip" data-addr="5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9">Sample Solana wallet</button></div>
+  </section>
+
+  <div id="err" class="err-banner hidden" role="alert"></div>
+
+  <section id="empty" class="card empty" style="padding:72px 20px"><div class="card-title">No wallet scanned yet</div>Enter an address above to see its balances, tokens and positions.</section>
+
+  <div id="results" class="hidden">
+    <section class="card">
+      <div class="row-between wrap" style="gap:14px">
+        <div style="min-width:0"><div class="muted small" style="margin-bottom:4px">Scanned address</div><div class="mono white" id="r-addr" style="word-break:break-all">-</div></div>
+        <div class="row"><span class="tag tag-neutral" id="r-kind">-</span><a class="pill sm" id="r-explorer" target="_blank" rel="noopener">Explorer ↗</a></div>
+      </div>
+    </section>
+
+    <section class="card kpi-grid c4">
+      <div class="kpi-cell"><span class="kpi-label">SOL balance</span><span class="kpi-value" id="t-sol">-</span><span class="kpi-sub" id="t-sol-usd">-</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Stablecoins</span><span class="kpi-value" id="t-stable">-</span><span class="kpi-sub">USDC · USDT · USDH · USDS</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Tokens held</span><span class="kpi-value" id="t-tokens">-</span><span class="kpi-sub">Non-zero balances</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Gold (PAXG)</span><span class="kpi-value" id="t-gold">-</span><span class="kpi-sub" id="t-gold-chg">Market context · proxy</span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Capital flow</span></div><span class="muted small" id="sankey-note">-</span></div>
+      <div class="sankey-box"><svg id="sankey" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Token holdings</span></div></div>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Token</th><th class="num">Amount</th><th class="num">Mint</th></tr></thead><tbody id="token-body"><tr><td colspan="3" class="state">-</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Cain LP positions</span><span class="muted">· Byreal CLMM</span></div></div>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Pool</th><th class="num">Liquidity</th><th class="num">Range</th><th class="num">Status</th></tr></thead><tbody id="lp-body"><tr><td colspan="4" class="state">-</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Polymarket activity</span></div></div>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Market</th><th>Type</th><th class="num">Size</th><th class="num">Value</th><th class="num">Time</th></tr></thead><tbody id="pm-body"><tr><td colspan="5" class="state">-</td></tr></tbody></table></div>
+    </section>
+  </div>
+  <p class="note">One search issues four requests total: a single batched Solana RPC call, one token-metadata lookup, one Byreal call and one Polymarket call, and the whole result is cached, so repeating a search costs no network. Read-only: no transaction is ever constructed here.</p>
+</div>
 </main>
 </div>
 
@@ -359,7 +243,7 @@
       p.setAttribute('d',
         'M' + x0 + ',' + sy + ' C' + mx + ',' + sy + ' ' + mx + ',' + ty + ' ' + x1 + ',' + ty +
         ' L' + x1 + ',' + (ty + lh) + ' C' + mx + ',' + (ty + lh) + ' ' + mx + ',' + (sy + lh) + ' ' + x0 + ',' + (sy + lh) + ' Z');
-      p.setAttribute('fill', l.color || 'rgba(201,184,122,0.22)');
+      p.setAttribute('fill', l.color || 'rgba(230,230,230,0.09)');
       g.appendChild(p);
     });
 
@@ -367,7 +251,7 @@
       var r = document.createElementNS(NS, 'rect');
       r.setAttribute('x', n.x); r.setAttribute('y', n.y);
       r.setAttribute('width', nodeW); r.setAttribute('height', n.h);
-      r.setAttribute('rx', 3); r.setAttribute('fill', n.color || '#c9b87a');
+      r.setAttribute('rx', 3); r.setAttribute('fill', n.color || '#e6e6e6');
       g.appendChild(r);
 
       var onLeft = n.col === 0;
@@ -403,16 +287,16 @@
 
       if (!top.length) return null;
 
-      var nodes = [{ label: short(data.address), col: 0, color: '#c9b87a' }];
+      var nodes = [{ label: short(data.address), col: 0, color: '#e6e6e6' }];
       var links = [];
-      var iIn = nodes.push({ label: 'Deployed', col: 2, color: '#3d7fd6' }) - 1;
-      var iOut = nodes.push({ label: 'Realised', col: 2, color: '#00c47f' }) - 1;
+      var iIn = nodes.push({ label: 'Deployed', col: 2, color: '#3779ed' }) - 1;
+      var iOut = nodes.push({ label: 'Realised', col: 2, color: '#0a9353' }) - 1;
 
       top.forEach(function (m) {
-        var mi = nodes.push({ label: m.k, col: 1, color: '#6b6b6b' }) - 1;
-        links.push({ source: 0, target: mi, value: m.v, color: 'rgba(201,184,122,0.20)' });
-        if (m.d.buy)  links.push({ source: mi, target: iIn,  value: m.d.buy,  color: 'rgba(61,127,214,0.28)' });
-        if (m.d.sell) links.push({ source: mi, target: iOut, value: m.d.sell, color: 'rgba(0,196,127,0.28)' });
+        var mi = nodes.push({ label: m.k, col: 1, color: '#4a494e' }) - 1;
+        links.push({ source: 0, target: mi, value: m.v, color: 'rgba(230,230,230,0.09)' });
+        if (m.d.buy)  links.push({ source: mi, target: iIn,  value: m.d.buy,  color: 'rgba(55,121,237,0.32)' });
+        if (m.d.sell) links.push({ source: mi, target: iOut, value: m.d.sell, color: 'rgba(63,214,140,0.24)' });
       });
 
       return { nodes: nodes, links: links,
@@ -437,17 +321,17 @@
     var top2 = weighted.slice(0, 7);
     if (!top2.length) return null;
 
-    var n2 = [{ label: short(data.address), col: 0, color: '#c9b87a' }];
+    var n2 = [{ label: short(data.address), col: 0, color: '#e6e6e6' }];
     var l2 = [];
-    var iStable = n2.push({ label: 'Stablecoins', col: 2, color: '#00c47f' }) - 1;
-    var iVol    = n2.push({ label: 'Volatile',    col: 2, color: '#3d7fd6' }) - 1;
+    var iStable = n2.push({ label: 'Stablecoins', col: 2, color: '#0a9353' }) - 1;
+    var iVol    = n2.push({ label: 'Volatile',    col: 2, color: '#3779ed' }) - 1;
 
     top2.forEach(function (x) {
-      var ti = n2.push({ label: x.t.symbol, col: 1, color: '#6b6b6b' }) - 1;
-      l2.push({ source: 0, target: ti, value: x.w, color: 'rgba(201,184,122,0.20)' });
+      var ti = n2.push({ label: x.t.symbol, col: 1, color: '#4a494e' }) - 1;
+      l2.push({ source: 0, target: ti, value: x.w, color: 'rgba(230,230,230,0.09)' });
       l2.push({
         source: ti, target: x.t.isStable ? iStable : iVol, value: x.w,
-        color: x.t.isStable ? 'rgba(0,196,127,0.28)' : 'rgba(61,127,214,0.28)'
+        color: x.t.isStable ? 'rgba(63,214,140,0.24)' : 'rgba(55,121,237,0.32)'
       });
     });
 
@@ -487,10 +371,10 @@
     tb.innerHTML = data.tokens.length
       ? data.tokens.slice(0, 40).map(function (t) {
           return '<tr>' +
-            '<td style="color:#fff;font-weight:500;">' + esc(t.symbol) +
-              (t.isStable ? ' <span class="pill pill-green" style="margin-left:5px;">Stable</span>' : '') + '</td>' +
-            '<td class="t-right num">' + amt(t.amount) + '</td>' +
-            '<td class="addr-mono" style="font-size:11px;">' + esc(t.mint ? short(t.mint) : ' - ') + '</td>' +
+            '<td><div class="contract-cell">' + DZ.badge(t.symbol) + '<span class="primary">' + esc(t.symbol) + '</span>' +
+              (t.isStable ? '<span class="tag tag-neutral">Stable</span>' : '') + '</div></td>' +
+            '<td class="num mono">' + amt(t.amount) + '</td>' +
+            '<td class="num mono muted">' + esc(t.mint ? short(t.mint) : ' - ') + '</td>' +
           '</tr>';
         }).join('')
       : '<tr><td colspan="3" class="state' + (data.tokensFailed ? ' state-error' : '') + '">' +
@@ -507,11 +391,11 @@
             ? Number(p.tickLowerPrice).toFixed(4) + ' – ' + Number(p.tickUpperPrice).toFixed(4) : ' - ';
           var inRange = p.inRange != null ? p.inRange : null;
           return '<tr>' +
-            '<td style="color:#fff;font-weight:500;">' + esc(pool) + '</td>' +
-            '<td class="t-right num">' + amt(Number(p.liquidity) || 0) + '</td>' +
-            '<td class="t-right num" style="color:#999;">' + esc(range) + '</td>' +
-            '<td class="t-right">' + (inRange == null ? ' - ' :
-              '<span class="pill ' + (inRange ? 'pill-green' : 'pill-gray') + '">' + (inRange ? 'In range' : 'Out') + '</span>') + '</td>' +
+            '<td class="primary">' + esc(pool) + '</td>' +
+            '<td class="num mono">' + amt(Number(p.liquidity) || 0) + '</td>' +
+            '<td class="num mono muted">' + esc(range) + '</td>' +
+            '<td class="num">' + (inRange == null ? ' - ' :
+              '<span class="tag ' + (inRange ? 'tag-buy' : 'tag-sell') + '">' + (inRange ? 'In range' : 'Out') + '</span>') + '</td>' +
           '</tr>';
         }).join('')
       : '<tr><td colspan="4" class="state">' +
@@ -523,13 +407,13 @@
       ? data.polymarket.slice(0, 50).map(function (a) {
           var when = a.timestamp ? new Date(a.timestamp * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ' - ';
           var type = (a.side || a.type || ' - ').toUpperCase();
-          var cls  = type === 'BUY' ? 'pill-green' : (type === 'SELL' || type === 'REDEEM') ? 'pill-red' : 'pill-gray';
+          var cls  = type === 'BUY' ? 'tag-buy' : type === 'SELL' ? 'tag-sell' : 'tag-neutral';
           return '<tr>' +
-            '<td style="color:#777;">' + esc(when) + '</td>' +
-            '<td><span class="pill ' + cls + '">' + esc(type) + '</span></td>' +
-            '<td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;">' + esc(a.title || a.slug || ' - ') + '</td>' +
-            '<td class="t-right num">' + amt(Number(a.size) || 0) + '</td>' +
-            '<td class="t-right num">' + usd(Number(a.usdcSize) || 0) + '</td>' +
+            '<td class="primary dz-trunc" style="max-width:440px">' + esc(a.title || a.slug || ' - ') + '</td>' +
+            '<td><span class="tag ' + cls + '">' + esc(type.charAt(0) + type.slice(1).toLowerCase()) + '</span></td>' +
+            '<td class="num mono">' + amt(Number(a.size) || 0) + '</td>' +
+            '<td class="num mono">' + usd(Number(a.usdcSize) || 0) + '</td>' +
+            '<td class="num muted">' + esc(when) + '</td>' +
           '</tr>';
         }).join('')
       : '<tr><td colspan="5" class="state">' +
@@ -622,19 +506,19 @@
          still reaches screen readers. */
       chip.style.display = 'none';
       chip.textContent = '';
-      chip.className = 'cain-field-chip';
+      chip.className = 'tag';
       hint.textContent = '';
       goBt.disabled = true;
       return;
     }
     if (c.kind === 'bad') {
-      chip.style.display = ''; chip.className = 'cain-field-chip bad'; chip.textContent = c.label;
+      chip.style.display = ''; chip.className = 'tag tag-sell'; chip.textContent = c.label;
       field.classList.add('is-invalid');
       hint.textContent = c.why; hint.classList.add('bad');
       goBt.disabled = true;
       return;
     }
-    chip.style.display = ''; chip.className = 'cain-field-chip ok'; chip.textContent = c.label;
+    chip.style.display = ''; chip.className = 'tag tag-buy'; chip.textContent = c.label;
     field.classList.add('is-valid');
     hint.textContent = c.kind === 'solana'
       ? 'Solana address - balances, tokens and Cain LP positions.'
@@ -724,11 +608,11 @@
   /* Gold proxy tile (market context). */
   CainData.goldProxy().then(function (g) {
     if (!g) return;
-    document.getElementById('t-gold').textContent = '$' + Number(g.lastPrice).toFixed(2);
+    document.getElementById('t-gold').textContent = '$' + Number(g.lastPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     var ch = parseFloat(g.priceChangePercent);
     var el = document.getElementById('t-gold-chg');
     el.textContent = (ch >= 0 ? '+' : '') + ch.toFixed(2) + '% · 24h · proxy';
-    el.className = 'stat-sub ' + (ch >= 0 ? 'up' : 'down');
+    el.className = 'kpi-sub ' + (ch >= 0 ? 'up' : 'down');
   }).catch(function () {});
 
   /* Deep link: /WalletSearch.html?address=… */

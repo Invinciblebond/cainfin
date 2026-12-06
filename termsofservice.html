@@ -20,103 +20,64 @@
   <meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #060606; --text: #f0f0f0; --muted: #b8b8b8; --label: #555;
-      --border: rgba(255,255,255,0.08); --accent: #ededed; --card: rgba(255,255,255,0.025);
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      background-color: var(--bg);
-      background-image: radial-gradient(rgba(255,255,255,0.065) 1px, transparent 1px);
-      background-size: 28px 28px;
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 400;
-      line-height: 1.75;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-    .top-bar { display:flex; align-items:center; justify-content:center; padding:40px 24px 0; }
-    .logo-wrap { display:flex; align-items:center; gap:12px; text-decoration:none; }
-    .logo-mark { width:36px; height:36px; background:#fff; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .logo-mark-inner { width:18px; height:18px; background:#000; border-radius:4px; }
-    .logo-name { font-family:'DM Sans',sans-serif; font-weight:600; font-size:18px; color:#fff; letter-spacing:-0.3px; }
-    .logo-sub { font-size:10px; color:var(--label); text-transform:uppercase; letter-spacing:0.12em; margin-top:3px; }
-    .doc-wrap { max-width:740px; margin:60px auto 0; padding:0 24px 80px; }
-    .doc-header { margin-bottom:52px; padding-bottom:32px; border-bottom:1px solid var(--border); }
-    .doc-category { display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:500; color:var(--accent); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:20px; }
-    .doc-category::before { content:''; display:block; width:20px; height:1px; background:var(--accent); opacity:0.6; }
-    .doc-title { font-family:'Instrument Serif',serif; font-size:clamp(38px,6vw,58px); font-weight:400; line-height:1.08; letter-spacing:-0.5px; color:#fff; margin-bottom:18px; }
-    .doc-meta { font-size:13px; color:var(--label); letter-spacing:0.02em; }
-    .doc-intro { font-size:15px; color:var(--muted); line-height:1.82; margin-bottom:48px; }
-    .doc-section { margin-bottom:44px; }
-    .doc-section h2 { font-family:'DM Sans',sans-serif; font-size:11px; font-weight:600; color:var(--label); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
-    .doc-section p { font-size:15px; color:var(--muted); line-height:1.82; margin-bottom:14px; }
-    .doc-section p:last-child { margin-bottom:0; }
-    .doc-section ul { list-style:none; margin:10px 0 14px; padding:0; }
-    .doc-section ul li { font-size:15px; color:var(--muted); line-height:1.75; padding:4px 0 4px 20px; position:relative; }
-    .doc-section ul li::before { content:'–'; position:absolute; left:0; color:var(--label); }
-    .notice-box { margin-top:52px; border:1px solid rgba(255,255,255,0.132); border-radius:16px; background:rgba(255,255,255,0.024); padding:28px 32px; }
-    .notice-label { font-size:10px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:10px; }
-    .notice-box p { font-size:13px; color:#888; line-height:1.78; }
-    footer { margin-top:80px; border-top:1px solid var(--border); padding:52px 24px 36px; }
-    .footer-inner { max-width:740px; margin:0 auto; }
-    .footer-logo-row { display:flex; align-items:center; gap:10px; margin-bottom:36px; }
-    .footer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-bottom:40px; }
-    @media(max-width:580px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
-    .footer-col h4 { font-size:10px; font-weight:600; color:var(--label); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px; }
-    .footer-col a { display:block; font-size:13px; color:#666; text-decoration:none; margin-bottom:8px; transition:color .15s; }
-    .footer-col a:hover { color:var(--text); }
-    .footer-social { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px; }
-    .social-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border:1px solid var(--border); border-radius:8px; font-size:12px; font-weight:500; color:#666; text-decoration:none; transition:color .15s,border-color .15s; }
-    .social-btn:hover { color:var(--text); border-color:rgba(255,255,255,0.2); }
-    .footer-bottom { padding-top:24px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-    .footer-bottom p { font-size:12px; color:var(--label); }
-    .footer-bottom-links { display:flex; gap:16px; }
-    .footer-bottom-links a { font-size:12px; color:var(--label); text-decoration:none; transition:color .15s; }
-    .footer-bottom-links a:hover { color:var(--muted); }
-      #pageLoader{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,0.072),#060606);display:flex;align-items:center;justify-content:center;transition:opacity .45s ease;}
-    #pageLoader .loader-ring{width:28px;height:28px;border:2px solid rgba(255,255,255,0.09);border-top:2px solid #ededed;border-radius:50%;animation:loaderSpin .7s linear infinite;}
-    @keyframes loaderSpin{to{transform:rotate(360deg);}}
-    #pageLoader .loader-logo{position:absolute;}
-    body{}
-    .logo-mark{background:linear-gradient(135deg,#ffffff,#ededed)!important;box-shadow:0 0 18px rgba(255,255,255,0.21);}
-    .logo-mark-inner{background:#0a0a0a!important;}
-    a{transition:color .2s;}
-    ::selection{background:rgba(255,255,255,0.15);color:#f0ede6;}
-  </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-doc">
-  <div class="top-bar">
-    <a class="logo-wrap" href="/">
-      <div class="logo-mark"><div class="logo-mark-inner"></div></div>
-      <div style="display:flex;flex-direction:column;line-height:1;">
-        <span class="logo-name">Cain</span>
-        <span class="logo-sub">Finance</span>
-      </div>
-    </a>
+<!-- Site navigation: shared top bar lives in /js/sidebar.js -->
+<script src="/js/sidebar.js"></script>
+
+<main class="dz workspace" id="legal-page">
+  <div class="page-head">
+    <div><div class="eyebrow">Legal</div><h1 class="page-title">Terms of <em>Service</em></h1></div>
+    <span class="muted small">Last updated: May 31, 2026</span>
   </div>
-
-  <div class="doc-wrap">
-    <div class="doc-header">
-      <div class="doc-category">Legal</div>
-      <h1 class="doc-title">Terms of Service</h1>
-      <p class="doc-meta">Last updated: May 31, 2026</p>
+  <div class="split-l">
+    <div class="sticky dz-toc">
+      <nav class="card toc" aria-label="Documents">
+        <a href="/termsofservice" class="active" aria-current="page">Terms of Service</a>
+        <a href="/termsandconditions">Terms &amp; Conditions</a>
+        <a href="/Riskdisclosurestatement">Risk Disclosure</a>
+        <a href="/BorrowTerms">Borrow Terms</a>
+        <a href="/Earnterms">Earn Terms</a>
+      </nav>
+      <nav class="toc sections" aria-label="On this page">
+        <a href="#s1">1. Introduction and Nature of Platform</a>
+        <a href="#s2">2. Acceptance of Terms and Assumption of Risk</a>
+        <a href="#s3">3. No Reliance</a>
+        <a href="#s4">4. Description of Services</a>
+        <a href="#s5">5. Non-Custodial Structure</a>
+        <a href="#s6">6. Market, Liquidity, and Total Loss Risk</a>
+        <a href="#s7">7. Third-Party Protocols and External Systems</a>
+        <a href="#s8">8. No Warranties</a>
+        <a href="#s9">9. Limitation of Liability</a>
+        <a href="#s10">10. Class Action Waiver</a>
+        <a href="#s11">11. Arbitration and Dispute Resolution</a>
+        <a href="#s12">12. Force Majeure</a>
+        <a href="#s13">13. Indemnification</a>
+        <a href="#s14">14. Termination</a>
+        <a href="#s15">15. Regulatory Compliance</a>
+        <a href="#s16">16. Intellectual Property</a>
+        <a href="#s17">17. No Partnership or Fiduciary Duty</a>
+        <a href="#s18">18. Severability</a>
+        <a href="#s19">19. Entire Agreement</a>
+        <a href="#s20">20. Amendments</a>
+        <a href="#s21">21. Governing Law</a>
+      </nav>
     </div>
-
-    <p class="doc-intro">These Terms of Service ("Terms") govern your access to and use of Cain Finance, including its websites, applications, APIs, smart contracts, interfaces, dashboards, and any related services (collectively, the "Platform" or "Services"). By accessing or using the Services, you agree to be legally bound by these Terms. If you do not agree to these Terms, you must not access or use the Services.</p>
-
-    <div class="doc-section"><h2>1. Introduction and Nature of Platform</h2>
+    <article class="card prose dz-doc">
+      <div class="row" style="margin-bottom:20px"><span class="tag tag-neutral">Terms of Service</span><span class="muted small">~5 min read</span></div>
+      <p class="dz-lead">These Terms of Service ("Terms") govern your access to and use of Cain Finance, including its websites, applications, APIs, smart contracts, interfaces, dashboards, and any related services (collectively, the "Platform" or "Services"). By accessing or using the Services, you agree to be legally bound by these Terms. If you do not agree to these Terms, you must not access or use the Services.</p>
+      <section class="doc-section" id="s1"><h2>1. Introduction and Nature of Platform</h2>
       <p>Cain Finance is a software interface and infrastructure layer that may provide access to decentralized finance protocols, blockchain networks, liquidity systems, smart contracts, and third-party digital asset services.</p>
       <p>The Platform is not a bank, broker, exchange, investment advisor, fiduciary, or custodian. It does not issue, manage, or guarantee any financial product or outcome.</p>
       <p>You acknowledge that blockchain systems are decentralized, autonomous, and may operate without the involvement or control of Cain Finance.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>2. Acceptance of Terms and Assumption of Risk</h2>
+    <section class="doc-section" id="s2"><h2>2. Acceptance of Terms and Assumption of Risk</h2>
       <p>By using the Services, you expressly acknowledge and agree that:</p>
       <ul>
         <li>You have read and understood these Terms in full</li>
@@ -124,14 +85,14 @@
         <li>You are solely responsible for evaluating whether use of the Services is appropriate for you</li>
       </ul>
       <p>You further acknowledge that participation in digital asset markets may result in partial or total loss of funds with no recourse.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>3. No Reliance</h2>
+    <section class="doc-section" id="s3"><h2>3. No Reliance</h2>
       <p>You agree that you are not relying on any statement, representation, or warranty made by Cain Finance except as explicitly set out in these Terms.</p>
       <p>Any informational content, analytics, APY figures, projections, or interface data are provided for convenience only and do not constitute financial advice or guarantees.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>4. Description of Services</h2>
+    <section class="doc-section" id="s4"><h2>4. Description of Services</h2>
       <p>The Services may include:</p>
       <ul>
         <li>Access to decentralized exchanges and liquidity routing</li>
@@ -141,18 +102,18 @@
         <li>Integration with third-party blockchain protocols</li>
       </ul>
       <p>Cain Finance does not control or guarantee execution outcomes on any external protocol.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>5. Non-Custodial Structure</h2>
+    <section class="doc-section" id="s5"><h2>5. Non-Custodial Structure</h2>
       <p>Cain Finance does not custody, control, or store user funds. All transactions are executed through user-controlled wallets and blockchain networks.</p>
       <ul>
         <li>Transactions are irreversible</li>
         <li>Cain Finance cannot recover lost or sent assets</li>
         <li>Smart contracts operate independently once deployed</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>6. Market, Liquidity, and Total Loss Risk</h2>
+    <section class="doc-section" id="s6"><h2>6. Market, Liquidity, and Total Loss Risk</h2>
       <p>You expressly acknowledge and accept that:</p>
       <ul>
         <li>Digital assets may lose all value</li>
@@ -162,128 +123,73 @@
         <li>Tokens, pools, or protocols may fail entirely</li>
       </ul>
       <p>You assume full responsibility for any and all financial loss, including total loss of capital.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>7. Third-Party Protocols and External Systems</h2>
+    <section class="doc-section" id="s7"><h2>7. Third-Party Protocols and External Systems</h2>
       <p>The Services may interact with third-party protocols, bridges, liquidity providers, and decentralized exchanges. Cain Finance has no control over and assumes no responsibility for third-party protocol failures or exploits, governance decisions or protocol upgrades, oracle failures or incorrect data feeds, or liquidity withdrawals or market manipulation. All interactions with third-party systems are at your sole risk.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>8. No Warranties</h2>
+    <section class="doc-section" id="s8"><h2>8. No Warranties</h2>
       <p>The Services are provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, express or implied, including but not limited to fitness for a particular purpose, merchantability, or uninterrupted operation.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>9. Limitation of Liability</h2>
+    <section class="doc-section" id="s9"><h2>9. Limitation of Liability</h2>
       <p>To the maximum extent permitted by law, Cain Finance and its affiliates, developers, contributors, and partners shall not be liable for any damages arising out of or relating to your use of the Services. This includes loss of funds, tokens, or digital assets; loss of profits, yields, or anticipated returns; smart contract failures, exploits, or bugs; protocol failures or third-party actions; and service interruptions or downtime.</p>
       <p>To the fullest extent permitted by law, Cain Finance's total aggregate liability shall not exceed the total fees paid by you in the 12 months preceding the event giving rise to the claim, or £0 if no fees were paid.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>10. Class Action Waiver</h2>
+    <section class="doc-section" id="s10"><h2>10. Class Action Waiver</h2>
       <p>You agree that any dispute arising out of or relating to the Services shall be brought on an individual basis only, and not as part of any class, collective, or representative action.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>11. Arbitration and Dispute Resolution</h2>
+    <section class="doc-section" id="s11"><h2>11. Arbitration and Dispute Resolution</h2>
       <p>Any dispute, claim, or controversy arising from these Terms shall be resolved through binding arbitration, rather than in court, except where prohibited by law. The arbitration shall be conducted in a mutually agreed jurisdiction, or failing agreement, in a jurisdiction determined by Cain Finance in accordance with applicable law.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>12. Force Majeure</h2>
+    <section class="doc-section" id="s12"><h2>12. Force Majeure</h2>
       <p>Cain Finance shall not be liable for any failure or delay caused by events beyond its reasonable control, including blockchain network failures, cyberattacks or hacks, government actions or regulatory changes, or natural disasters or infrastructure outages.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>13. Indemnification</h2>
+    <section class="doc-section" id="s13"><h2>13. Indemnification</h2>
       <p>You agree to indemnify and hold harmless Cain Finance from any claims, liabilities, damages, or expenses arising from your use of the Services, violation of these Terms, or interaction with third-party protocols.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>14. Termination</h2>
+    <section class="doc-section" id="s14"><h2>14. Termination</h2>
       <p>Cain Finance may suspend or terminate access to the Services at any time, with or without notice, for any reason including suspected misuse, security concerns, or regulatory requirements.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>15. Regulatory Compliance</h2>
+    <section class="doc-section" id="s15"><h2>15. Regulatory Compliance</h2>
       <p>You are solely responsible for compliance with all applicable laws, including tax obligations in your jurisdiction. Cain Finance does not guarantee regulatory approval in any jurisdiction.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>16. Intellectual Property</h2>
+    <section class="doc-section" id="s16"><h2>16. Intellectual Property</h2>
       <p>All software, branding, interfaces, and materials associated with Cain Finance are owned or licensed by Cain Finance. You may not copy, modify, or distribute any part of the Services without prior written consent.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>17. No Partnership or Fiduciary Duty</h2>
+    <section class="doc-section" id="s17"><h2>17. No Partnership or Fiduciary Duty</h2>
       <p>Nothing in these Terms creates any partnership, joint venture, agency, or fiduciary relationship between you and Cain Finance.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>18. Severability</h2>
+    <section class="doc-section" id="s18"><h2>18. Severability</h2>
       <p>If any provision of these Terms is found invalid or unenforceable, the remaining provisions shall remain in full force and effect.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>19. Entire Agreement</h2>
+    <section class="doc-section" id="s19"><h2>19. Entire Agreement</h2>
       <p>These Terms constitute the entire agreement between you and Cain Finance and supersede all prior communications or understandings.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>20. Amendments</h2>
+    <section class="doc-section" id="s20"><h2>20. Amendments</h2>
       <p>Cain Finance may update these Terms at any time. Continued use of the Services constitutes acceptance of revised Terms.</p>
-    </div>
+    </section>
 
-    <div class="doc-section"><h2>21. Governing Law</h2>
+    <section class="doc-section" id="s21"><h2>21. Governing Law</h2>
       <p>These Terms shall be governed by and construed in accordance with the laws of a jurisdiction selected by Cain Finance, without regard to conflict of law principles.</p>
-    </div>
-
-    <div class="notice-box">
-      <p class="notice-label">Important Notice</p>
-      <p>By using the Services, you acknowledge that you understand and accept all risks described herein, including the possibility of total loss of funds with no recourse whatsoever, to the maximum extent permitted by law. Cain Finance is operated remotely and may be managed from multiple jurisdictions, including Panama. The Platform does not maintain a fixed physical office and may operate through distributed personnel and infrastructure in various locations worldwide.</p>
-    </div>
+    </section>
+      <div class="inset dz-notice"><div class="white">Important Notice</div><p>By using the Services, you acknowledge that you understand and accept all risks described herein, including the possibility of total loss of funds with no recourse whatsoever, to the maximum extent permitted by law. Cain Finance is operated remotely and may be managed from multiple jurisdictions, including Panama. The Platform does not maintain a fixed physical office and may operate through distributed personnel and infrastructure in various locations worldwide.</p></div>
+    </article>
   </div>
+</main>
 
-  <footer>
-    <div class="footer-inner">
-      <div class="footer-logo-row">
-        <div class="logo-mark"><div class="logo-mark-inner"></div></div>
-        <span style="font-family:'DM Sans',sans-serif;font-weight:600;font-size:16px;color:#fff;">Cain Finance</span>
-      </div>
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>Legal</h4>
-          <a href="/termsofservice">Terms of Service</a>
-          <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-          <a href="/BorrowTerms">Borrow Terms</a>
-          <a href="/Earnterms">Earn Terms</a>
-          <a href="/termsandconditions">Terms &amp; Conditions</a>
-        </div>
-        <div class="footer-col">
-          <h4>Platform</h4>
-          <a href="/">Dashboard</a>
-          <a href="/solusdcvault">aCain Vault</a>
-          <a href="/faucet">Faucet</a>
-          <a href="/Swap">Swap</a>
-        </div>
-        <div class="footer-col">
-          <h4>Community</h4>
-          <a href="https://x.com/CainFinance" target="_blank" rel="noopener">X (Twitter)</a>
-          <a href="https://discord.gg/CainFinance" target="_blank" rel="noopener">Discord</a>
-          <a href="https://reddit.com/r/CainFinance" target="_blank" rel="noopener">Reddit</a>
-          <a href="https://t.me/CainFinance" target="_blank" rel="noopener">Telegram</a>
-          <a href="https://assets.backed.fi/" target="_blank" rel="noopener">Backed Finance</a>
-        </div>
-      </div>
-      <div class="footer-social">
-        <a class="social-btn" href="https://x.com/CainFinance" target="_blank" rel="noopener">𝕏 Twitter</a>
-        <a class="social-btn" href="https://discord.gg/CainFinance" target="_blank" rel="noopener">Discord</a>
-        <a class="social-btn" href="https://reddit.com/r/CainFinance" target="_blank" rel="noopener">Reddit</a>
-        <a class="social-btn" href="https://t.me/CainFinance" target="_blank" rel="noopener">Telegram</a>
-      </div>
-      <div class="footer-bottom">
-        <p>© 2026 Cain Finance. All rights reserved.</p>
-        <div class="footer-bottom-links">
-          <a href="/termsofservice">Terms</a>
-          <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-          <a href="/termsandconditions">T&amp;C</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-<div id="pageLoader"><div class="loader-ring"></div><svg class="loader-logo" viewBox="0 0 16 16" width="18" height="18" style="opacity:.6"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="#c8b68a"/></svg></div>
-<script>
-// Entrance loader
-setTimeout(()=>{const l=document.getElementById("pageLoader");l.style.opacity="0";setTimeout(()=>l.remove(),450);},550);
-</script>
 <script src="/js/visit-beacon.js" defer></script>
 <script src="/js/cain-theme.js"></script>
 </body>

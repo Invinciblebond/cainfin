@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pump.fun Quant — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+  <style>
+    .qbar { position: sticky; top: 64px; z-index: 40; background: rgba(0,0,0,.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid #151515; }
+    .qbar-in { max-width: 1240px; margin: 0 auto; padding: 10px 32px; display: flex; align-items: center; gap: 16px; }
+    .qstatus { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-muted); flex-shrink: 0; }
+    .sig { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 0; }
+    .sig + .sig { border-top: 1px solid var(--rule-subtle); }
+    .mult { font-family: var(--font-mono); font-size: 18px; color: var(--green-dot); }
+    @media (max-width: 768px) { .qbar { top: 58px; } .qbar-in { padding: 8px 14px; } .qstatus { display: none; } }
+  </style>
+</head>
+<body data-page="quant">
+  <script src="assets/shell.js"></script>
+
+  <div class="qbar"><div class="qbar-in">
+    <div class="scroll-x grow">
+      <div class="subnav pill-group" data-tabs="q" data-hash style="flex-wrap:nowrap">
+        <button class="pill sm active" data-tab="scanner">Scanner</button>
+        <button class="pill sm" data-tab="token">Token</button>
+        <button class="pill sm" data-tab="creator">Creator</button>
+        <button class="pill sm" data-tab="grad">Graduation</button>
+        <button class="pill sm" data-tab="pnl">Wallet P&amp;L</button>
+        <button class="pill sm" data-tab="stats">Stats</button>
+        <span class="sep"></span>
+        <button class="pill sm" data-tab="boards">Leaderboards</button>
+        <button class="pill sm" data-tab="alerts">Alerts</button>
+        <button class="pill sm" data-tab="watch">Watch</button>
+        <button class="pill sm" data-tab="intel">Wallet intel</button>
+        <button class="pill sm" data-tab="callouts">Callouts</button>
+        <button class="pill sm" data-tab="analyze">Analyze</button>
+        <button class="pill sm" data-tab="analytics">Analytics</button>
+        <button class="pill sm" data-tab="tools">Tools</button>
+        <button class="pill sm" data-tab="trade">Trade</button>
+        <button class="pill sm" data-tab="launch">Launch</button>
+        <button class="pill sm" data-tab="wallets">Wallet Lab</button>
+        <button class="pill sm" data-tab="airdrop">Airdrop</button>
+      </div>
+    </div>
+    <div class="qstatus"><span class="live-dot" id="streamDot"></span><span id="streamLbl">streaming · 214 ev/s</span><span class="mono">SOL $211.46</span><button class="icon-btn" style="width:28px;height:28px" data-open="#qSettings" aria-label="Settings">⚙</button></div>
+  </div></div>
+
+  <main class="workspace">
+
+    <!-- ═════════ SCANNER ═════════ -->
+    <div class="stack" data-panel-of="q" data-panel="scanner">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span>pump.fun · live on Solana</div>
+          <h1 class="hero-title">Catch 2× moves <em class="serif">the minute they happen.</em></h1>
+          <p class="page-sub">Every pump.fun trade, decoded as it lands on-chain. Coins that double inside your window are flagged, filtered for whales, snipers and thin volume, and ranked.</p>
+        </div>
+        <div class="row wrap">
+          <div class="pill-group" data-select><button class="pill active">Live (Solana)</button><button class="pill">Demo</button></div>
+          <button class="btn btn-primary" id="connBtn">Pause</button>
+          <button class="pill">🔕 Alerts</button><button class="pill">Export CSV</button>
+        </div>
+      </div>
+
+      <section class="card kpi-grid">
+        <div class="kpi-cell"><span class="kpi-label">Signals passing</span><span class="kpi-value">14</span><span class="kpi-sub">≥2× in 60s</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Raw triggers</span><span class="kpi-value">96</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Events / s</span><span class="kpi-value">214</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Tracked tokens</span><span class="kpi-value">8<span class="dim">.4K</span></span></div>
+        <div class="kpi-cell"><span class="kpi-label">Active in window</span><span class="kpi-value">1,102</span></div>
+        <div class="kpi-cell"><span class="kpi-label">New launches</span><span class="kpi-value">388</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-row"><span class="live-dot"></span><span>Trading right now</span></div>
+          <div class="pill-group" data-select><button class="pill active">1m</button><button class="pill">5m</button><button class="pill">15m</button></div>
+        </div>
+        <div class="live-grid">
+          <div class="live-stats">
+            <div><div class="live-stat-val">18,204<span class="dim"> SOL</span></div><div class="live-stat-label">Bonding-curve volume in the last hour</div></div>
+            <div><div class="live-stat-val">94<span class="dim">.2K</span></div><div class="live-stat-label">Trades in the last hour</div></div>
+          </div>
+          <div id="evChart"></div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-header"><div class="card-title-row"><span>🔥 Insane signals</span><span class="muted">· ≥5× in 60s</span></div><span class="tag tag-neutral">holders &amp; buyers only</span></div>
+          <div id="insane"></div>
+        </section>
+        <section class="card">
+          <div class="card-header"><div class="card-title-row"><span>📈 Normal signals</span><span class="muted">· ≥+25% in 1m · ≥$50K</span></div><span class="tag tag-neutral">graduated · PumpSwap</span></div>
+          <div id="normal"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-row"><span>Top movers</span><label class="check" style="margin-left:8px"><input type="checkbox" checked> only passing filters</label></div>
+          <div class="pill-group" data-select><button class="pill sm">1m</button><button class="pill sm active">3m</button><button class="pill sm">5m</button><button class="pill sm">15m</button></div>
+        </div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Token</th><th class="num sort">Δ window ▾</th><th class="num">Vol SOL</th><th class="num">Total vol</th><th class="num">Buyers</th><th>Top wallet</th><th class="num">Net SOL</th><th class="num">Creator fees</th><th class="num">MCap</th><th class="num">Age</th></tr></thead>
+          <tbody id="movers"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-row"><span>Signals</span><span class="muted">· 14 passing · 96 raw</span></div>
+          <div class="row"><div class="pill-group" data-select><button class="pill sm active">List</button><button class="pill sm">Grid</button></div><div class="pill-group" data-select><button class="pill sm active">Filtered</button><button class="pill sm">All</button></div></div>
+        </div>
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Signal</th><th class="num">Move</th><th class="num">From → to MCap</th><th class="num">Buyers</th><th>Flags</th><th class="num">Viewers</th><th class="num">Time</th></tr></thead>
+          <tbody id="sigs"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Filters</span><span class="muted">· defaults</span></div><div class="row"><button class="pill sm">Reset filters</button><button class="pill sm">Hide</button></div></div>
+        <div class="grid-4" style="gap:14px">
+          <div><div class="muted small" style="margin-bottom:6px">Signal floor (MCap)</div><input class="input mono" value="$3,000"></div>
+          <div><div class="muted small" style="margin-bottom:6px">Min buyers in window</div><input class="input mono" value="8"></div>
+          <div><div class="muted small" style="margin-bottom:6px">Max top-wallet share</div><input class="input mono" value="35%"></div>
+          <div><div class="muted small" style="margin-bottom:6px">Mayhem Mode</div><div class="pill-group" data-select><button class="pill sm active">All</button><button class="pill sm">Only</button><button class="pill sm">Exclude</button></div></div>
+        </div>
+        <p class="note" style="margin-top:14px">Coins under the signal floor never produce a signal. A signal passes only if it meets every filter; changes apply instantly, including to signals already in the feed. Market-cap filters use the live SOL price.</p>
+      </section>
+    </div>
+
+    <!-- ═════════ TOKEN ═════════ -->
+    <div class="stack hide" data-panel-of="q" data-panel="token">
+      <section class="card"><div class="row wrap"><input class="input lg mono grow" placeholder="Paste a token address, or click any coin in the Scanner" value="7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr"><button class="btn btn-primary btn-lg">Analyze</button><button class="pill">1h</button><button class="pill active">6h</button><button class="pill">24h</button></div></section>
+      <div class="page-head" style="padding-top:0"><div class="row" style="gap:14px"><span class="asset-badge xl" style="background:#eda23c">🐸</span><div><h1 class="page-title">FROGGO <span class="muted" style="font-size:18px">$FROG</span></h1><div class="row" style="gap:8px;margin-top:4px"><span class="tag tag-buy">Bonding curve 71%</span><span class="tag tag-orange">MAYHEM</span><span class="addr">7GCi…W2hr</span></div></div></div><div class="row"><button class="pill">Export JSON</button><a class="btn btn-primary" href="#">Open on pump.fun ↗</a></div></div>
+      <section class="card kpi-grid"><div class="kpi-cell"><span class="kpi-label">Price</span><span class="kpi-value">$0.000<span class="dim">0912</span></span><span class="kpi-sub up">+212% · 1h</span></div><div class="kpi-cell"><span class="kpi-label">MCap</span><span class="kpi-value">$91<span class="dim">.2K</span></span></div><div class="kpi-cell"><span class="kpi-label">Volume</span><span class="kpi-value">1,204<span class="dim"> SOL</span></span></div><div class="kpi-cell"><span class="kpi-label">Holders</span><span class="kpi-value">842</span></div><div class="kpi-cell"><span class="kpi-label">Dev holds</span><span class="kpi-value">2<span class="dim">.1%</span></span></div><div class="kpi-cell"><span class="kpi-label">Live viewers</span><span class="kpi-value">37</span></div></section>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Price</span></div></div><div id="tokChart"></div></section>
+      <div class="grid-2">
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Buy vs sell flow</span></div></div><div id="flowChart"></div></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Top holders</span></div></div><table class="tbl compact"><tbody id="holders"></tbody></table></section>
+      </div>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span>Trade tape</span><span class="muted">· 4,102 trades</span></div><div class="pill-group" data-select><button class="pill active">All</button><button class="pill">Buys</button><button class="pill">Sells</button><button class="pill">Whales</button></div></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Trade</th><th>Trader</th><th class="num">SOL</th><th class="num">Tokens</th><th class="num">MCap</th><th class="num">Time</th></tr></thead><tbody id="tape"></tbody></table></div></section>
+    </div>
+
+    <!-- ═════════ GRADUATION ═════════ -->
+    <div class="stack hide" data-panel-of="q" data-panel="grad">
+      <div class="page-head"><div><h1 class="page-title">Graduation <em>watch</em></h1><p class="page-sub">Graduated coins (PumpSwap) and coins close to graduating, priced live from every trade.</p></div></div>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span>🎓 Graduation signals</span><span class="muted">· ≥+20% in 1m</span></div><span class="muted small">3 this session</span></div><div id="gradSig"></div></section>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Close to graduating</span></div></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Coin</th><th>Curve ▾</th><th class="num">Price</th><th class="num">Δ 1m</th><th class="num">Δ 5m</th><th class="num">MCap</th><th class="num">Vol 1m</th><th class="num">Buyers 1m</th><th class="num">Last trade</th></tr></thead><tbody id="close"></tbody></table></div></section>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span>Graduated coins</span></div></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Coin</th><th class="num">Price</th><th class="num">Δ 1m ▾</th><th class="num">Δ 5m</th><th class="num">MCap</th><th class="num">Vol 1m</th><th class="num">Buyers 1m</th><th class="num">Last trade</th></tr></thead><tbody id="grads"></tbody></table></div></section>
+    </div>
+
+    <!-- ═════════ STATS ═════════ -->
+    <div class="stack hide" data-panel-of="q" data-panel="stats">
+      <div class="page-head"><div><h1 class="page-title">Market <em>stats</em></h1><p class="page-sub">Market-wide pump.fun activity from the live stream.</p></div><div class="pill-group" data-select><button class="pill">1h</button><button class="pill active">6h</button><button class="pill">24h</button></div></div>
+      <div class="grid-2">
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Launches &amp; volume</span></div></div><div id="st1"></div><div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span>launches</div><div class="legend-item"><span class="legend-dash"></span>cumulative</div></div></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Buy vs sell flow</span></div></div><div id="st2"></div><div class="chart-legend"><div class="legend-item"><span class="legend-sq" style="background:#22a35f"></span>buy SOL</div><div class="legend-item"><span class="legend-sq" style="background:#6c282b"></span>sell SOL</div></div></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Trades &amp; unique traders</span></div></div><div id="st3"></div></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Creator fees paid</span><span class="muted">· market-wide</span></div></div><div id="st4"></div></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Signal performance</span><span class="muted">· after each 2× signal</span></div></div><div id="st5"></div></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Market-cap distribution</span><span class="muted">· last 5 min</span></div></div><div id="st6"></div><div class="chart-x"><span>&lt;$5K</span><span>$10K</span><span>$50K</span><span>$100K</span><span>$1M+</span></div></section>
+      </div>
+    </div>
+
+    <!-- ═════════ LEADERBOARDS ═════════ -->
+    <div class="stack hide" data-panel-of="q" data-panel="boards">
+      <div class="page-head"><div><h1 class="page-title">Session <em>leaderboards</em></h1><p class="page-sub">From the live stream. Click any row to open the coin.</p></div><div class="pill-group" data-select><button class="pill">1m</button><button class="pill active">5m</button><button class="pill">15m</button></div></div>
+      <div class="grid-2">
+        <section class="card"><div class="card-header"><div class="card-title-row"><span class="up">▲</span><span>Top gainers</span></div></div><table class="tbl compact"><tbody id="gain"></tbody></table></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span class="down">▼</span><span>Top losers</span></div></div><table class="tbl compact"><tbody id="lose"></tbody></table></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>⚡ Fastest graduations today</span></div></div><table class="tbl compact"><tbody id="fast"></tbody></table></section>
+        <section class="card"><div class="card-header"><div class="card-title-row"><span>Top coins by unique buyers</span></div></div><table class="tbl compact"><tbody id="buyers"></tbody></table></section>
+      </div>
+    </div>
+
+    <!-- ═════════ CALLOUTS ═════════ -->
+    <div class="stack hide" data-panel-of="q" data-panel="callouts">
+      <div class="page-head"><div><h1 class="page-title">Callouts</h1><p class="page-sub">Tracked callers and whale entries across chains, scored by what happened after each call.</p></div><div class="pill-group" data-select><button class="pill active">All</button><button class="pill">Solana</button><button class="pill">Base</button><button class="pill">BNB</button><button class="pill">Elysium</button></div></div>
+      <section class="card kpi-grid c4"><div class="kpi-cell"><span class="kpi-label">Calls today</span><span class="kpi-value">284</span></div><div class="kpi-cell"><span class="kpi-label">Hit rate (2×)</span><span class="kpi-value">31<span class="dim">.4%</span></span></div><div class="kpi-cell"><span class="kpi-label">Median peak</span><span class="kpi-value">1<span class="dim">.62×</span></span></div><div class="kpi-cell"><span class="kpi-label">Callout views</span><span class="kpi-value">12<span class="dim">.8K</span></span></div></section>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Whale entries</span></div></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Token</th><th>Chain</th><th>Wallet</th><th class="num">Size</th><th class="num">Entry MCap</th><th class="num">Now</th><th class="num">Time</th></tr></thead><tbody id="whales"></tbody></table></div></section>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span>Callers</span></div></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Caller</th><th class="num">Calls</th><th class="num">Hit rate</th><th class="num">Avg peak</th><th>Last call</th><th class="num">Views</th></tr></thead><tbody id="callers"></tbody></table></div></section>
+    </div>
+
+    <!-- ═════════ WALLET P&L ═════════ -->
+    <div class="stack hide" data-panel-of="q" data-panel="pnl">
+      <section class="card"><div class="row wrap"><input class="input lg mono grow" placeholder="Paste a wallet to separate its trading P&L from deposits and withdrawals"><button class="btn btn-primary btn-lg">Analyze wallet</button><button class="pill">★ My wallet</button></div></section>
+      <section class="card kpi-grid"><div class="kpi-cell"><span class="kpi-label">Realised P&amp;L</span><span class="kpi-value up">+42<span class="dim">.8 SOL</span></span></div><div class="kpi-cell"><span class="kpi-label">Unrealised</span><span class="kpi-value">3<span class="dim">.1 SOL</span></span></div><div class="kpi-cell"><span class="kpi-label">Win rate</span><span class="kpi-value">38<span class="dim">%</span></span></div><div class="kpi-cell"><span class="kpi-label">Coins traded</span><span class="kpi-value">214</span></div><div class="kpi-cell"><span class="kpi-label">Deposits</span><span class="kpi-value">60<span class="dim"> SOL</span></span></div><div class="kpi-cell"><span class="kpi-label">Withdrawals</span><span class="kpi-value">88<span class="dim"> SOL</span></span></div></section>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span>Cumulative trading P&amp;L</span></div></div><div id="pnlChart"></div></section>
+      <section class="card"><div class="card-header"><div class="card-title-row"><span>Per-coin results</span></div></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Coin</th><th class="num">Bought</th><th class="num">Sold</th><th class="num">P&amp;L</th><th class="num">Hold time</th><th class="num">Last</th></tr></thead><tbody id="pnlRows"></tbody></table></div></section>
+    </div>
+
+    <!-- ═════════ WALLET LAB ═════════ -->
+    <div class="stack hide" data-panel-of="q" data-panel="wallets">
+      <section class="card" style="border:1px solid #6c282b"><div class="row"><span class="tag tag-sell">Local only</span><p class="card-desc">Keys are made on this device and never leave it. Nothing is uploaded or saved. Anyone who sees a private key or seed phrase controls that wallet: don't screenshot or share them.</p></div></section>
+      <div class="grid-2">
+        <section class="card">
+          <h2 class="card-title" style="margin-bottom:14px">Create wallets</h2>
+          <div class="row" style="margin-bottom:14px"><span class="muted small">How many</span><input class="input mono" value="10" style="width:90px"></div>
+          <div class="pill-group" data-select style="margin-bottom:16px"><button class="pill sm active">Private keys</button><button class="pill sm">12-word</button><button class="pill sm">24-word</button><button class="pill sm">One phrase, many accounts</button></div>
+          <button class="btn btn-primary">Generate</button>
+          <div class="divider"></div>
+          <div class="pill-group"><button class="pill sm">Show keys</button><button class="pill sm">Copy addresses</button><button class="pill sm">Download CSV</button><button class="pill sm">Download JSON</button><button class="pill sm">Load file…</button><button class="pill sm">Clear</button></div>
+        </section>
+        <section class="card">
+          <h2 class="card-title" style="margin-bottom:14px">⛏ Vanity address miner</h2>
+          <div class="grid-2" style="gap:12px;margin-bottom:12px"><div><div class="muted small" style="margin-bottom:6px">Starts with</div><input class="input mono" value="CAIN"></div><div><div class="muted small" style="margin-bottom:6px">Ends with</div><input class="input mono" placeholder="optional"></div></div>
+          <div class="row-between" style="margin-bottom:12px"><label class="check"><input type="checkbox"> Match case</label><span class="muted small">CPU threads <span class="mono white">4</span></span></div>
+          <div class="meter" style="margin-bottom:10px"><i style="width:22%"></i></div>
+          <div class="row-between"><span class="mono small muted">1.92M tried · 38K/s</span><button class="btn btn-primary">Start mining</button></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- generated panels for the remaining routes -->
+    <div id="genPanels"></div>
+  </main>
+
+  <div class="modal" id="qSettings"><div class="modal-box">
+    <div class="row-between" style="margin-bottom:16px"><div class="card-title">Settings</div><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <div class="kv"><span>Signal window</span><b><div class="pill-group" data-select><button class="pill sm">30s</button><button class="pill sm active">60s</button><button class="pill sm">120s</button></div></b></div>
+    <div class="kv"><span>Signal floor</span><b class="mono">$3,000</b></div>
+    <div class="kv"><span>RPC</span><b class="mono">public · auto</b></div>
+    <div class="kv"><span>Include launches inside window</span><b><input type="checkbox" checked></b></div>
+    <div class="kv"><span>Sound on insane signal</span><b><input type="checkbox"></b></div>
+  </div></div>
+
+  <script>
+    var R = Dream.rand;
+    var coins = ['FROG', 'MOODENG2', 'GIGA', 'BONKO', 'PNUTZ', 'CHILLGUY', 'WIFHAT', 'DOGWIF', 'SIGMA', 'RETARDIO', 'TROLL', 'LOCKIN', 'FWOG', 'HARAMBE', 'MEW2'];
+    var cols = ['#eda23c', '#3779ed', '#3fd68c', '#e87c82', '#8167d9', '#42a5d4', '#f5b841'];
+    function coin(i) { i = Math.floor(i); var c = coins[i % coins.length]; return '<div class="contract-cell"><span class="asset-badge" style="background:' + cols[i % cols.length] + '">' + c[0] + '</span><span class="primary">' + c + '</span></div>'; }
+    function rows(id, n, f) { var el = document.getElementById(id); if (el) el.innerHTML = Array.from({ length: n }, function (_, i) { return f(i); }).join(''); }
+    function ago(i) { return i < 3 ? (i * 7 + 4) + 's ago' : (i - 1) + 'm ago'; }
+
+    Dream.area('#evChart', Dream.series(77, 90, 200, 0.12, 0), { h: 130, y: ['320/s', '80/s'], pill: '214/s', x: ['-15m', '-12m', '-9m', '-6m', '-3m', 'now'] });
+
+    function sigList(id, n, base) {
+      document.getElementById(id).innerHTML = Array.from({ length: n }, function (_, i) {
+        return '<div class="sig"><span class="mult">' + (base - i * 0.6).toFixed(1) + '×</span><div>' + coin(i + base) + '<div class="cell-sub">$' + (8 + i * 3) + 'K → $' + (48 + i * 11) + 'K · ' + (30 + i * 9) + ' buyers</div></div><span class="muted small">' + ago(i) + '</span></div>';
+      }).join('');
+    }
+    sigList('insane', 4, 7.4); sigList('normal', 4, 2.1);
+
+    var d = R(3, 12, -40, 420);
+    rows('movers', 10, function (i) { var v = [412, 288, 204, 166, 140, 122, 98, 81, 66, 52][i]; return '<tr class="click"><td>' + coin(i) + '</td><td class="num up">+' + v + '%</td><td class="num mono">' + (180 - i * 14) + '</td><td class="num mono">' + (900 - i * 60) + '</td><td class="num">' + (140 - i * 9) + '</td><td class="mono muted">' + ['7xKX', 'Hn3p', '9fQa', 'Bz1r', 'Ck8w'][i % 5] + '…' + (10 + i) + '%</td><td class="num mono up">+' + (40 - i * 3) + '</td><td class="num mono">' + (0.9 - i * 0.07).toFixed(2) + '</td><td class="num mono">$' + (120 - i * 9) + 'K</td><td class="num muted">' + (i + 2) + 'm</td></tr>'; });
+    rows('sigs', 8, function (i) { var pass = i % 3 !== 2; return '<tr class="click"><td><div class="contract-cell">' + coin(i + 3) + '<span class="tag ' + (pass ? 'tag-buy">Pass' : 'tag-sell">Raw') + '</span></div></td><td class="num up mono">' + (2 + (i * 0.37) % 2).toFixed(2) + '×</td><td class="num mono">$' + (6 + i) + 'K → $' + (14 + i * 3) + 'K</td><td class="num">' + (24 + i * 5) + '</td><td>' + (i % 4 === 1 ? '<span class="tag tag-orange">MAYHEM</span> ' : '') + (pass ? '' : '<span class="tag tag-neutral">sniper 41%</span>') + '</td><td class="num muted">👁 ' + (3 + i * 2) + '</td><td class="num muted">' + ago(i) + '</td></tr>'; });
+
+    Dream.area('#tokChart', Dream.series(19, 120, 30, 0.07, 0.01), { h: 200, y: ['$91K', '$8K'], pill: '$91.2K', x: ['-6h', '-5h', '-4h', '-3h', '-2h', '-1h', 'now'] });
+    Dream.bars('#flowChart', R(4, 30, -60, 100), { h: 160, color: '#22a35f', neg: '#6c282b', gap: 3 });
+    rows('holders', 6, function (i) { return '<tr><td class="mono primary">' + ['Bonding curve', '7xKX…9fPq', 'Hn3p…a1Lz', '9fQa…Mm2c', 'Bz1r…T0dd', 'Dev · Ck8w…'][i] + '</td><td style="width:45%"><div class="meter"><i style="width:' + [29, 6, 4.2, 3.8, 2.9, 2.1][i] * 3 + '%"></i></div></td><td class="num mono">' + [29, 6, 4.2, 3.8, 2.9, 2.1][i] + '%</td></tr>'; });
+    rows('tape', 7, function (i) { var b = i % 3 !== 1; return '<tr><td><div class="contract-cell"><span class="contract-name primary">FROG</span><span class="tag ' + (b ? 'tag-buy">Buy' : 'tag-sell">Sell') + '</span>' + (i === 2 ? '<span class="tag tag-blue">🐋 whale</span>' : '') + '</div></td><td class="mono muted">' + ['7xKX…9fPq', 'Hn3p…a1Lz', '9fQa…Mm2c'][i % 3] + '</td><td class="num mono">' + (i === 2 ? '24.10' : (1.2 + i * 0.8).toFixed(2)) + '</td><td class="num mono">' + (1.4 + i).toFixed(1) + 'M</td><td class="num mono">$' + (91 - i * 2) + 'K</td><td class="num muted">' + ago(i) + '</td></tr>'; });
+
+    document.getElementById('gradSig').innerHTML = [0, 1, 2].map(function (i) { return '<div class="sig"><span class="mult">+' + [64, 41, 22][i] + '%</span><div>' + coin(i + 6) + '<div class="cell-sub">' + ['Graduated 2m ago', 'Curve 96%', 'Graduated 11m ago'][i] + '</div></div><span class="muted small">' + ago(i + 2) + '</span></div>'; }).join('');
+    rows('close', 6, function (i) { var c = 98 - i * 4; return '<tr class="click"><td>' + coin(i + 2) + '</td><td><div class="row" style="gap:8px"><div class="meter orange" style="width:80px"><i style="width:' + c + '%"></i></div><span class="mono small">' + c + '%</span></div></td><td class="num mono">$0.0000' + (61 + i) + '</td><td class="num up">+' + (12 - i) + '%</td><td class="num up">+' + (31 - i * 3) + '%</td><td class="num mono">$' + (62 - i * 3) + 'K</td><td class="num mono">' + (44 - i * 4) + '</td><td class="num">' + (38 - i * 3) + '</td><td class="num muted">' + ago(i) + '</td></tr>'; });
+    rows('grads', 6, function (i) { var u = i % 3 !== 2; return '<tr class="click"><td>' + coin(i + 8) + '</td><td class="num mono">$0.000' + (2 + i) + '41</td><td class="num ' + (u ? 'up">+' : 'down">−') + (18 - i * 2) + '%</td><td class="num ' + (u ? 'up">+' : 'down">−') + (24 - i) + '%</td><td class="num mono">$' + (420 - i * 40) + 'K</td><td class="num mono">' + (120 - i * 12) + '</td><td class="num">' + (60 - i * 5) + '</td><td class="num muted">' + ago(i) + '</td></tr>'; });
+
+    Dream.bars('#st1', R(9, 36, 20, 90), { h: 160, line: true, gap: 3 });
+    Dream.bars('#st2', R(10, 36, -80, 100), { h: 160, color: '#22a35f', neg: '#6c282b', gap: 3 });
+    Dream.area('#st3', Dream.series(12, 60, 1000, 0.08, 0.002), { h: 160, compare: Dream.series(13, 60, 700, 0.08, 0.002), dot: false });
+    Dream.bars('#st4', R(14, 36, 2, 14), { h: 160, line: true, gap: 3, color: '#28568a' });
+    Dream.bars('#st5', [3.2, 1.4, 0.8, 2.1, 0.4, 5.6, 1.1, 0.7, 1.9, 0.5, 2.8, 1.2, 0.9, 1.6], { h: 160, color: [3.2, 1.4, 0.8, 2.1, 0.4, 5.6, 1.1, 0.7, 1.9, 0.5, 2.8, 1.2, 0.9, 1.6].map(function (v) { return v >= 1 ? '#22a35f' : '#6c282b'; }) });
+    Dream.bars('#st6', [92, 140, 88, 52, 31, 18, 9, 4], { h: 160 });
+
+    function board(id, off, sign) { rows(id, 6, function (i) { return '<tr class="click"><td class="muted mono" style="width:24px">' + (i + 1) + '</td><td>' + coin(i + off) + '</td><td class="num ' + (sign > 0 ? 'up">+' : 'down">−') + [412, 288, 204, 140, 98, 66][i] * (sign > 0 ? 1 : 0.2) + '%</td><td class="num mono">$' + (90 - i * 9) + 'K</td></tr>'; }); }
+    board('gain', 0, 1); board('lose', 7, -1);
+    rows('fast', 6, function (i) { return '<tr class="click"><td class="muted mono" style="width:24px">' + (i + 1) + '</td><td>' + coin(i + 4) + '</td><td class="num mono">' + (4 + i * 3) + 'm ' + (i * 7 % 60) + 's</td><td class="num muted">' + (i + 1) + 'h ago</td></tr>'; });
+    rows('buyers', 6, function (i) { return '<tr class="click"><td class="muted mono" style="width:24px">' + (i + 1) + '</td><td>' + coin(i + 9) + '</td><td class="num">' + (412 - i * 51) + ' buyers</td><td class="num mono">$' + (210 - i * 20) + 'K</td></tr>'; });
+
+    rows('whales', 6, function (i) { var ch = ['Solana', 'Base', 'BNB', 'Solana', 'Elysium', 'Base'][i], img = { Solana: 'solana', Base: 'base', BNB: 'bsc', Elysium: 'elysium' }[ch]; var up = i % 3 !== 2; return '<tr class="click"><td>' + coin(i + 1) + '</td><td><div class="row" style="gap:6px"><span class="asset-badge" style="width:18px;height:18px"><img src="../assets/chains/' + img + '.png" alt=""></span><span class="muted">' + ch + '</span></div></td><td class="mono muted">' + ['7xKX…9fPq', '0x4a…91fe', '0xbb…20c1', 'Hn3p…a1Lz', '0x19…ee04', '0x7c…aa31'][i] + '</td><td class="num mono">$' + (48 - i * 6) + 'K</td><td class="num mono">$' + (120 + i * 30) + 'K</td><td class="num ' + (up ? 'up">+' : 'down">−') + (82 - i * 11) + '%</td><td class="num muted">' + ago(i) + '</td></tr>'; });
+    rows('callers', 6, function (i) { return '<tr class="click"><td><div class="contract-cell"><span class="asset-badge" style="background:' + cols[i] + '">' + '@ABCDEF'[i + 1] + '</span><span class="primary">@' + ['alphaseeker', 'degenoracle', 'sol_scout', 'basedcaller', 'bnbwhale', 'elysium_gems'][i] + '</span></div></td><td class="num">' + (84 - i * 9) + '</td><td class="num up">' + (44 - i * 3) + '%</td><td class="num mono">' + (2.4 - i * 0.2).toFixed(1) + '×</td><td>' + coin(i + 5) + '</td><td class="num muted">👁 ' + (1.8 - i * 0.2).toFixed(1) + 'K</td></tr>'; });
+
+    var p = [], acc = 0; R(21, 80, -3, 4).forEach(function (v) { acc += v; p.push(acc); });
+    Dream.area('#pnlChart', p, { h: 180, y: ['+42.8', '−4.1'], pill: '+42.8 SOL', x: ['Sep', 'Oct', 'Nov', 'Dec'] });
+    rows('pnlRows', 7, function (i) { var up = i % 3 !== 1; return '<tr><td>' + coin(i + 2) + '</td><td class="num mono">' + (2 + i).toFixed(2) + ' SOL</td><td class="num mono">' + (up ? 4 + i * 1.7 : 1 + i * 0.2).toFixed(2) + ' SOL</td><td class="num mono ' + (up ? 'up">+' : 'down">−') + (up ? 2 + i * 0.7 : 1 + i * 0.3).toFixed(2) + '</td><td class="num muted">' + (4 + i * 6) + 'm</td><td class="num muted">' + (i + 1) + 'd ago</td></tr>'; });
+
+    /* Remaining routes share one layout: header, KPI strip, chart, table */
+    var gen = {
+      creator: ['Creator', 'lookup', 'Paste a creator wallet to see every coin it launched and its fees earnt.', 'Open creator', ['Coins launched', '42'], ['Graduated', '3'], ['Fees earnt', '18.4 SOL'], ['Avg peak MCap', '$64K'], ['Coin', 'Launched', 'Peak MCap', 'Now', 'Fees', 'Status']],
+      alerts: ['Alerts', 'rules', 'Get pinged when a coin, wallet or creator does something you care about. Browser, sound or Discord webhook.', 'New alert', ['Active rules', '6'], ['Fired today', '41'], ['Muted', '1'], ['Channels', 'Browser · Discord'], ['Rule', 'Condition', 'Channel', 'Fired', 'Last', 'State']],
+      watch: ['Watch', 'list', 'Coins and wallets you pinned. Live price, flow and every trade they make, in one place.', 'Add to watchlist', ['Watching', '12'], ['Moving now', '3'], ['Net flow 1h', '+82 SOL'], ['Alerts set', '5'], ['Item', 'Type', 'Price / balance', 'Δ 1h', 'Flow 1h', 'Last activity']],
+      intel: ['Wallet', 'intel', 'Who is this wallet? Labels, linked wallets, funding source, sniper and bundle behaviour.', 'Look up wallet', ['Labels', 'Sniper · Bundler'], ['Linked wallets', '14'], ['Funded by', 'Binance hot'], ['First seen', 'Mar 2025'], ['Linked wallet', 'Link', 'Shared coins', 'SOL moved', 'Win rate', 'Last seen']],
+      analyze: ['Analyze', 'anything', 'Paste any mint, wallet or transaction. Cain works out what it is and opens the right view.', 'Analyze', ['Mints analyzed', '1,204'], ['Wallets', '388'], ['Transactions', '92'], ['Cached', '100%'], ['Input', 'Detected as', 'Result', 'Risk', 'Opened', 'When']],
+      analytics: ['Analytics', 'deep dive', 'Long-range pump.fun analytics: launch cohorts, survival curves and graduation odds by hour.', 'Run report', ['Launch cohorts', '30d'], ['Survive 1h', '8.2%'], ['Graduate', '0.9%'], ['Best launch hour', '14:00 UTC'], ['Cohort', 'Launches', 'Survive 1h', 'Graduate', 'Median peak', 'Top coin']],
+      tools: ['Tools', 'kit', 'Small utilities: unit converter, bonding-curve calculator, rent checker, priority-fee estimator.', 'Open tool', ['Tools', '9'], ['Most used', 'Curve calc'], ['Priority fee', '0.00012 SOL'], ['SOL price', '$211.46'], ['Tool', 'What it does', 'Inputs', 'Runs', 'Last used', '']],
+      trade: ['Trade', 'desk', 'Fast buy and sell on pump.fun and PumpSwap with preset sizes, slippage and priority fees.', 'Buy', ['Preset size', '0.5 SOL'], ['Slippage', '15%'], ['Priority', 'High'], ['Open positions', '3'], ['Coin', 'Side', 'Size', 'Entry', 'P&L', 'Time']],
+      launch: ['Launch', 'a coin', 'Create a pump.fun coin: name, ticker, image, socials, dev buy and Mayhem Mode, in one form.', 'Launch coin', ['Launch fee', '0.02 SOL'], ['Dev buy', '1.0 SOL'], ['Mayhem Mode', 'Off'], ['Your launches', '2'], ['Coin', 'Launched', 'Dev buy', 'Peak MCap', 'Fees earnt', 'Status']],
+      airdrop: ['Airdrop', 'sender', 'Send tokens to many wallets at once on Solana, Robinhood, Ethereum or Elysium. CSV in, receipts out.', 'Start airdrop', ['Recipients', '1,000'], ['Token', '$CAIN'], ['Est. cost', '0.42 SOL'], ['Batches', '20'], ['Batch', 'Chain', 'Recipients', 'Amount', 'Status', 'Tx']]
+    };
+    var html = '';
+    Object.keys(gen).forEach(function (k, gi) {
+      var g = gen[k];
+      html += '<div class="stack hide" data-panel-of="q" data-panel="' + k + '">' +
+        '<div class="page-head"><div><h1 class="page-title">' + g[0] + ' <em>' + g[1] + '</em></h1><p class="page-sub">' + g[2] + '</p></div><button class="btn btn-primary">' + g[3] + '</button></div>' +
+        '<section class="card"><div class="row wrap"><input class="input lg mono grow" placeholder="Paste a mint, wallet or search…"><button class="btn btn-ghost btn-lg">Go</button></div></section>' +
+        '<section class="card kpi-grid c4">' + [4, 5, 6, 7].map(function (j) { return '<div class="kpi-cell"><span class="kpi-label">' + g[j][0] + '</span><span class="kpi-value">' + g[j][1] + '</span></div>'; }).join('') + '</section>' +
+        '<section class="card"><div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Activity</span></div><div class="pill-group" data-select><button class="pill sm">1h</button><button class="pill sm active">24h</button><button class="pill sm">7d</button></div></div><div id="gc-' + k + '"></div></section>' +
+        '<section class="card"><div class="table-wrap"><table class="tbl"><thead><tr>' + g[8].map(function (c, ci) { return '<th' + (ci > 1 ? ' class="num"' : '') + '>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        Array.from({ length: 5 }, function (_, r) { return '<tr class="click"><td>' + coin(r + gi) + '</td><td class="muted">' + ['Live', 'Today', 'Solana', 'Wallet', 'Mint'][r] + '</td><td class="num mono">' + (12 + r * 7) + '</td><td class="num mono">$' + (40 - r * 5) + 'K</td><td class="num ' + (r % 2 ? 'down">−' : 'up">+') + (20 - r * 3) + '%</td><td class="num muted">' + ago(r) + '</td></tr>'; }).join('') +
+        '</tbody></table></div></section></div>';
+    });
+    document.getElementById('genPanels').outerHTML = html;
+    Object.keys(gen).forEach(function (k, i) { Dream.bars('#gc-' + k, R(30 + i, 48, 4, 40), { h: 120, gap: 3, line: true }); });
+
+    var on = true;
+    document.getElementById('connBtn').onclick = function () { on = !on; this.textContent = on ? 'Pause' : 'Connect'; document.getElementById('streamDot').classList.toggle('off', !on); document.getElementById('streamLbl').textContent = on ? 'streaming · 214 ev/s' : 'stream idle'; };
+  </script>
+</body>
+</html>

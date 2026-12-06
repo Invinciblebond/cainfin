@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallet Search — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="wallet-search">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Wallet <em>search</em></h1>
+        <p class="page-sub">Balances, tokens, Cain LP positions and Polymarket history: one batched lookup per address.</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="row wrap">
+        <input class="input lg mono grow" placeholder="Solana or Polygon address" value="7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU" />
+        <button class="btn btn-primary btn-lg">Search</button>
+        <button class="pill">Paste</button>
+        <button class="pill" data-open="#walletModal">Use my wallet</button>
+      </div>
+      <div class="row wrap" style="margin-top:12px;gap:8px"><span class="muted small">Try:</span><button class="pill sm">Top Polymarket wallet</button><button class="pill sm">Sample Solana wallet</button></div>
+    </section>
+
+    <section class="card">
+      <div class="row-between wrap">
+        <div class="row"><span class="asset-badge lg"><img src="../assets/chains/solana.png" alt=""></span><div><div class="muted small">Scanned address</div><div class="mono white">7xKXtg…JosgAsU</div></div></div>
+        <div class="row"><button class="pill sm" data-copy>Copy</button><a class="pill sm" href="#">Explorer ↗</a><span class="tag tag-neutral">Cached · 0 requests</span></div>
+      </div>
+    </section>
+
+    <section class="card kpi-grid c5">
+      <div class="kpi-cell"><span class="kpi-label">SOL balance</span><span class="kpi-value">48<span class="dim">.210</span></span><span class="kpi-sub">$10,194.48</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Stablecoins</span><span class="kpi-value">$6,402<span class="dim">.10</span></span><span class="kpi-sub">USDC · USDT · USDH · USDS</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Tokens held</span><span class="kpi-value">23</span><span class="kpi-sub">Non-zero balances</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Gold (PAXG)</span><span class="kpi-value">0<span class="dim">.42</span></span><span class="kpi-sub">Market context · proxy</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Capital flow · 30d</span><span class="kpi-value up">+$2<span class="dim">.1K</span></span><span class="kpi-sub">in − out</span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Token holdings</span><span class="muted">· 23</span></div><div class="pill-group" data-select><button class="pill sm active">By value</button><button class="pill sm">By amount</button></div></div>
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr><th>Token</th><th class="num">Amount</th><th class="num">Value</th><th>Mint</th></tr></thead>
+        <tbody>
+          <tr><td><div class="contract-cell"><span class="asset-badge" style="background:linear-gradient(135deg,#9945ff,#14f195);color:#fff">◎</span><span class="primary">SOL</span></div></td><td class="num mono">48.210</td><td class="num mono">$10,194.48</td><td class="mono muted">native</td></tr>
+          <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#2775ca;color:#fff">$</span><span class="primary">USDC</span></div></td><td class="num mono">5,402.10</td><td class="num mono">$5,402.10</td><td class="mono muted">EPjF…Dt1v</td></tr>
+          <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#3779ed;color:#fff">α</span><span class="primary">nALPHA</span></div></td><td class="num mono">2,104.80</td><td class="num mono">$2,211.40</td><td class="mono muted">nALP…h4Qz</td></tr>
+          <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#e6e6e6">C</span><span class="primary">$CAIN</span></div></td><td class="num mono">5.98M</td><td class="num mono">$250.12</td><td class="mono muted">B2E4…pump</td></tr>
+          <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#26a17b;color:#fff">₮</span><span class="primary">USDT</span></div></td><td class="num mono">1,000.00</td><td class="num mono">$1,000.00</td><td class="mono muted">Es9v…wNYB</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Cain LP positions</span><span class="muted">· Byreal CLMM</span></div></div>
+        <table class="tbl compact">
+          <thead><tr><th>Pool</th><th class="num">Liquidity</th><th>Range</th><th class="num">Status</th></tr></thead>
+          <tbody>
+            <tr><td class="primary">SPYx / USDC</td><td class="num mono">$5,990</td><td><div class="range-bar" style="width:90px"><i style="left:22%;right:30%"></i><b style="left:48%"></b></div></td><td class="num"><span class="tag tag-buy">In range</span></td></tr>
+            <tr><td class="primary">SOL / USD1</td><td class="num mono">$1,123</td><td><div class="range-bar" style="width:90px"><i style="left:20%;right:52%"></i><b style="left:78%"></b></div></td><td class="num"><span class="tag tag-sell">Out</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Polymarket activity</span></div></div>
+        <table class="tbl compact">
+          <thead><tr><th>Market</th><th>Type</th><th class="num">Value</th><th class="num">Time</th></tr></thead>
+          <tbody>
+            <tr><td class="primary">Fed cuts in January?</td><td><span class="tag tag-buy">Buy Yes</span></td><td class="num mono">$420</td><td class="num muted">2d</td></tr>
+            <tr><td class="primary">SOL above $250 by Q1?</td><td><span class="tag tag-sell">Sell No</span></td><td class="num mono">$180</td><td class="num muted">5d</td></tr>
+            <tr><td class="primary">BTC ATH in December?</td><td><span class="tag tag-buy">Buy Yes</span></td><td class="num mono">$95</td><td class="num muted">1w</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <p class="note">One search issues four requests total: a single batched Solana RPC call, one token-metadata lookup, one Byreal call and one Polymarket call, and the whole result is cached, so repeating a search costs no network. Read-only: no transaction is ever constructed here.</p>
+  </main>
+</body>
+</html>

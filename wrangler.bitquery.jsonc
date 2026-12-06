@@ -1,0 +1,12 @@
+{
+  // Bitquery proxy for the Elysium airdrop scanner. Separate from wrangler.jsonc
+  // (the website) so deploying it never uploads the site's files.
+  //   wrangler deploy -c wrangler.bitquery.jsonc
+  //   wrangler secret put BITQUERY_TOKEN -c wrangler.bitquery.jsonc
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cain-bitquery-proxy",
+  "main": "bitqueryproxyworker.js",
+  "compatibility_date": "2026-05-19",
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+  <style>.perk { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-secondary); padding: 6px 0; } .perk span { color: var(--green-dot); }</style>
+</head>
+<body data-page="shop">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace narrow">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Support Cain</div>
+        <h1 class="hero-title">Back the protocol. <em class="serif">Unlock perks.</em></h1>
+        <p class="page-sub">A one-time contribution unlocks free swaps, Discord roles and supporter status. Paid on-chain, straight from your wallet.</p>
+      </div>
+      <span class="tag tag-neutral" data-when="disconnected">Wallet not connected</span>
+    </div>
+
+    <div class="grid-3">
+      <section class="card feature">
+        <div class="row-between"><span class="white" style="font-size:16px">Swapper</span><span class="tag tag-neutral">Tier I</span></div>
+        <div><span class="big-metric" style="margin:0">$4<span class="dim">.99</span></span> <span class="muted small">one-time</span></div>
+        <div class="mono muted small">≈ 0.0236 SOL</div>
+        <div class="divider" style="margin:4px 0"></div>
+        <div><div class="perk"><span>✓</span>Free swaps on Cain</div><div class="perk"><span>✓</span>Discord tag</div><div class="perk"><span>✓</span>Special supporter tag</div></div>
+        <button class="btn btn-ghost btn-block" data-open="#payModal">Get Swapper</button>
+      </section>
+      <section class="card feature" style="box-shadow:inset 0 0 0 1px #28568a">
+        <div class="row-between"><span class="white" style="font-size:16px">Moderator</span><span class="tag tag-blue">Popular</span></div>
+        <div><span class="big-metric" style="margin:0">$9<span class="dim">.99</span></span> <span class="muted small">one-time</span></div>
+        <div class="mono muted small">≈ 0.0472 SOL</div>
+        <div class="divider" style="margin:4px 0"></div>
+        <div><div class="perk"><span>✓</span>Free swaps on Cain</div><div class="perk"><span>✓</span>Discord tag + moderator powers</div><div class="perk"><span>✓</span>Special supporter tag</div></div>
+        <button class="btn btn-primary btn-block" data-open="#payModal">Get Moderator</button>
+      </section>
+      <section class="card feature">
+        <div class="row-between"><span class="white" style="font-size:16px">Supporter</span><span class="tag tag-orange">Best</span></div>
+        <div><span class="big-metric" style="margin:0">$14<span class="dim">.99</span></span> <span class="muted small">one-time</span></div>
+        <div class="mono muted small">≈ 0.0709 SOL</div>
+        <div class="divider" style="margin:4px 0"></div>
+        <div><div class="perk"><span>✓</span>Free swaps on Cain</div><div class="perk"><span>✓</span>Discord tag + moderator powers</div><div class="perk"><span>✓</span>Special supporter tag</div><div class="perk"><span>✓</span>Name on the supporters wall</div></div>
+        <button class="btn btn-ghost btn-block" data-open="#payModal">Get Supporter</button>
+      </section>
+    </div>
+
+    <p class="note">Payments are made in SOL on Solana, converted from the USD price at the live rate. After a confirmed payment you'll be prompted to join our <a href="#">Discord</a>, where roles and tags are assigned. Need a wallet? Install <a href="#">Phantom</a> or <a href="#">Solflare</a>.</p>
+  </main>
+
+  <div class="modal" id="payModal"><div class="modal-box">
+    <div class="row-between" style="margin-bottom:16px"><div class="card-title">Processing…</div><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <div class="row" style="margin-bottom:16px"><span class="live-dot warn"></span><span class="muted">Confirm the transaction in your wallet.</span></div>
+    <div class="inset"><div class="kv"><span>Tier</span><b>Moderator</b></div><div class="kv"><span>Amount</span><b class="mono">0.0472 SOL · $9.99</b></div><div class="kv"><span>Network fee</span><b class="mono">~0.000005 SOL</b></div></div>
+    <div class="divider"></div>
+    <div class="row-between"><div><div class="white">Then join the Discord</div><div class="cell-sub">Open a ticket or check #roles to claim your perks.</div></div><a class="btn btn-ghost" href="#">Discord</a></div>
+  </div></div>
+</body>
+</html>

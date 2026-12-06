@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lending — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="lending">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Lend or <em>borrow</em></h1>
+        <p class="page-sub">Earn yield on deposits or borrow against collateral, powered by Jupiter Lend.</p>
+      </div>
+      <div class="pill-group" data-tabs="mode" data-hash>
+        <button class="pill active" data-tab="earn">Earn</button>
+        <button class="pill" data-tab="borrow">Borrow</button>
+      </div>
+    </div>
+
+    <section class="card kpi-grid c4" aria-label="Lending totals">
+      <div class="kpi-cell"><span class="kpi-label">Supplied</span><span class="kpi-value">$5,240<span class="dim">.00</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Borrowed</span><span class="kpi-value">$1,180<span class="dim">.40</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Net APY</span><span class="kpi-value">6<span class="dim">.84%</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Health</span><span class="kpi-value up">2<span class="dim">.41</span></span></div>
+    </section>
+
+    <!-- EARN -->
+    <div data-panel-of="mode" data-panel="earn" class="stack">
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Your deposits</span><span class="muted">· 2 assets</span></div></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Asset</th><th class="num">Deposited</th><th class="num">Value</th><th class="num">APY</th><th class="num">Earned</th><th class="num">Actions</th></tr></thead>
+            <tbody>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#2775ca;color:#fff">$</span><div><div class="primary">USDC</div><div class="cell-sub mono">jlUSDC</div></div></div></td><td class="num mono">4,000.00</td><td class="num mono">$4,000.00</td><td class="num up">8.12%</td><td class="num mono up">+$61.40</td><td class="num"><div class="pill-group" style="justify-content:flex-end"><button class="pill sm" data-open="#depModal">Deposit</button><button class="pill sm">Withdraw</button></div></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:linear-gradient(135deg,#9945ff,#14f195);color:#fff">◎</span><div><div class="primary">SOL</div><div class="cell-sub mono">jlSOL</div></div></div></td><td class="num mono">5.8640</td><td class="num mono">$1,240.00</td><td class="num up">5.36%</td><td class="num mono up">+$9.12</td><td class="num"><div class="pill-group" style="justify-content:flex-end"><button class="pill sm" data-open="#depModal">Deposit</button><button class="pill sm">Withdraw</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-row"><span class="live-dot"></span><span>Markets</span><span class="muted">· 8 assets</span></div>
+          <input class="input" placeholder="Filter assets" style="max-width:220px;height:32px" />
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Asset</th><th class="num sort">Deposit APY ▾</th><th class="num">Total deposits</th><th class="num">Liquidity</th><th>Utilization</th><th class="num">Actions</th></tr></thead>
+            <tbody id="mkts"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:14px">Deposits route through <a href="#">Jupiter Lend</a>. You receive jl-tokens representing your share; interest accrues automatically. Withdrawals are subject to available liquidity. See the <a href="legal.html#earn">Earn Terms</a>.</p>
+      </section>
+    </div>
+
+    <!-- BORROW -->
+    <div data-panel-of="mode" data-panel="borrow" class="stack hide">
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Your positions</span><span class="muted">· 1 open</span></div></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Position</th><th class="num">Collateral</th><th class="num">Debt</th><th>LTV / Health</th><th class="num">Actions</th></tr></thead>
+            <tbody>
+              <tr><td><div class="contract-cell"><span class="badge-stack"><span class="asset-badge" style="background:linear-gradient(135deg,#9945ff,#14f195);color:#fff">◎</span><span class="asset-badge" style="background:#2775ca;color:#fff">$</span></span><div><div class="primary">SOL / USDC</div><div class="cell-sub mono">NFT #18,204</div></div></div></td><td class="num mono">14.00 SOL<div class="cell-sub">$2,960.44</div></td><td class="num mono">1,180.40 USDC<div class="cell-sub">7.92% APR</div></td><td><div class="row" style="gap:10px"><div class="meter green" style="width:110px"><i style="width:40%"></i></div><span class="mono small">39.9%</span><span class="tag tag-buy">2.41</span></div></td><td class="num"><div class="pill-group" style="justify-content:flex-end"><button class="pill sm">Repay</button><button class="pill sm">Borrow more</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Borrow markets</span><span class="muted">· 6 vaults</span></div></div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Market</th><th class="num">Max LTV</th><th class="num">Liquidation</th><th class="num">Borrow rate</th><th class="num">Available</th><th class="num">Actions</th></tr></thead>
+            <tbody id="bmkts"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:14px">Borrow positions are NFTs on <a href="#">Jupiter Lend</a>. If your LTV crosses the liquidation threshold your collateral may be liquidated with a penalty. Interest accrues per second. See the <a href="legal.html#borrow">Borrow Terms</a> and <a href="legal.html#risk">Risk Disclosure</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal" id="depModal"><div class="modal-box">
+    <div class="row-between" style="margin-bottom:16px"><div class="card-title">Deposit USDC</div><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <div class="field">
+      <div class="field-label"><span>Amount</span><span class="row" style="gap:6px"><span class="mono">Avail: 3,200.00</span><button class="pill sm">MAX</button></span></div>
+      <div class="amount-row"><input class="amount-input" placeholder="0.00" /><span class="token-btn" style="cursor:default"><span class="asset-badge" style="background:#2775ca;color:#fff">$</span>USDC</span></div>
+      <div class="muted small" style="margin-top:6px">$0.00</div>
+    </div>
+    <div style="margin:14px 0"><div class="kv"><span>Deposit APY</span><b class="up">8.12%</b></div><div class="kv"><span>You receive</span><b class="mono">jlUSDC</b></div><div class="kv"><span>Est. yearly yield</span><b class="mono">$0.00</b></div></div>
+    <button class="btn btn-primary btn-lg btn-block" disabled>Enter an amount</button>
+  </div></div>
+
+  <script>
+    var m = [
+      ['$', '#2775ca', '#fff', 'USDC', '8.12', '48.20M', '9.41M', 80],
+      ['₮', '#26a17b', '#fff', 'USDT', '7.64', '21.08M', '5.12M', 76],
+      ['◎', 'linear-gradient(135deg,#9945ff,#14f195)', '#fff', 'SOL', '5.36', '312.4K SOL', '88.1K SOL', 72],
+      ['J', '#c7f284', '#111', 'JupSOL', '7.02', '128.6K', '40.2K', 69],
+      ['€', '#3779ed', '#fff', 'EURC', '4.18', '3.92M', '1.88M', 52],
+      ['S', '#eda23c', '#111', 'USDS', '6.40', '8.71M', '2.66M', 70],
+      ['₿', '#f5b841', '#111', 'cbBTC', '1.12', '412.3', '301.8', 27],
+      ['P', '#e6e6e6', '#111', 'PYUSD', '9.02', '6.10M', '0.98M', 84]
+    ];
+    document.getElementById('mkts').innerHTML = m.map(function (r) {
+      return '<tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:' + r[1] + ';color:' + r[2] + '">' + r[0] + '</span><span class="primary">' + r[3] + '</span></div></td>' +
+        '<td class="num up">' + r[4] + '%</td><td class="num mono">' + r[5] + '</td><td class="num mono">' + r[6] + '</td>' +
+        '<td><div class="row" style="gap:10px"><div class="meter" style="width:90px"><i style="width:' + r[7] + '%"></i></div><span class="mono small">' + r[7] + '%</span></div></td>' +
+        '<td class="num"><button class="pill sm" data-open="#depModal">Deposit</button></td></tr>';
+    }).join('');
+    var b = [
+      ['SOL / USDC', '80%', '85%', '7.92', '9.41M USDC'], ['JupSOL / USDC', '78%', '84%', '7.94', '9.41M USDC'], ['cbBTC / USDC', '75%', '82%', '8.10', '9.41M USDC'],
+      ['SOL / USDT', '80%', '85%', '8.36', '5.12M USDT'], ['USDC / SOL', '70%', '78%', '6.02', '88.1K SOL'], ['JLP / USDC', '65%', '72%', '9.44', '9.41M USDC']
+    ];
+    document.getElementById('bmkts').innerHTML = b.map(function (r) {
+      return '<tr><td class="primary">' + r[0] + '</td><td class="num mono">' + r[1] + '</td><td class="num mono">' + r[2] + '</td><td class="num">' + r[3] + '%</td><td class="num mono">' + r[4] + '</td><td class="num"><button class="pill sm">Borrow</button></td></tr>';
+    }).join('');
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Info — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="markets">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Market <em>info</em></h1>
+        <p class="page-sub">Prices, Solana TVL, stablecoin float and the largest Polymarket wallets, all read live in your browser.</p>
+      </div>
+      <button class="pill">↻ Refresh</button>
+    </div>
+
+    <section class="card kpi-grid">
+      <div class="kpi-cell"><span class="kpi-label">BTC</span><span class="kpi-value">$98,412</span><span class="kpi-sub up">+1.24%</span></div>
+      <div class="kpi-cell"><span class="kpi-label">ETH</span><span class="kpi-value">$3,812</span><span class="kpi-sub up">+0.82%</span></div>
+      <div class="kpi-cell"><span class="kpi-label">SOL</span><span class="kpi-value">$211<span class="dim">.46</span></span><span class="kpi-sub up">+3.10%</span></div>
+      <div class="kpi-cell"><span class="kpi-label">JUP</span><span class="kpi-value">$1<span class="dim">.08</span></span><span class="kpi-sub down">−2.04%</span></div>
+      <div class="kpi-cell"><span class="kpi-label">PAXG</span><span class="kpi-value">$2,684</span><span class="kpi-sub up">+0.12%</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Fear &amp; Greed</span><span class="kpi-value">71</span><span class="kpi-sub" style="color:var(--orange-line)">Greed</span></div>
+    </section>
+
+    <section class="card">
+      <div class="chart-controls row-between wrap" style="margin-bottom:18px">
+        <div class="card-title-row"><span class="live-dot"></span><span>Solana TVL trend</span></div>
+        <div class="pill-group" data-select><button class="pill active">90D</button><button class="pill">1Y</button><button class="pill">All</button></div>
+      </div>
+      <div class="row wrap" style="gap:40px;margin-bottom:16px">
+        <div><div class="big-metric" style="margin-bottom:2px">$9<span class="dim">.41B</span></div><div class="stat-label">Current TVL <span class="up">+12.4% in range</span></div></div>
+        <div><div class="big-metric" style="margin-bottom:2px">$10<span class="dim">.02B</span></div><div class="stat-label">Peak in range · Nov 11</div></div>
+      </div>
+      <div id="tvlChart"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Stablecoin float on Solana</span></div></div>
+        <div class="row" style="gap:40px;margin-bottom:16px"><div><div class="stat-val">$12<span class="dim">.8B</span></div><div class="stat-label">Total float <span class="up">+2.1% 7d</span></div></div><div><div class="stat-val">14</div><div class="stat-label">Assets</div></div></div>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:14px"><i style="width:68%;background:#2775ca"></i><i style="width:21%;background:#26a17b"></i><i style="width:5%;background:#eda23c"></i><i style="width:6%;background:#333"></i></div>
+        <table class="tbl compact">
+          <thead><tr><th>Asset</th><th class="num">Circulating</th><th class="num">24h</th></tr></thead>
+          <tbody>
+            <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#2775ca;color:#fff">$</span><span class="primary">USDC</span></div></td><td class="num mono">$8.71B</td><td class="num up">+0.4%</td></tr>
+            <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#26a17b;color:#fff">₮</span><span class="primary">USDT</span></div></td><td class="num mono">$2.69B</td><td class="num up">+0.1%</td></tr>
+            <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#eda23c">S</span><span class="primary">USDS</span></div></td><td class="num mono">$640M</td><td class="num down">−0.3%</td></tr>
+            <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#e6e6e6">P</span><span class="primary">PYUSD</span></div></td><td class="num mono">$412M</td><td class="num up">+1.8%</td></tr>
+            <tr><td><div class="contract-cell"><span class="asset-badge" style="background:#3779ed;color:#fff">1</span><span class="primary">USD1</span></div></td><td class="num mono">$188M</td><td class="num up">+0.9%</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Largest Polymarket wallets</span></div><span class="muted small">by open position value</span></div>
+        <table class="tbl compact">
+          <thead><tr><th>Wallet</th><th class="num">Open value</th><th class="num">P&amp;L</th></tr></thead>
+          <tbody id="pm"></tbody>
+        </table>
+        <p class="note" style="margin-top:12px">Open any wallet in <a href="wallet-search.html">Wallet Search</a> for its full trade history.</p>
+      </section>
+    </div>
+    <p class="note">Sources: CoinGecko (prices), DefiLlama (TVL, stablecoins), alternative.me (Fear &amp; Greed). Figures are informational only and are not investment advice.</p>
+  </main>
+
+  <script>
+    Dream.area('#tvlChart', Dream.series(51, 90, 8400, 0.02, 0.0013), { h: 220, y: ['$10.0B', '$8.2B'], pill: '$9.41B', x: ['Sep 7', 'Sep 28', 'Oct 19', 'Nov 9', 'Dec 6'], grid: true });
+    var w = [['0x1f…a9c2', '$14.2M', '+$2.1M'], ['0x8b…0e11', '$9.8M', '+$640K'], ['0x44…d7f3', '$7.1M', '−$310K'], ['0xa0…12bb', '$5.6M', '+$1.4M'], ['0x3c…ee90', '$4.9M', '+$88K'], ['0x9d…7a01', '$4.2M', '−$1.2M'], ['0x51…cc4e', '$3.8M', '+$402K']];
+    document.getElementById('pm').innerHTML = w.map(function (r, i) { return '<tr class="click" onclick="location.href=\'wallet-search.html\'"><td><div class="contract-cell"><span class="mono muted" style="width:16px">' + (i + 1) + '</span><span class="mono primary">' + r[0] + '</span></div></td><td class="num mono">' + r[1] + '</td><td class="num mono ' + (r[2][0] === '+' ? 'up' : 'down') + '">' + r[2] + '</td></tr>'; }).join('');
+  </script>
+</body>
+</html>

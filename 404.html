@@ -22,37 +22,12 @@
     }
   } } }
 </script>
-<style>
-  .nf-wrap { max-width: 720px; margin: 0 auto; padding: 60px 0 20px; text-align: center; }
-  .nf-code {
-    font-size: 84px; font-weight: 700; letter-spacing: -3px; line-height: 1;
-    background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.25) 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    margin: 0 0 10px;
-  }
-  .nf-title { font-size: 21px; font-weight: 600; margin: 0 0 10px; letter-spacing: -0.3px; }
-  .nf-sub { font-size: 13px; color: #777; margin: 0 auto 8px; max-width: 460px; line-height: 1.6; }
-  .nf-path {
-    display: inline-block; max-width: 100%; margin: 6px 0 26px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
-    color: #888; background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
-    padding: 6px 12px; word-break: break-all;
-  }
-  .nf-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 44px; }
-  .nf-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: left; }
-  @media (max-width: 700px) { .nf-links { grid-template-columns: 1fr; } .nf-code { font-size: 64px; } }
-  .nf-card {
-    display: block; text-decoration: none; color: inherit; padding: 16px;
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 14px; transition: border-color .16s, background .16s, transform .16s;
-  }
-  .nf-card:hover { border-color: rgba(0,255,163,0.35); background: rgba(255,255,255,0.05); transform: translateY(-2px); }
-  .nf-card b { display: block; font-size: 13.5px; font-weight: 600; color: #fff; margin-bottom: 4px; }
-  .nf-card span { font-size: 11.5px; color: #777; line-height: 1.5; }
-</style>
+
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-app h-full font-sans">
 <div class="app-shell">
@@ -60,93 +35,25 @@
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
-<main class="cain-main dot-grid">
-
-  <header class="cain-topbar">
-    <div style="flex:1;"><span class="src-tag">Page not found</span></div>
-    <div class="cain-topbar-actions">
-      <div class="cain-divider"></div>
-      <div style="position:relative;"><div id="cain-wallet-root"></div></div>
-    </div>
-  </header>
-
-  <div class="cain-scroll">
-    <div class="cain-content">
-
-      <div class="nf-wrap">
-        <p class="nf-code">404</p>
-        <h1 class="nf-title">That page doesn't exist</h1>
-        <p class="nf-sub">The link may be out of date, or the address might have a typo.</p>
-        <div class="nf-path" id="nf-path">&nbsp;</div>
-
-        <div class="nf-actions">
-          <a class="btn btn-primary" href="/">Back to Earn</a>
-          <a class="btn" href="/YieldLeaderboard">Browse yields</a>
-        </div>
-
-        <div class="nf-links">
-          <a class="nf-card" href="/Swap">
-            <b>Swap</b><span>Trade tokens on Solana at the best available route.</span>
-          </a>
-          <a class="nf-card" href="/Lending">
-            <b>Lending</b><span>Earn on deposits or borrow against collateral.</span>
-          </a>
-          <a class="nf-card" href="/Portfolio">
-            <b>Portfolio</b><span>Your open liquidity positions in one view.</span>
-          </a>
-          <a class="nf-card" href="/YieldLeaderboard">
-            <b>Yield Leaderboard</b><span>Live APY across every tracked Solana pool.</span>
-          </a>
-          <a class="nf-card" href="/MarketInfo">
-            <b>Market Info</b><span>Prices, Solana TVL and stablecoin float.</span>
-          </a>
-          <a class="nf-card" href="/Tokenomics">
-            <b>CAIN Token</b><span>Supply, utility and the protocol roadmap.</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Static nav: real links in the served HTML so crawlers can follow them
-           without executing /js/sidebar.js. -->
-      <footer class="site-footer">
-        <div class="site-footer-cols">
-          <div>
-            <h4>Product</h4>
-            <a href="/">Earn</a>
-            <a href="/Swap">Swap</a>
-            <a href="/Lending">Lending</a>
-            <a href="/Portfolio">Portfolio</a>
-          </div>
-          <div>
-            <h4>Vaults</h4>
-            <a href="/sp500lp">S&amp;P 500 LP</a>
-            <a href="/solusdcvault">SOL / USDC</a>
-            <a href="/YieldLeaderboard">Yield Leaderboard</a>
-            <a href="/MarketInfo">Market Info</a>
-          </div>
-          <div>
-            <h4>Explore</h4>
-            <a href="/WalletSearch">Wallet Search</a>
-            <a href="/Tokenomics">CAIN Token</a>
-            <a href="/blog">Blog</a>
-            <a href="/shop">Shop</a>
-          </div>
-          <div>
-            <h4>Legal</h4>
-            <a href="/termsofservice">Terms of Service</a>
-            <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-            <a href="/Earnterms">Earn Terms</a>
-            <a href="/BorrowTerms">Borrow Terms</a>
-          </div>
-        </div>
-        <div class="site-footer-base">
-          <span>Cain Finance - LP yield aggregator on Solana.</span>
-          <a href="/faucet" style="display:inline;">Faucet</a>
-        </div>
-      </footer>
-
-    </div>
+<main class="cain-main" style="overflow-y:auto">
+<div class="dz workspace narrow" id="nf-page">
+  <div><div id="cain-wallet-root"></div></div>
+  <div class="dz-nf">
+    <div class="eyebrow">Error 404</div>
+    <h1 class="hero-title">That page doesn't <em class="serif">exist</em></h1>
+    <p class="page-sub">The link may be out of date, or the address might have a typo.</p>
+    <div class="mono dz-nfpath" id="nf-path">&nbsp;</div>
+    <div class="row" style="justify-content:center"><a class="btn btn-primary" href="/">Back to Earn</a><a class="btn btn-ghost" href="/YieldLeaderboard">Browse yields</a></div>
   </div>
+  <div class="grid-3">
+    <a class="card hover" href="/Swap"><div class="row-between"><span class="white" style="font-size:16px">Swap</span><span class="muted">›</span></div><p class="card-desc" style="margin-top:6px">Trade tokens on Solana at the best available route.</p></a>
+    <a class="card hover" href="/Lending"><div class="row-between"><span class="white" style="font-size:16px">Lending</span><span class="muted">›</span></div><p class="card-desc" style="margin-top:6px">Earn on deposits or borrow against collateral.</p></a>
+    <a class="card hover" href="/Portfolio"><div class="row-between"><span class="white" style="font-size:16px">Portfolio</span><span class="muted">›</span></div><p class="card-desc" style="margin-top:6px">Your open liquidity positions in one view.</p></a>
+    <a class="card hover" href="/YieldLeaderboard"><div class="row-between"><span class="white" style="font-size:16px">Yield Leaderboard</span><span class="muted">›</span></div><p class="card-desc" style="margin-top:6px">Live APY across every tracked Solana pool.</p></a>
+    <a class="card hover" href="/MarketInfo"><div class="row-between"><span class="white" style="font-size:16px">Market Info</span><span class="muted">›</span></div><p class="card-desc" style="margin-top:6px">Prices, Solana TVL and stablecoin float.</p></a>
+    <a class="card hover" href="/Tokenomics"><div class="row-between"><span class="white" style="font-size:16px">CAIN Token</span><span class="muted">›</span></div><p class="card-desc" style="margin-top:6px">Supply, utility and the protocol roadmap.</p></a>
+  </div>
+</div>
 </main>
 </div>
 

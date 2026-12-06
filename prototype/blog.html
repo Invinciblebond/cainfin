@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+  <style>
+    .cover { height: 180px; border-radius: 12px; background: radial-gradient(120% 120% at 0% 100%, #1d3557 0%, transparent 60%), radial-gradient(80% 80% at 100% 0%, #28568a55 0%, transparent 60%), var(--bg-inset); border: 1px solid var(--rule-subtle); }
+    .cover.big { height: 100%; min-height: 260px; }
+    .feat { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+    @media (max-width: 768px) { .feat { grid-template-columns: 1fr; } .cover.big { min-height: 160px; } }
+  </style>
+</head>
+<body data-page="blog">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">The Cain Journal</div>
+        <h1 class="hero-title">Notes from the <em class="serif">protocol.</em></h1>
+        <p class="page-sub">Protocol updates, strategy breakdowns, and the research behind how Cain routes capital across Solana and real-world assets.</p>
+      </div>
+      <div class="pill-group" data-select><button class="pill active">All</button><button class="pill">Protocol</button><button class="pill">Strategy</button><button class="pill">Research</button></div>
+    </div>
+
+    <a class="card hover feat" href="#">
+      <div class="cover big"></div>
+      <div class="feature" style="justify-content:center">
+        <div class="row"><span class="tag tag-blue">Strategy</span><span class="muted small">Latest · 6 min read</span></div>
+        <h2 class="card-title" style="font-size:28px;line-height:34px;letter-spacing:-0.8px">How Cain vaults <em class="serif">source yield</em></h2>
+        <p class="card-desc">Where the APY on a Cain vault actually comes from: concentrated-liquidity fees, tokenized real-world assets, and why we show trailing numbers instead of projections.</p>
+        <div class="row"><span class="asset-badge" style="background:#e6e6e6">C</span><span class="muted small">Cain team · Dec 2, 2026</span></div>
+      </div>
+    </a>
+
+    <div class="grid-3">
+      <a class="card hover feature" href="#"><div class="cover"></div><div class="row"><span class="tag tag-neutral">Protocol</span><span class="muted small">3 min</span></div><div class="white" style="font-size:17px">Introducing the Cain blog</div><p class="card-desc">Why we are writing in public, and what to expect here every couple of weeks.</p><span class="muted small">Nov 24, 2026</span></a>
+      <a class="card hover feature" href="#"><div class="cover"></div><div class="row"><span class="tag tag-neutral">Research</span><span class="muted small">8 min</span></div><div class="white" style="font-size:17px">Picking an LP width</div><p class="card-desc">Narrow, balanced or wide: what each does to fees, time in range and impermanent loss.</p><span class="muted small">Draft</span></a>
+      <a class="card hover feature" href="#"><div class="cover"></div><div class="row"><span class="tag tag-neutral">Protocol</span><span class="muted small">4 min</span></div><div class="white" style="font-size:17px">$CAIN: the swap bonus, explained</div><p class="card-desc">How the daily ≈0.3% bonus is measured, batched and paid out.</p><span class="muted small">Draft</span></a>
+    </div>
+
+    <section class="card row-between wrap">
+      <div><div class="card-title">Get new posts by email</div><p class="card-desc">One email per post. No spam, unsubscribe anytime.</p></div>
+      <div class="row" style="min-width:320px;flex:0 1 420px"><input class="input" placeholder="you@email.com"><button class="btn btn-primary">Subscribe</button></div>
+    </section>
+  </main>
+</body>
+</html>

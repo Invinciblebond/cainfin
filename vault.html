@@ -753,6 +753,9 @@
 <base target="_blank">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 
 <body class="cx cx-app bg-[#060606] text-[#e5e5e5] selection:bg-blue-500/30">
@@ -764,681 +767,201 @@
   <!-- ══ END SIDEBAR ══ -->
 
   <!-- ══════════════ MAIN ══════════════ -->
-  <main class="flex-1 bg-dot-grid overflow-y-auto">
+  <main class="flex-1" style="overflow-y:auto">
+<div class="dz workspace" id="vault-page">
 
-    <!-- TOP NAV -->
-    <header class="flex items-center justify-between px-10 py-4 sticky top-0 z-20 bg-[#060606]/80 backdrop-blur-md border-b border-white/5">
-      <div class="relative w-80">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <svg class="h-4 w-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        </div>
-        <input class="block w-full bg-[#121212] border border-white/10 rounded-lg py-2 pl-10 pr-3 text-sm placeholder-zinc-500 focus:ring-1 focus:ring-white/20 focus:border-white/20 transition-all" placeholder="Search vaults…" type="text">
-        <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
-          <span class="text-[10px] text-zinc-500 bg-white/5 px-1.5 py-0.5 rounded border border-white/10">⌘K</span>
-        </div>
-      </div>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div><div id="cain-wallet-root"></div></div>
 
-      <div class="flex items-center gap-3">
-        <!-- Legal dropdown -->
-        <div class="relative" id="legal-dropdown-container">
-          <button id="legal-dropdown-btn" class="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-            Legal
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          </button>
-          <div id="legal-dropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-[#111] border border-white/10 rounded-xl overflow-hidden shadow-2xl z-50">
-            <a href="/termsofservice" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">ToS</a>
-            <a href="/termsandconditions" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">T&amp;S</a>
-            <a href="/Riskdisclosurestatement" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">Risk Disclosure</a>
-            <a href="/BorrowTerms" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">Borrow Terms</a>
-            <a href="/Earnterms" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">Earn Terms</a>
-          </div>
-        </div>
-
-        <!-- Utility icons -->
-        <button class="p-2 text-zinc-400 hover:bg-white/5 rounded-lg transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        </button>
-        <div class="relative" id="community-dropdown-container">
-          <button id="community-dropdown-btn" class="p-2 text-zinc-400 hover:bg-white/5 rounded-lg transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-          </button>
-          <div id="community-dropdown" class="hidden absolute right-0 top-full mt-2 w-48 bg-[#111] border border-white/10 rounded-xl overflow-hidden shadow-2xl z-50">
-            <a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">GitHub</a>
-            <a href="https://x.com/CainFinance" target="_blank" rel="noopener" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">X</a>
-            <a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">Discord</a>
-            <a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">Reddit</a>
-            <a href="/Tokenomics" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">Cain Token</a>
-            <a href="mailto:cain@cain.finance" class="block px-4 py-2.5 text-xs text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">Contact</a>
-          </div>
-        </div>
-
-        <!-- ══ GLOBAL WALLET: React island (copied from index.html) ══ -->
-        <div style="position:relative;">
-          <div id="cain-wallet-root"></div>
-        </div>
-      </div>
-    </header>
-    <!-- END TOP NAV -->
-
-    <div class="max-w-[1400px] mx-auto px-10 pt-12 pb-24">
-
-      <!-- VAULT HERO -->
-      <div class="mb-10 fade-up delay-1">
-        <div class="w-20 h-20 bg-zinc-900 rounded-2xl mb-6 flex items-center justify-center border border-white/10 shadow-2xl">
-          <span class="text-3xl font-bold text-white tracking-tight">SP</span>
-        </div>
-        <div class="flex items-center gap-4 mb-4">
-          <h2 id="pool-title" class="text-6xl font-semibold text-white tracking-tight">…</h2>
-          <div class="flex gap-2">
-            <button class="p-2 hover:bg-white/5 rounded-lg border border-white/5 transition-colors">
-              <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-            </button>
-            <button class="p-2 hover:bg-white/5 rounded-lg border border-white/5 transition-colors">
-              <svg class="w-5 h-5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="flex gap-2 flex-wrap">
-          <span class="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-xs font-medium text-zinc-400 uppercase tracking-wider">Concentrated Liquidity Pool</span>
-          <span id="pool-pair-badge" class="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-xs font-medium text-zinc-400 uppercase tracking-wider">…</span>
-          <span class="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-xs font-medium text-zinc-400 uppercase tracking-wider">Audited</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-12 gap-12 fade-up delay-3">
-
-        <!-- ══ LEFT COLUMN ══ -->
-        <div class="col-span-8 space-y-0">
-
-          <!-- NAV TABS -->
-          <div class="flex gap-8 mb-10 border-b border-white/5 fade-up delay-2" id="page-tabs">
-            <button class="pb-4 text-sm font-medium transition-colors tab-active" data-tab="overview">Overview</button>
-            <button class="pb-4 text-sm font-medium transition-colors tab-inactive" data-tab="performance">Performance</button>
-            <button class="pb-4 text-sm font-medium transition-colors tab-inactive" data-tab="assets">Assets</button>
-            <button class="pb-4 text-sm font-medium transition-colors tab-inactive" data-tab="details">Details</button>
-            <button class="pb-4 text-sm font-medium transition-colors tab-inactive" data-tab="docs">Documents</button>
-          </div>
-
-          <!-- ══ PANEL: OVERVIEW ══ -->
-          <div id="panel-overview" class="panel active space-y-14">
-
-            <!-- Key metrics -->
-            <div class="grid grid-cols-3 gap-8">
-              <div>
-                <p class="text-xs font-medium text-zinc-500 uppercase tracking-widest mb-3 underline decoration-dotted underline-offset-4">Vault APY</p>
-                <p class="text-5xl font-medium text-white tracking-tight" id="overview-apy">-</p>
-                <p class="text-xs text-zinc-600 mt-2">Trailing 30d</p>
-              </div>
-              <div>
-                <p class="text-xs font-medium text-zinc-500 uppercase tracking-widest mb-3 underline decoration-dotted underline-offset-4">TVL</p>
-                <p class="text-5xl font-medium text-white tracking-tight" id="overview-tvl">-</p>
-                <p class="text-xs text-zinc-600 mt-2">Total value locked</p>
-              </div>
-              <div>
-                <p class="text-xs font-medium text-zinc-500 uppercase tracking-widest mb-3">Available networks</p>
-                <div class="flex items-center -space-x-2">
-                  <div class="w-8 h-8 rounded-full bg-purple-600 border-2 border-[#060606] flex items-center justify-center text-[10px] font-bold">SPY</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- About -->
-            <div>
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-6">About</h3>
-              <div class="space-y-4 text-lg leading-relaxed text-zinc-300">
-                <p>The S&amp;P500 LP vault accepts USDC deposits on Solana and zaps 100% of capital into the Bitget-backed byreal CLMM SPYx-USDC pool at a user-selected LP width.</p>
-                <p>Returns come from trading fees earned on the SPYx-USDC pair and are reflected directly in the S&amp;P500 LP token price rather than distributed as yield - providing passive, compounding exposure to concentrated liquidity returns entirely on-chain. Upon redemption, USDC is returned with no fees.</p>
-                <p>The vault is designed for users who want LP yield without manually managing tick ranges, rebalancing, or fee collection.</p>
-              </div>
-            </div>
-
-            <!-- Risk Profile -->
-            <div class="grid grid-cols-2 gap-8">
-              <div>
-                <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-6">Strategy</h3>
-                <p class="text-sm text-zinc-400 leading-relaxed">The S&amp;P500 LP vault provides on-chain, passive access to concentrated-liquidity fee income from the SPYx-USDC trading pair on Solana. Capital is zapped into a byreal CLMM position at the user's chosen LP width, with fees auto-compounded back into the position.</p>
-                <br/>
-                <p class="text-sm text-zinc-400 leading-relaxed">Designed for users who want LP returns without managing positions manually. The pool is hosted on <a href="https://www.bitget.com" target="_blank" rel="noopener" class="text-zinc-300 hover:text-white transition-colors">Bitget's byreal.io</a> CLMM DEX; the S&amp;P500 LP pool trades SPYx against USDC.</p>
-              </div>
-              <div>
-                <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-6">Risk Profile</h3>
-                <div class="space-y-4 mb-6">
-                  <div>
-                    <div class="flex justify-between text-xs text-zinc-500 mb-2"><span>Impermanent Loss</span><span>High</span></div>
-                    <div class="risk-bar-wrap"><div class="risk-bar" style="width:75%"></div></div>
-                  </div>
-                  <div>
-                    <div class="flex justify-between text-xs text-zinc-500 mb-2"><span>Smart Contract Risk</span><span>Low–Med</span></div>
-                    <div class="risk-bar-wrap"><div class="risk-bar" style="width:30%"></div></div>
-                  </div>
-                  <div>
-                    <div class="flex justify-between text-xs text-zinc-500 mb-2"><span>SPYx Price Risk</span><span>Medium</span></div>
-                    <div class="risk-bar-wrap"><div class="risk-bar" style="width:55%"></div></div>
-                  </div>
-                </div>
-                <table class="metrics-table">
-                  <tr><td>Asset Class</td><td>Liquidity Pool</td></tr>
-                  <tr><td>Pair</td><td>SPYx / USDC</td></tr>
-                  <tr><td>Chain</td><td>Solana</td></tr>
-                  <tr><td>Partners</td><td><a href="https://www.bitget.com" target="_blank" rel="noopener" class="hover:text-white transition-colors">Bitget's byreal.io</a></td></tr>
-                </table>
-              </div>
-            </div>
-
-            <!-- Asset Manager -->
-            <div>
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Integration Partners</h3>
-              <div class="glass-card rounded-2xl p-6 flex items-center gap-5">
-                <div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-sm font-bold text-zinc-300 flex-shrink-0">BR</div>
-                <div class="flex-1">
-                  <p class="text-sm font-semibold text-white mb-1">Bitget's byreal.io</p>
-                  <p class="text-sm text-zinc-500 leading-relaxed">byreal.io is the Bitget-backed concentrated-liquidity DEX on Solana that hosts the SPYx/USDC CLMM pool this vault deposits into. The S&amp;P500 LP pool routes 100% of capital into a byreal CLMM position at your selected range.</p>
-                  <a href="https://www.bitget.com" target="_blank" rel="noopener" class="text-xs text-zinc-400 hover:text-white transition-colors mt-2 inline-block">bitget.com ↗</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- FAQ -->
-            <div class="space-y-8 pt-8 border-t border-white/5">
-              <h3 class="text-2xl font-semibold text-white">Risk FAQ</h3>
-              <div class="space-y-4">
-                <details class="group glass-card rounded-xl overflow-hidden" open>
-                  <summary class="flex items-center justify-between p-6 cursor-pointer hover:bg-white/5 transition-colors">
-                    <span class="text-lg font-medium text-white">Is the 13% APY real?</span>
-                    <svg class="w-5 h-5 text-zinc-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-                  </summary>
-                  <div class="px-6 pb-6 text-zinc-400 leading-relaxed">Yes - this is how concentrated liquidity pools work. The APR is derived from actual trading fees collected by the SPYx-USDC pool on byreal CLMM, annualised from the last 30 days of fee data. Fees vary with market volatility and trading volume; past performance does not guarantee future returns.</div>
-                </details>
-                <details class="group glass-card rounded-xl overflow-hidden">
-                  <summary class="flex items-center justify-between p-6 cursor-pointer hover:bg-white/5 transition-colors">
-                    <span class="text-lg font-medium text-white">What fees does Cain charge?</span>
-                    <svg class="w-5 h-5 text-zinc-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-                  </summary>
-                  <div class="px-6 pb-6 text-zinc-400 leading-relaxed">The $0.20 flat fee per deposit and withdrawal is the only fee Cain takes.</div>
-                </details>
-                <details class="group glass-card rounded-xl overflow-hidden">
-                  <summary class="flex items-center justify-between p-6 cursor-pointer hover:bg-white/5 transition-colors">
-                    <span class="text-lg font-medium text-white">What happens if my LP range goes out of bounds?</span>
-                    <svg class="w-5 h-5 text-zinc-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-                  </summary>
-                  <div class="px-6 pb-6 text-zinc-400 leading-relaxed">If the SPYx price moves outside your selected LP width, your position stops earning fees until the price returns to range. You will receive an email notification when your position goes out of range. Auto-adjustment will soon be available as a toggle - for now, you can manually rebalance or wait for price to re-enter your range.</div>
-                </details>
-              </div>
-            </div>
-
-            <!-- Discord CTA -->
-            <div class="glass-card rounded-2xl p-8 flex items-center justify-between border border-blue-500/20 bg-blue-500/5">
-              <div>
-                <h4 class="text-xl font-bold text-white mb-2">Still have a question?</h4>
-                <p class="text-zinc-400">Join our Discord and chat with the technical team directly.</p>
-              </div>
-              <button class="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-zinc-200 transition-colors">Join our Discord</button>
-            </div>
-
-          </div>
-          <!-- ══ END PANEL: OVERVIEW ══ -->
-
-          <!-- ══ PANEL: PERFORMANCE ══ -->
-          <div id="panel-performance" class="panel space-y-10">
-
-            <!-- Live Pool Stats Row -->
-            <div class="grid grid-cols-4 gap-4" id="perf-live-stats">
-              <div class="glass-card rounded-2xl p-5">
-                <div class="text-xs text-zinc-500 uppercase tracking-widest mb-2">24h Fees</div>
-                <div class="text-xl font-semibold text-white font-mono" id="stat-fee24h">-</div>
-                <div class="text-xs text-zinc-600 mt-1">Pool earnings</div>
-              </div>
-              <div class="glass-card rounded-2xl p-5">
-                <div class="text-xs text-zinc-500 uppercase tracking-widest mb-2">7d Fees</div>
-                <div class="text-xl font-semibold text-white font-mono" id="stat-fee7d">-</div>
-                <div class="text-xs text-zinc-600 mt-1">Rolling 7 days</div>
-              </div>
-              <div class="glass-card rounded-2xl p-5">
-                <div class="text-xs text-zinc-500 uppercase tracking-widest mb-2">Pool TVL</div>
-                <div class="text-xl font-semibold text-white font-mono" id="stat-tvl">-</div>
-                <div class="text-xs text-zinc-600 mt-1">Total value locked</div>
-              </div>
-              <div class="glass-card rounded-2xl p-5">
-                <div class="text-xs text-zinc-500 uppercase tracking-widest mb-2">Fee APR</div>
-                <div class="text-xl font-semibold font-mono" id="stat-apr" style="color:#4ade80;">-</div>
-                <div class="text-xs text-zinc-600 mt-1">Annualised (live)</div>
-              </div>
-            </div>
-
-            <!-- S&P 500 Price Chart (underlying asset of this SPYx-USDC LP) -->
-            <div>
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-6">S&amp;P 500 Price · 7 Day</h3>
-              <div class="glass-card rounded-2xl p-6">
-                <div class="flex justify-between items-start mb-4">
-                  <div>
-                    <div class="text-xs text-zinc-500 uppercase tracking-widest mb-2">S&amp;P 500 / USDC · byreal CLMM pool</div>
-                    <div class="text-xs text-zinc-600" id="sol-vol">7d volatility: -</div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-2xl font-medium text-white" id="sol-price-display">$-</div>
-                  </div>
-                </div>
-                <!-- Legend - updated to include fee accrual line -->
-                <div class="flex gap-5 mb-4">
-                  <div class="flex items-center gap-2">
-                    <div style="width:20px;height:2px;background:#a78bfa;border-radius:2px;"></div>
-                    <span class="text-xs text-zinc-400">S&amp;P 500 price</span>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <div style="width:20px;height:2px;background:rgba(255,255,255,0.75);border-radius:2px;"></div>
-                    <span class="text-xs text-zinc-400">Fee accrual (APR)</span>
-                  </div>
-                  <div id="sol-status" class="text-xs text-zinc-600 ml-auto self-center"></div>
-                </div>
-                <div style="position:relative;">
-                  <canvas id="perf-canvas" height="200"></canvas>
-                  <div id="perf-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,6,6,0.6);border-radius:8px;">
-                    <span class="text-xs text-zinc-500">Loading S&amp;P 500 data…</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Historical Returns + Monthly Bar -->
-            <div class="grid grid-cols-2 gap-8">
-              <div class="glass-card rounded-2xl p-6">
-                <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Historical Returns</h3>
-                <table class="metrics-table">
-                  <tr><td>7 Day Return</td><td id="ret-7d">-</td></tr>
-                  <tr><td>30 Day Return</td><td id="ret-30d">-</td></tr>
-                  <tr><td>90 Day Return</td><td id="ret-90d">-</td></tr>
-                  <tr><td>Since Inception</td><td id="ret-inception">-</td></tr>
-                  <tr><td>Annualized APY</td><td id="ret-apy" style="color:#4ade80;">-</td></tr>
-                </table>
-              </div>
-              <div class="glass-card rounded-2xl p-6">
-                <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Monthly Fee Yield</h3>
-                <div class="chart-wrap" style="height:160px;">
-                  <canvas id="yield-chart"></canvas>
-                </div>
-              </div>
-            </div>
-
-            <!-- Income Simulator -->
-            <div>
-              <button id="simulate-toggle" style="
-                display:flex; align-items:center; gap:10px;
-                background:rgba(255,255,255,0.04);
-                border:1px solid rgba(255,255,255,0.1);
-                border-radius:12px; padding:12px 20px;
-                font-size:13px; font-weight:600; color:#a1a1aa;
-                cursor:pointer; transition:all 0.2s; width:100%;
-                font-family:'Geist',sans-serif;
-              ">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="simulate-chevron" style="transition:transform 0.2s;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
-                <span>Simulate fee income annually</span>
-                <span style="margin-left:auto;font-size:11px;font-weight:400;color:#52525b;" id="simulate-apr-badge">APR: -</span>
-              </button>
-
-              <div id="simulate-panel" style="display:none; margin-top:8px;">
-                <div class="glass-card rounded-2xl p-6">
-
-                  <!-- Amount selector -->
-                  <div style="margin-bottom:24px;">
-                    <div style="font-size:11px;font-weight:600;color:#52525b;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:12px;">Deposit amount</div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                      <button class="sim-amt-btn active" data-amt="100">$100</button>
-                      <button class="sim-amt-btn" data-amt="500">$500</button>
-                      <button class="sim-amt-btn" data-amt="1000">$1,000</button>
-                      <button class="sim-amt-btn" data-amt="5000">$5,000</button>
-                      <button class="sim-amt-btn" data-amt="custom">Custom</button>
-                      <input id="sim-custom-input" type="number" min="1" placeholder="Enter amount…" style="
-                        display:none; flex:1; min-width:120px;
-                        background:rgba(255,255,255,0.04);
-                        border:1px solid rgba(255,255,255,0.1);
-                        border-radius:8px; padding:7px 12px;
-                        font-size:12px; color:#e5e5e5;
-                        font-family:'Geist',sans-serif; outline:none;
-                      ">
-                    </div>
-                  </div>
-
-                  <!-- Summary stats -->
-                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;">
-                    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
-                      <div style="font-size:10px;color:#52525b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Daily income</div>
-                      <div style="font-size:16px;font-weight:600;color:#fff;font-family:monospace;" id="sim-daily">-</div>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
-                      <div style="font-size:10px;color:#52525b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Monthly income</div>
-                      <div style="font-size:16px;font-weight:600;color:#fff;font-family:monospace;" id="sim-monthly">-</div>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
-                      <div style="font-size:10px;color:#52525b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Annual income</div>
-                      <div style="font-size:16px;font-weight:600;color:#4ade80;font-family:monospace;" id="sim-annual">-</div>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
-                      <div style="font-size:10px;color:#52525b;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">End balance</div>
-                      <div style="font-size:16px;font-weight:600;color:#fff;font-family:monospace;" id="sim-endbal">-</div>
-                    </div>
-                  </div>
-
-                  <!-- Chart -->
-                  <div style="display:flex;gap:16px;margin-bottom:10px;">
-                    <div style="display:flex;align-items:center;gap:6px;">
-                      <div style="width:18px;height:2px;background:#4ade80;border-radius:2px;"></div>
-                      <span style="font-size:11px;color:#a1a1aa;">Your balance (projected)</span>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:6px;">
-                      <div style="width:18px;height:2px;background:#a78bfa;border-radius:2px;opacity:0.8;"></div>
-                      <span style="font-size:11px;color:#a1a1aa;">S&amp;P 500 price (7d, scaled)</span>
-                    </div>
-                  </div>
-                  <div style="position:relative;">
-                    <canvas id="sim-canvas" height="180"></canvas>
-                  </div>
-
-                  <div style="margin-top:12px;font-size:10px;color:#3f3f46;text-align:right;" id="sim-footnote">-</div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-          <!-- ══ END PANEL: PERFORMANCE ══ -->
-
-          <!-- ══ PANEL: ASSETS ══ -->
-          <div id="panel-assets" class="panel space-y-8">
-
-            <div class="glass-card rounded-2xl p-6">
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Pool Composition</h3>
-              <div class="asset-row">
-                <div class="flex items-center gap-4">
-                  <div class="w-9 h-9 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-xs font-bold text-purple-400">SPY</div>
-                  <div>
-                    <div class="text-sm font-medium text-white">SPYx</div>
-                    <div class="text-xs text-zinc-500 mt-0.5">SPL · S&amp;P 500 synthetic · Byreal CLMM</div>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-sm font-medium font-mono text-white">~50%</div>
-                  <div class="text-xs text-zinc-500">Pool side A</div>
-                </div>
-              </div>
-              <div class="asset-row">
-                <div class="flex items-center gap-4">
-                  <div class="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-xs font-bold text-blue-400">$</div>
-                  <div>
-                    <div class="text-sm font-medium text-white">USDC</div>
-                    <div class="text-xs text-zinc-500 mt-0.5">Circle · Stablecoin · Pool side B</div>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <div class="text-sm font-medium font-mono text-white">~50%</div>
-                  <div class="text-xs text-zinc-500">Pool side B</div>
-                </div>
-              </div>
-              <p class="text-xs text-zinc-600 mt-4 leading-relaxed">Actual ratio drifts with SPYx price within your selected LP range. Outside the range the position becomes 100% of one side until price returns.</p>
-            </div>
-
-            <div class="glass-card rounded-2xl p-6">
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Routing</h3>
-              <div class="asset-row">
-                <div class="flex items-center gap-4">
-                  <div class="w-9 h-9 rounded-lg bg-green-900/30 border border-green-500/20 flex items-center justify-center text-xs font-bold text-green-400">Ju</div>
-                  <div><div class="text-sm font-medium text-white">Jupiter Aggregator</div><div class="text-xs text-zinc-500 mt-0.5">Best-execution swaps at deposit/withdraw</div></div>
-                </div>
-                <div class="text-sm font-mono text-zinc-400">Auto</div>
-              </div>
-              <div class="asset-row">
-                <div class="flex items-center gap-4">
-                  <div class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-bold text-zinc-300">Br</div>
-                  <div><div class="text-sm font-medium text-white">Byreal CLMM</div><div class="text-xs text-zinc-500 mt-0.5">Concentrated-liquidity venue</div></div>
-                </div>
-                <div class="text-sm font-mono text-zinc-400">Native</div>
-              </div>
-              <div class="asset-row">
-                <div class="flex items-center gap-4">
-                  <div class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-xs font-bold text-zinc-300">Ca</div>
-                  <div><div class="text-sm font-medium text-white">Cain Finance</div><div class="text-xs text-zinc-500 mt-0.5">Vault management & fee collection</div></div>
-                </div>
-                <div class="text-sm font-mono text-zinc-400">Live</div>
-              </div>
-            </div>
-
-          </div>
-          <!-- ══ END PANEL: ASSETS ══ -->
-
-          <!-- ══ PANEL: DETAILS ══ -->
-          <div id="panel-details" class="panel space-y-8">
-
-            <div class="grid grid-cols-2 gap-8">
-              <div class="glass-card rounded-2xl p-6">
-                <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Vault Parameters</h3>
-                <table class="metrics-table">
-                  <tr><td>Payout schedule</td><td>Immediate · streaming (paid as fees accrue)</td></tr>
-                  <tr><td>Yield type</td><td>LP fees, auto-compounded</td></tr>
-                  <tr><td>Performance fee</td><td>None</td></tr>
-                  <tr><td>Flat tx fee</td><td>$0.20 deposit &amp; withdraw</td></tr>
-                  <tr><td>Avg. redeem time</td><td>Instant</td></tr>
-                  <tr><td>Min. deposit</td><td>$1 USDC</td></tr>
-                  <tr><td>Security reviews</td><td>Fully audited</td></tr>
-                  <tr><td>Architecture</td><td>Solana · Byreal CLMM</td></tr>
-                </table>
-              </div>
-              <div class="glass-card rounded-2xl p-6">
-                <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Smart Contracts</h3>
-                <div class="space-y-4">
-                  <div class="flex items-center justify-between py-2 border-b border-white/5">
-                    <span class="text-xs text-zinc-500">SPYx-USDC Pool (Byreal)</span>
-                    <div class="flex items-center gap-2">
-                      <span class="text-xs font-mono text-zinc-500">27x6...DUZy</span>
-                      <button class="copy-addr-btn text-[10px] text-zinc-600 hover:text-zinc-300 transition-colors border border-white/5 px-1.5 py-0.5 rounded" data-addr="27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy">Copy</button>
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between py-2">
-                    <span class="text-xs text-zinc-500">Cain Multisig Treasury</span>
-                    <div class="flex items-center gap-2">
-                      <span class="text-xs font-mono text-zinc-500">Kd3R...xHwZ</span>
-                      <button class="copy-addr-btn text-[10px] text-zinc-600 hover:text-zinc-300 transition-colors border border-white/5 px-1.5 py-0.5 rounded" data-addr="Kd3Rfno1ja3ABNhWEFDBmb2FEzXPBSiUooopm98xHwZ">Copy</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Integrations -->
-            <div class="glass-card rounded-2xl p-6">
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Integrations</h3>
-              <div class="grid grid-cols-3 gap-6">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-emerald-900/30 border border-emerald-500/20 flex items-center justify-center text-xs font-bold text-emerald-400">SR</div>
-                  <div>
-                    <div class="text-sm font-medium text-white">Solana-Native Routing</div>
-                    <div class="text-xs text-zinc-500">SPL · CLMM execution layer</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-purple-900/30 border border-purple-500/20 flex items-center justify-center text-xs font-bold text-purple-400">Ph</div>
-                  <div>
-                    <div class="text-sm font-medium text-white">Phantom</div>
-                    <div class="text-xs text-zinc-500">Native Solana wallet</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-green-900/30 border border-green-500/20 flex items-center justify-center text-xs font-bold text-green-400">Ju</div>
-                  <div>
-                    <div class="text-sm font-medium text-white">Jupiter</div>
-                    <div class="text-xs text-zinc-500">Swap aggregator</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-          <!-- ══ END PANEL: DETAILS ══ -->
-
-          <!-- ══ PANEL: DOCUMENTS ══ -->
-          <div id="panel-docs" class="panel space-y-8">
-
-            <div class="glass-card rounded-2xl p-6">
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-5">Legal Documents</h3>
-              <div class="space-y-0">
-                <div class="asset-row">
-                  <div class="flex items-center gap-4">
-                    <div class="w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-base">📋</div>
-                    <div>
-                      <div class="text-sm font-medium text-white">Risk Disclosure Statement</div>
-                      <div class="text-xs text-zinc-500 mt-0.5">HTML · Compliance</div>
-                    </div>
-                  </div>
-                  <a href="/Riskdisclosurestatement" class="text-xs text-zinc-400 hover:text-white transition-colors flex items-center gap-1">View ↗</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="glass-card rounded-2xl p-6">
-              <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3">Ecosystem Partners</h3>
-              <p class="text-sm text-zinc-400 leading-relaxed mb-4">The S&amp;P500 LP pool is a native SPYx/USDC concentrated-liquidity vault on Solana, built on top of <strong class="text-zinc-300">Bitget's byreal.io</strong> - the Bitget-backed CLMM DEX that hosts the underlying SPYx/USDC pool. Cain Finance is not affiliated with, and does not operate or control, Bitget or byreal.io.</p>
-              <a href="https://www.bitget.com" target="_blank" rel="noopener" class="text-xs text-zinc-400 hover:text-white transition-colors inline-flex items-center gap-1">Visit bitget.com ↗</a>
-            </div>
-
-          </div>
-          <!-- ══ END PANEL: DOCUMENTS ══ -->
-
-        </div>
-        <!-- ══ END LEFT ══ -->
-
-        <!-- ══ RIGHT: DEPOSIT CARD ══ -->
-        <aside class="col-span-4 sticky top-28 h-fit">
-          <div class="glass-card rounded-[28px] p-7 shadow-2xl overflow-hidden relative">
-
-            <!-- Glow -->
-            <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-green-500/10 rounded-full blur-[80px] -z-10 pointer-events-none"></div>
-
-            <!-- Deposit / Withdraw tabs -->
-            <div class="dtab-wrap">
-              <button class="dtab active" data-dtab="deposit">Deposit</button>
-              <button class="dtab" data-dtab="withdraw">My Positions</button>
-            </div>
-
-            <!-- APY + TVL highlight -->
-            <div class="flex justify-between items-center mb-6 pb-5 border-b border-white/5">
-              <div>
-                <p class="text-[10px] font-medium text-zinc-500 uppercase tracking-widest mb-1">Vault APY</p>
-                <p class="text-2xl font-semibold text-green-400" id="deposit-apy">-</p>
-              </div>
-              <div class="text-right">
-                <p class="text-[10px] font-medium text-zinc-500 uppercase tracking-widest mb-1">TVL</p>
-                <p class="text-2xl font-semibold text-white" id="deposit-tvl">-</p>
-              </div>
-            </div>
-
-            <!-- ── SPREAD SELECTOR (always visible) ── -->
-            <div class="spread-section">
-              <div class="spread-label-row">
-                <span class="spread-label">Range</span>
-                <span class="spread-selected-badge" id="spread-badge">1%</span>
-              </div>
-              <div class="spread-pills">
-                <button class="spread-pill active" data-spread="1%">1%</button>
-                <button class="spread-pill" data-spread="2.5%">2.5%</button>
-                <button class="spread-pill" data-spread="5%">5%</button>
-                <button class="spread-pill" data-spread="10%">10%</button>
-                <button class="spread-pill" data-spread="20%">20%</button>
-              </div>
-              <div class="spread-custom-row">
-                <input class="spread-custom-input" id="spread-custom-input" type="number" min="0.01" max="100" step="0.01" placeholder="Custom %">
-                <button class="spread-custom-apply" id="spread-custom-apply">Apply</button>
-              </div>
-            </div>
-
-            <!-- ── LOCKED STATE (no wallet) ── -->
-            <div id="card-locked" class="py-6 text-center space-y-4">
-              <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mx-auto border border-white/10 text-2xl">🔒</div>
-              <p class="text-base font-semibold text-white">Connect your wallet</p>
-              <p class="text-sm text-zinc-500 leading-relaxed">Connect MetaMask (Solana) to deposit into the S&amp;P500 LP pool.</p>
-              <button id="connect-card-btn" class="w-full mt-2 action-btn-gradient py-3.5 rounded-2xl text-white font-bold shadow-lg shadow-black/40">
-                Connect Wallet to Deposit
-              </button>
-              <p class="text-[11px] text-zinc-600">By depositing you agree to the <a href="/Earnterms" class="text-zinc-500 underline">Earn Terms</a> and <a href="/Riskdisclosurestatement" class="text-zinc-500 underline">Risk Disclosure</a>.<br/>Avg. redemption: ~30 seconds.</p>
-            </div>
-
-            <!-- ── DEPOSIT FORM ── -->
-            <div id="deposit-form" class="hidden">
-              <div class="mb-4">
-                <div class="flex justify-between items-center mb-2">
-                  <label class="text-xs text-zinc-500">You deposit</label>
-                </div>
-                <div class="token-input-wrap">
-                  <input id="deposit-amount" class="token-input" placeholder="0.00" type="number" min="0" step="0.01">
-                  <div class="token-badge">
-                    <div id="deposit-token-icon" class="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-[9px] font-bold">$</div>
-                    <span id="deposit-token-badge-label">USDC</span>
-                  </div>
-                </div>
-                <div class="flex justify-between text-xs text-zinc-500 mb-4">
-                  <span id="deposit-balance">Balance: 0.00 USDC</span>
-                  <span id="deposit-usd-val" class="text-zinc-500">$0.00</span>
-                </div>
-              </div>
-
-              <!-- LP range is controlled by the Range selector above. -->
-              <div id="pool-range-display" class="text-[11px] text-zinc-500 mb-3">Pool price: - · Range: -</div>
-
-              <!-- Position breakdown -->
-              <div class="bg-white/[0.03] border border-white/5 rounded-xl p-4 mb-5 space-y-2">
-                <div class="flex justify-between text-xs text-zinc-500">
-                  <span>Invested in pool</span><span id="deposit-net" class="text-zinc-300">$0.00</span>
-                </div>
-                <div class="border-t border-white/5 pt-2 flex justify-between text-xs">
-                  <span class="text-zinc-500">Est. deposit split</span>
-                  <span id="deposit-split" class="text-white font-medium">-</span>
-                </div>
-                <div class="flex justify-between text-xs text-zinc-500">
-                  <span>Range width</span><span id="deposit-lp-width" class="text-zinc-300">1%</span>
-                </div>
-              </div>
-
-              <!-- Receive row -->
-              <div class="mb-5">
-                <label class="text-xs text-zinc-500 mb-2 block">You receive (LP position)</label>
-                <div class="token-input-wrap">
-                  <div class="flex flex-col">
-                    <span id="receive-acain-val" class="text-lg font-medium text-zinc-600">0.0000 SPYx + 0.00 USDC</span>
-                    <span id="receive-usd-val" class="text-xs text-zinc-500">$0.00</span>
-                  </div>
-                  <div class="token-badge">
-                    <div class="w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center text-[9px] font-bold">LP</div>
-                    SPYx/USDC
-                  </div>
-                </div>
-              </div>
-
-              <div id="byreal-load-status" class="text-[11px] text-zinc-600 text-center mb-3"></div>
-
-              <button id="deposit-btn" class="w-full action-btn-gradient py-4 rounded-2xl text-white font-bold shadow-lg shadow-black/40 transition-all">
-                Deposit USDC
-              </button>
-              <p class="text-[11px] text-zinc-600 text-center mt-3">By depositing you agree to the <a href="/Earnterms" class="text-zinc-500 underline">Earn Terms</a>.</p>
-            </div>
-
-            <!-- ── OPEN POSITIONS (this pool) ── -->
-            <div id="withdraw-form" class="hidden">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs text-zinc-500">Your open positions in this pool</span>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-zinc-500 hover:text-zinc-300 cursor-help text-[12px] leading-none" title="Could take a small bit to load correctly for recent lp position creations">ⓘ</span>
-                  <button id="positions-refresh" class="text-[11px] text-zinc-400 hover:text-white border border-white/10 rounded px-2 py-1 transition-colors">Refresh</button>
-                </div>
-              </div>
-              <ul id="positions-list" class="positions-list">
-                <li class="empty-state">Connect your wallet to view positions.</li>
-              </ul>
-            </div>
-
-          </div>
-        </aside>
-        <!-- ══ END RIGHT ══ -->
-
+  <a class="muted small dz-back" href="/#vaults">← All vaults</a>
+  <div class="page-head" style="padding-top:0">
+    <div class="row" style="gap:16px">
+      <span id="vault-badge" data-badge="" data-cls="xl"></span>
+      <div>
+        <h1 class="page-title"><span id="pool-title">…</span></h1>
+        <div class="row wrap" style="gap:8px;margin-top:4px"><span class="muted">Concentrated Liquidity Pool · <span id="pool-pair-badge">…</span></span><span class="tag tag-buy">Audited</span><span class="tag tag-neutral">Byreal CLMM</span></div>
       </div>
     </div>
-  </main>
+    <div class="pill-group" id="page-tabs">
+      <button class="pill active" data-tab="overview">Overview</button><button class="pill" data-tab="performance">Performance</button><button class="pill" data-tab="assets">Assets</button><button class="pill" data-tab="details">Details</button><button class="pill" data-tab="docs">Documents</button>
+    </div>
+  </div>
+
+  <section class="card kpi-grid" aria-label="Vault figures" id="perf-live-stats">
+    <div class="kpi-cell"><span class="kpi-label">Vault APY</span><span class="kpi-value" id="overview-apy">-</span><span class="kpi-sub">Trailing 30d</span></div>
+    <div class="kpi-cell"><span class="kpi-label">TVL</span><span class="kpi-value" id="overview-tvl">-</span><span class="kpi-sub">Total value locked</span></div>
+    <div class="kpi-cell"><span class="kpi-label">24h fees</span><span class="kpi-value" id="stat-fee24h">-</span><span class="kpi-sub">Pool earnings</span></div>
+    <div class="kpi-cell"><span class="kpi-label">7d fees</span><span class="kpi-value" id="stat-fee7d">-</span><span class="kpi-sub">Rolling 7 days</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Fee APR</span><span class="kpi-value" id="stat-apr">-</span><span class="kpi-sub">Annualised (live)</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Network</span><span class="dz-netcell"><img src="/assets/chains/solana.png" alt="">Solana</span><span class="kpi-sub">SPL · CLMM</span></div>
+  </section>
+
+  <div class="split">
+    <div>
+      <!-- OVERVIEW -->
+      <div id="panel-overview" class="panel active">
+          <div hidden><span id="sol-vol"></span><span id="sol-price-display"></span><span id="sol-status"></span><div id="perf-chart"></div><div id="perf-loading"></div><span id="fee-accrual"></span></div>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px">About</h2>
+            <p class="card-desc">The <span data-pair>This</span> LP vault accepts USDC deposits on Solana and zaps 100% of capital into the Bitget-backed byreal CLMM <span data-a>Token</span>-<span data-b>USDC</span> pool at a user-selected LP width.</p>
+            <p class="card-desc">Returns come from trading fees earned on the <span data-a>Token</span>-<span data-b>USDC</span> pair and are reflected directly in the <span data-pair>This</span> LP token price rather than distributed as yield - providing passive, compounding exposure to concentrated liquidity returns entirely on-chain. Upon redemption, USDC is returned with no fees.</p>
+            <p class="card-desc">The vault is designed for users who want LP yield without manually managing tick ranges, rebalancing, or fee collection.</p>
+            <div class="divider"></div>
+            <h2 class="card-title" style="margin-bottom:10px">Strategy</h2>
+            <p class="card-desc">The <span data-pair>This</span> LP vault provides on-chain, passive access to concentrated-liquidity fee income from the <span data-a>Token</span>-<span data-b>USDC</span> trading pair on Solana. Capital is zapped into a byreal CLMM position at the user's chosen LP width, with fees auto-compounded back into the position.</p>
+            <p class="card-desc">Designed for users who want LP returns without managing positions manually. The pool is hosted on <a class="link" href="https://www.bitget.com" target="_blank" rel="noopener">Bitget's byreal.io</a> CLMM DEX; the <span data-pair>This</span> LP pool trades <span data-a>the base token</span> against <span data-b>USDC</span>.</p>
+          </section>
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">Risk profile</h2></div>
+            <div class="grid-2" style="gap:0 40px">
+              <div class="stack-sm"><div class="dz-risk"><div class="row-between"><span class="muted">Impermanent loss</span><span class="tag tag-sell">High</span></div><div class="meter orange"><i style="width:75%"></i></div></div><div class="dz-risk"><div class="row-between"><span class="muted">Smart contract risk</span><span class="tag tag-buy">Low–Med</span></div><div class="meter green"><i style="width:30%"></i></div></div><div class="dz-risk"><div class="row-between"><span class="muted"><span data-a>Token</span> price risk</span><span class="tag tag-orange">Medium</span></div><div class="meter orange"><i style="width:55%"></i></div></div></div>
+              <div><div class="kv"><span>Asset class</span><b>Liquidity Pool</b></div><div class="kv"><span>Pair</span><b><span data-a>Token</span> / <span data-b>USDC</span></b></div><div class="kv"><span>Chain</span><b>Solana</b></div><div class="kv"><span>Partners</span><b><a class="link" href="https://www.bitget.com" target="_blank" rel="noopener">Bitget's byreal.io</a></b></div></div>
+            </div>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:14px">Integration partner</h2>
+            <div class="row" style="gap:14px;align-items:flex-start"><span class="asset-badge lg" style="background:#3fd68c">Br</span>
+              <div><div class="primary">Bitget's byreal.io</div><p class="card-desc" style="margin-top:4px">byreal.io is the Bitget-backed concentrated-liquidity DEX on Solana that hosts the <span data-a>Token</span>/<span data-b>USDC</span> CLMM pool this vault deposits into. The <span data-pair>This</span> LP pool routes 100% of capital into a byreal CLMM position at your selected range.</p><a class="link small" href="https://www.bitget.com" target="_blank" rel="noopener">bitget.com ↗</a></div></div>
+          </section>
+          <section class="card faq">
+            <h2 class="card-title" style="margin-bottom:12px">Risk FAQ</h2>
+            <details open><summary>Is the APY real?</summary><p>Yes - this is how concentrated liquidity pools work. The APR is derived from actual trading fees collected by the <span data-a>Token</span>-<span data-b>USDC</span> pool on byreal CLMM, annualised from the last 30 days of fee data. Fees vary with market volatility and trading volume; past performance does not guarantee future returns.</p></details>
+            <details><summary>What fees does Cain charge?</summary><p>The $0.20 flat fee per deposit and withdrawal is the only fee Cain takes.</p></details>
+            <details><summary>What happens if my LP range goes out of bounds?</summary><p>If the <span data-a>Token</span> price moves outside your selected LP width, your position stops earning fees until the price returns to range. You will receive an email notification when your position goes out of range. Auto-adjustment will soon be available as a toggle - for now, you can manually rebalance or wait for price to re-enter your range.</p></details>
+          </section>
+      </div>
+
+      <!-- PERFORMANCE -->
+      <div id="panel-performance" class="panel">
+          <section class="card kpi-grid c5" aria-label="Returns at the current APR">
+            <div class="kpi-cell"><span class="kpi-label">7 day</span><span class="kpi-value" id="ret-7d">-</span></div>
+            <div class="kpi-cell"><span class="kpi-label">30 day</span><span class="kpi-value" id="ret-30d">-</span></div>
+            <div class="kpi-cell"><span class="kpi-label">90 day</span><span class="kpi-value" id="ret-90d">-</span></div>
+            <div class="kpi-cell"><span class="kpi-label">Since inception</span><span class="kpi-value" id="ret-inception">-</span></div>
+            <div class="kpi-cell"><span class="kpi-label">Annualized</span><span class="kpi-value" id="ret-apy">-</span></div>
+          </section>
+          <section class="card">
+            <button type="button" id="simulate-toggle" class="dz-simhead"><span>Fee yield simulator</span><span class="mono muted small" id="simulate-apr-badge">APR: -</span><svg id="simulate-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div id="simulate-panel">
+              <div class="pill-group" style="margin-bottom:18px"><button class="pill sim-amt-btn active" data-amt="100">$100</button><button class="pill sim-amt-btn" data-amt="500">$500</button><button class="pill sim-amt-btn" data-amt="1000">$1,000</button><button class="pill sim-amt-btn" data-amt="5000">$5,000</button><button class="pill sim-amt-btn" data-amt="custom">Custom</button><input id="sim-custom-input" class="input" type="number" min="1" placeholder="Enter amount" style="display:none;width:140px;height:32px"></div>
+              <div class="kpi-grid c4 dz-flush">
+                <div class="kpi-cell"><span class="kpi-label">Daily income</span><span class="kpi-value" id="sim-daily">-</span></div>
+                <div class="kpi-cell"><span class="kpi-label">Monthly income</span><span class="kpi-value" id="sim-monthly">-</span></div>
+                <div class="kpi-cell"><span class="kpi-label">Annual income</span><span class="kpi-value up" id="sim-annual">-</span></div>
+                <div class="kpi-cell"><span class="kpi-label">End balance</span><span class="kpi-value" id="sim-endbal">-</span></div>
+              </div>
+              <div id="sim-chart"></div>
+              <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span><span>Your balance (projected)</span></div></div>
+              <p class="note" style="margin-top:12px" id="sim-footnote">-</p>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header"><div class="card-title-row"><span>Monthly fee yield</span></div></div>
+            <div style="height:190px;position:relative"><canvas id="yield-chart"></canvas></div>
+          </section>
+      </div>
+
+      <!-- ASSETS -->
+      <div id="panel-assets" class="panel">
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:16px">Pool composition</h2>
+            <div class="dz-splitbar" style="height:10px;border-radius:5px;margin-bottom:14px"><i style="width:50%"></i><i style="width:50%"></i></div>
+            <table class="tbl"><tbody>
+              <tr><td><div class="contract-cell"><span data-badge="" data-cls="lg"></span><div><div class="primary"><span data-a>Token</span></div><div class="cell-sub">SPL · Byreal CLMM</div></div></div></td><td class="num mono">~50%</td><td class="num muted">Pool side A</td></tr>
+              <tr><td><div class="contract-cell"><span data-badge="" data-side="b" data-cls="lg"></span><div><div class="primary"><span data-b>USDC</span></div><div class="cell-sub">SPL · Byreal CLMM</div></div></div></td><td class="num mono">~50%</td><td class="num muted">Pool side B</td></tr>
+            </tbody></table>
+            <p class="note" style="margin-top:12px">Actual ratio drifts with <span data-a>Token</span> price within your selected LP range. Outside the range the position becomes 100% of one side until price returns.</p>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Routing</h2>
+            <table class="tbl"><tbody>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#c7f284">Ju</span><div><div class="primary">Jupiter Aggregator</div><div class="cell-sub">Best-execution swaps at deposit / withdraw</div></div></div></td><td class="num"><span class="tag tag-blue">Auto</span></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#3fd68c">Br</span><div><div class="primary">Byreal CLMM</div><div class="cell-sub">Concentrated-liquidity venue</div></div></div></td><td class="num"><span class="tag tag-neutral">Native</span></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#e6e6e6">Ca</span><div><div class="primary">Cain Finance</div><div class="cell-sub">Vault management &amp; fee collection</div></div></div></td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+            </tbody></table>
+          </section>
+      </div>
+
+      <!-- DETAILS -->
+      <div id="panel-details" class="panel">
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Vault parameters</h2>
+            <div class="kv"><span>Payout schedule</span><b>Immediate · streaming (paid as fees accrue)</b></div><div class="kv"><span>Yield type</span><b>LP fees, auto-compounded</b></div><div class="kv"><span>Performance fee</span><b>None</b></div><div class="kv"><span>Flat tx fee</span><b>$0.20 deposit &amp; withdraw</b></div><div class="kv"><span>Avg. redeem time</span><b>Instant</b></div><div class="kv"><span>Min. deposit</span><b>$1 USDC</b></div><div class="kv"><span>Pool TVL</span><b><span id="stat-tvl">-</span></b></div><div class="kv"><span>Security reviews</span><b>Fully audited</b></div><div class="kv"><span>Architecture</span><b>Solana · Byreal CLMM</b></div>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Smart contracts</h2>
+            <table class="tbl compact"><tbody>
+              <tr><td class="muted"><span data-a>Token</span>-<span data-b>USDC</span> pool (Byreal)</td><td class="mono primary" id="pool-addr-short">…</td><td class="num"><button class="pill sm copy-addr-btn" data-addr="" id="pool-addr-copy">Copy</button></td></tr>
+              <tr><td class="muted">Cain multisig treasury</td><td class="mono primary">Kd3R…xHwZ</td><td class="num"><button class="pill sm copy-addr-btn" data-addr="Kd3Rfno1ja3ABNhWEFDBmb2FEzXPBSiUooopm98xHwZ">Copy</button></td></tr>
+            </tbody></table>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Integrations</h2>
+            <table class="tbl"><tbody>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#3fd68c">Sr</span><div><div class="primary">Solana-Native Routing</div><div class="cell-sub">SPL · CLMM execution layer</div></div></div></td><td class="num"></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#ab9ff2">Ph</span><div><div class="primary">Phantom</div><div class="cell-sub">Native Solana wallet</div></div></div></td><td class="num"></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#c7f284">Ju</span><div><div class="primary">Jupiter</div><div class="cell-sub">Swap aggregator</div></div></div></td><td class="num"></td></tr>
+            </tbody></table>
+          </section>
+      </div>
+
+      <!-- DOCUMENTS -->
+      <div id="panel-docs" class="panel">
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Documents</h2>
+            <table class="tbl"><tbody>
+              <tr><td class="primary">Risk Disclosure Statement</td><td class="muted">Compliance</td><td class="num"><a class="link small" href="/Riskdisclosurestatement">Open →</a></td></tr>
+              <tr><td class="primary">Earn Terms</td><td class="muted">Legal</td><td class="num"><a class="link small" href="/Earnterms">Open →</a></td></tr>
+            </tbody></table>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px">Ecosystem partners</h2>
+            <p class="card-desc">The <span data-pair>This</span> LP pool is a native <span data-a>Token</span>/<span data-b>USDC</span> concentrated-liquidity vault on Solana, built on top of <span class="white">Bitget's byreal.io</span> - the Bitget-backed CLMM DEX that hosts the underlying <span data-a>Token</span>/<span data-b>USDC</span> pool. Cain Finance is not affiliated with, and does not operate or control, Bitget or byreal.io.</p>
+            <a class="link small" href="https://www.bitget.com" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Visit bitget.com ↗</a>
+          </section>
+      </div>
+    </div>
+
+    <!-- Deposit panel -->
+    <aside class="card sticky">
+      <div class="pill-group" style="margin-bottom:16px"><button class="pill dtab active" data-dtab="deposit">Deposit</button><button class="pill dtab" data-dtab="withdraw">My positions</button></div>
+
+      <div id="deposit-form">
+        <div class="field">
+          <div class="field-label"><span>Amount</span><span class="row" style="gap:4px"></span></div>
+          <div class="amount-row"><input id="deposit-amount" class="amount-input" placeholder="0.00" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Deposit amount"><span class="token-btn" style="cursor:default"><span id="deposit-token-icon" class="asset-badge">$</span><span id="deposit-token-badge-label">USDC</span></span></div>
+          <div class="row-between muted small" style="margin-top:8px"><span id="deposit-usd-val">$0.00</span><span class="mono" id="deposit-balance">Balance: -</span></div>
+        </div>
+        <div class="row-between" style="margin:16px 0 8px"><span class="muted small">LP range</span><span class="mono small white" id="spread-badge">1%</span></div>
+        <div class="dz-spread"><button class="pill sm spread-pill active" data-spread="1%">1%</button><button class="pill sm spread-pill" data-spread="2.5%">2.5%</button><button class="pill sm spread-pill" data-spread="5%">5%</button><button class="pill sm spread-pill" data-spread="10%">10%</button><button class="pill sm spread-pill" data-spread="20%">20%</button></div>
+        <div class="row" style="gap:6px;margin-top:8px"><input class="input spread-custom-input grow" id="spread-custom-input" type="number" min="0.01" max="100" step="0.01" placeholder="Custom %" aria-label="Custom range in percent"><button class="pill sm" id="spread-custom-apply" style="height:34px">Apply</button></div>
+        <p class="note" style="margin-top:10px" id="pool-range-display">Pool price: - · Range: -</p>
+        <div style="margin-top:10px">
+          <div class="kv"><span>Est. APY</span><b class="up" id="deposit-apy">-</b></div>
+          <div class="dz-dup" hidden><span>Vault TVL</span><b class="mono" id="deposit-tvl">-</b></div>
+          <div class="kv"><span>You receive</span><b class="mono"><span id="receive-acain-val">-</span></b></div>
+          <div class="kv"><span>Position value</span><b class="mono" id="receive-usd-val">$0.00</b></div>
+          <div class="dz-dup" hidden><span>Range width</span><b class="mono" id="deposit-lp-width">1%</b></div>
+          <div class="kv"><span>Already in this pool</span><b class="mono" id="deposit-net">$0.00</b></div>
+        </div>
+        <span id="deposit-split" hidden></span>
+        <button id="deposit-btn" class="btn btn-primary btn-lg btn-block hidden" style="margin-top:16px">Deposit USDC</button>
+        <div id="byreal-load-status" class="note" style="text-align:center;margin-top:8px"></div>
+      </div>
+
+      <div id="withdraw-form" class="hidden">
+        <div class="row-between" style="margin-bottom:12px"><span class="muted small">Your open positions in this pool <span title="Could take a small bit to load correctly for recent lp position creations" style="cursor:help">ⓘ</span></span><button id="positions-refresh" class="pill sm">Refresh</button></div>
+        <ul id="positions-list" class="positions-list"><li class="empty-state">Connect your wallet to view positions.</li></ul>
+      </div>
+
+      <div id="card-locked"><button id="connect-card-btn" class="btn btn-primary btn-lg btn-block" style="margin-top:8px">Connect wallet</button></div>
+      <p class="note" style="margin-top:12px">By depositing you agree to the <a class="link" href="/Earnterms">Earn Terms</a> and <a class="link" href="/Riskdisclosurestatement">Risk Disclosure</a>. Avg. redemption: ~30 seconds.</p>
+      <div class="divider"></div>
+      <div class="row-between"><div><div class="white">Still have a question?</div><div class="cell-sub">Chat with the technical team.</div></div><a class="btn btn-ghost" href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Discord</a></div>
+    </aside>
+  </div>
+</div>
+</main>
   <!-- ══ END MAIN ══ -->
 
 </div>
@@ -1470,6 +993,7 @@ const PERF_FEE_PCT = 0.30;
 const _poolParam = (new URLSearchParams(location.search)).get('pool');
 if (!_poolParam) { location.replace('/'); throw new Error('No pool param - redirecting'); }
 const BYREAL_POOL = _poolParam;
+let   BASE_SYM   = 'Token';   // pool side A, shown in the price and split labels
 const BYREAL_API  = 'https://cainfin.onrender.com';
 const depositBase = 'MintB';   // SPYx/USDC pool - USDC deposits only
 
@@ -1502,9 +1026,9 @@ function spreadFraction() {
 document.querySelectorAll('#page-tabs button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#page-tabs button').forEach(b => {
-      b.className = 'pb-4 text-sm font-medium transition-colors tab-inactive';
+      b.className = 'pill';
     });
-    btn.className = 'pb-4 text-sm font-medium transition-colors tab-active';
+    btn.className = 'pill active';
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     const panel = document.getElementById('panel-' + btn.dataset.tab);
     if (panel) {
@@ -1523,9 +1047,9 @@ document.querySelectorAll('.dtab').forEach(btn => {
   btn.addEventListener('click', () => {
     activeDepositTab = btn.dataset.dtab;
     document.querySelectorAll('.dtab').forEach(b => {
-      b.className = b.dataset.dtab === activeDepositTab ? 'dtab active' : 'dtab';
+      b.className = b.dataset.dtab === activeDepositTab ? 'pill dtab active' : 'pill dtab';
     });
-    if (walletAddress) showWalletForms();
+    showWalletForms();
     if (activeDepositTab === 'withdraw') loadPositions();
   });
 });
@@ -1542,13 +1066,13 @@ function onConnect(address) {
 
 function onDisconnect() {
   walletAddress = null;
-  document.getElementById('card-locked').classList.remove('hidden');
-  document.getElementById('deposit-form').classList.add('hidden');
-  document.getElementById('withdraw-form').classList.add('hidden');
+  showWalletForms();
 }
 
+// The form is always visible; only the action button depends on the wallet.
 function showWalletForms() {
-  document.getElementById('card-locked').classList.add('hidden');
+  document.getElementById('card-locked').classList.toggle('hidden', !!walletAddress);
+  document.getElementById('deposit-btn').classList.toggle('hidden', !walletAddress);
   document.getElementById('deposit-form').classList.toggle('hidden', activeDepositTab !== 'deposit');
   document.getElementById('withdraw-form').classList.toggle('hidden', activeDepositTab !== 'withdraw');
 }
@@ -1632,7 +1156,7 @@ function updateRangeDisplay() {
   if (poolPriceUsdcPerSol == null) { el.textContent = 'Pool price: - · Range: -'; return; }
   const f = spreadFraction();
   const lo = poolPriceUsdcPerSol * (1 - f), hi = poolPriceUsdcPerSol * (1 + f);
-  el.textContent = `Pool price: ${poolPriceUsdcPerSol.toFixed(2)} USDC/SOL · Range (${currentSpreadLabel()}): ${lo.toFixed(2)} – ${hi.toFixed(2)}`;
+  el.textContent = `Pool price: ${poolPriceUsdcPerSol.toFixed(2)} USDC/${BASE_SYM} · Range (${currentSpreadLabel()}): ${lo.toFixed(2)} – ${hi.toFixed(2)}`;
 }
 
 function updateSplitDisplay() {
@@ -1642,14 +1166,14 @@ function updateSplitDisplay() {
   const usdEl   = document.getElementById('deposit-usd-val');
   const s = computeSplit();
   if (!s) {
-    if (recvA)   { recvA.textContent = '0.0000 SOL + 0.00 USDC'; recvA.className = 'text-lg font-medium text-zinc-600'; }
+    if (recvA)   { recvA.textContent = `0.0000 ${BASE_SYM} + 0.00 USDC`; }
     if (recvUsd) recvUsd.textContent = '$0.00';
     if (splitEl) splitEl.textContent = ' - ';
     if (usdEl)   usdEl.textContent = '$0.00';
     return;
   }
-  const label = `${s.solAmt.toFixed(4)} SOL + ${s.usdcAmt.toFixed(2)} USDC`;
-  if (recvA)   { recvA.textContent = label; recvA.className = 'text-lg font-medium text-white'; }
+  const label = `${s.solAmt.toFixed(4)} ${BASE_SYM} + ${s.usdcAmt.toFixed(2)} USDC`;
+  if (recvA)   { recvA.textContent = label; }
   if (recvUsd) recvUsd.textContent = '$' + s.totalUsd.toFixed(2);
   if (splitEl) splitEl.textContent = label;
   if (usdEl)   usdEl.textContent = '$' + s.totalUsd.toFixed(2);
@@ -2038,9 +1562,16 @@ function applyPoolToUI() {
   const p = _poolData;
   if (!p) return;
 
+  if (p.tokenASymbol && p.tokenBSymbol) {   // this pool's own names and logos throughout the page
+    BASE_SYM = p.tokenASymbol;
+    document.querySelectorAll('[data-a]').forEach(e => { e.textContent = p.tokenASymbol; });
+    document.querySelectorAll('[data-b]').forEach(e => { e.textContent = p.tokenBSymbol; });
+    document.querySelectorAll('[data-pair]').forEach(e => { e.textContent = p.tokenASymbol + '/' + p.tokenBSymbol; });
+    dzBadges(p.tokenASymbol, p.tokenBSymbol); updateDeposit();
+  }
   const pairBadge = document.getElementById('pool-pair-badge');
   if (pairBadge && p.tokenASymbol && p.tokenBSymbol) {
-    pairBadge.textContent = p.tokenASymbol + ' · ' + p.tokenBSymbol;
+    pairBadge.textContent = p.tokenASymbol + ' / ' + p.tokenBSymbol;
   }
   if (p.tokenASymbol && p.tokenBSymbol) {
     const pair = p.tokenASymbol + '/' + p.tokenBSymbol;
@@ -2064,7 +1595,7 @@ function applyPoolToUI() {
     document.getElementById('deposit-apy'),
     document.getElementById('ret-apy'),
   ];
-  aprEl.forEach(el => { if (el) { el.textContent = aprDisplay; el.style.color = p.apr ? '#4ade80' : ''; } });
+  aprEl.forEach(el => { if (el) { el.textContent = aprDisplay; el.style.color = p.apr ? '#3fd68c' : ''; } });
 
   // Historical returns derived from live APR (daily compounding)
   const aprNum = p.apr ? Number(p.apr) / 100 : null;
@@ -2081,7 +1612,7 @@ function applyPoolToUI() {
     const apy = (Math.pow(1 + aprNum / 365, 365) - 1) * 100;
     set('ret-apy', '+' + apy.toFixed(2) + '%');
     const apyEl = document.getElementById('ret-apy');
-    if (apyEl) apyEl.style.color = '#4ade80';
+    if (apyEl) apyEl.style.color = '#3fd68c';
   }
 
   const tvlDisplay = fmtUSD(p.tvl);
@@ -2115,7 +1646,7 @@ async function fetchSOL() {
       const first = _solData[0];
       const priceEl  = document.getElementById('sol-price-display');
       const volEl    = document.getElementById('sol-vol');
-      if (priceEl) priceEl.textContent = '$' + Number(last.close).toFixed(2);
+      if (priceEl) priceEl.textContent = '$' + Number(last.close).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (volEl && json.volatility_7d_annualised != null) {
         volEl.textContent = `7d volatility (annualised): ${Number(json.volatility_7d_annualised).toFixed(1)}%`;
       }
@@ -2131,175 +1662,28 @@ async function fetchSOL() {
   if (_simOpen) drawIncomeSimulator();
 }
 
-// ─── Draw S&P 500 price chart + fee accrual overlay ────────────
+// ─── Price chart + fee accrual line (drawn by DZ.area in /js/sidebar.js) ───
+function dzPrices() { return (_solData || []).slice(-14).map(p => ({ t: +new Date(p.date), v: Number(p.close) })).filter(p => p.t && isFinite(p.v)); }
+function dzDay(t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
 function redrawPerfChart() {
-  const canvas = document.getElementById('perf-canvas');
-  if (!canvas) return;
-
-  const loading = document.getElementById('perf-loading');
-
-  if (!_solData || _solData.length < 2) {
-    if (loading) loading.style.display = 'flex';
-    return;
-  }
+  const el = document.getElementById('perf-chart'), loading = document.getElementById('perf-loading');
+  if (!el) return;
+  const pts = dzPrices();
+  if (pts.length < 2) { if (loading) loading.style.display = 'flex'; return; }
   if (loading) loading.style.display = 'none';
-
-  const data   = _solData.slice(-14);
-  const closes = data.map(p => Number(p.close));
-
-  const ctx = canvas.getContext('2d');
-  const W = canvas.parentElement.clientWidth - 48;
-  const H = 200;
-  canvas.width  = W * devicePixelRatio;
-  canvas.height = H * devicePixelRatio;
-  canvas.style.width  = W + 'px';
-  canvas.style.height = H + 'px';
-  ctx.scale(devicePixelRatio, devicePixelRatio);
-
-  const pad = { top: 14, right: 48, bottom: 32, left: 54 };
-  const cW  = W - pad.left - pad.right;
-  const cH  = H - pad.top  - pad.bottom;
-
-  const rawMin = Math.min(...closes);
-  const rawMax = Math.max(...closes);
-  const padding = (rawMax - rawMin) * 0.12 || 1;
-  const min = rawMin - padding;
-  const max = rawMax + padding;
-
-  const xOf = i => pad.left + (i / (closes.length - 1)) * cW;
-  const yOf = v => pad.top + cH - ((v - min) / (max - min)) * cH;
-
-  ctx.clearRect(0, 0, W, H);
-
-  // Grid + y labels (SOL price, left axis)
-  for (let i = 0; i <= 4; i++) {
-    const y = pad.top + (cH / 4) * i;
-    ctx.beginPath();
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.lineWidth = 1;
-    ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
-    const v = max - ((max - min) / 4) * i;
-    ctx.fillStyle = '#52525b';
-    ctx.font = '9px Inter, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('$' + v.toFixed(1), pad.left - 6, y + 3.5);
-  }
-
-  // X labels (dates)
-  ctx.fillStyle = '#52525b';
-  ctx.font = '9px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  const step = Math.max(1, Math.floor(data.length / 6));
-  data.forEach((p, i) => {
-    if (i % step !== 0 && i !== data.length - 1) return;
-    const d = new Date(p.date);
-    const lbl = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    ctx.fillText(lbl, xOf(i), H - pad.bottom + 14);
-  });
-
-  // SOL: filled area
-  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + cH);
-  grad.addColorStop(0, 'rgba(167,139,250,0.15)');
-  grad.addColorStop(1, 'rgba(167,139,250,0)');
-  ctx.beginPath();
-  closes.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
-  ctx.lineTo(xOf(closes.length - 1), pad.top + cH);
-  ctx.lineTo(xOf(0), pad.top + cH);
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  // SOL: price line (purple)
-  ctx.beginPath();
-  closes.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
-  ctx.strokeStyle = '#a78bfa';
-  ctx.lineWidth   = 1.5;
-  ctx.lineJoin    = 'round';
-  ctx.stroke();
-
-  // SOL: end dot
-  ctx.beginPath();
-  ctx.arc(xOf(closes.length - 1), yOf(closes[closes.length - 1]), 4, 0, Math.PI * 2);
-  ctx.fillStyle   = '#a78bfa';
-  ctx.fill();
-  ctx.strokeStyle = '#060606';
-  ctx.lineWidth   = 2;
-  ctx.stroke();
-
-  // ── FEE ACCRUAL LINE (white) ────────────────────────────────────────
-  // Derived from live APR: cumulative fee index over the 14-day window.
-  // Plotted on a right-side secondary axis so it stays readable regardless
-  // of the SOL price range.
+  // Fee accrual: cumulative fee index over the same window, from the live APR.
+  let fee = null;
   if (_poolData && _poolData.apr) {
-    const apr    = Number(_poolData.apr) / 100;
-    const dailyR = apr / 365;
-    const n      = closes.length;
-
-    // Build index: day 0 = 1.0000, grows by dailyR each step
-    const feeIdx = Array.from({ length: n }, (_, i) => Math.pow(1 + dailyR, i));
-    const fMin   = feeIdx[0];               // always 1.0
-    const fMax   = feeIdx[n - 1];
-    const fRange = (fMax - fMin) || 0.0001;
-
-    // Map fee index into the bottom-right 30% of the chart height so it
-    // sits clearly below the SOL line without overlapping
-    const fBandTop    = pad.top + cH * 0.62;   // top of fee band
-    const fBandBottom = pad.top + cH * 0.92;   // bottom of fee band
-    const fBandH      = fBandBottom - fBandTop;
-
-    const fXOf = i => pad.left + (i / (n - 1)) * cW;
-    const fYOf = v => fBandBottom - ((v - fMin) / fRange) * fBandH;
-
-    // Subtle fill under fee line
-    const fGrad = ctx.createLinearGradient(0, fBandTop, 0, fBandBottom);
-    fGrad.addColorStop(0, 'rgba(255,255,255,0.06)');
-    fGrad.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.beginPath();
-    feeIdx.forEach((v, i) => i === 0 ? ctx.moveTo(fXOf(i), fYOf(v)) : ctx.lineTo(fXOf(i), fYOf(v)));
-    ctx.lineTo(fXOf(n - 1), fBandBottom);
-    ctx.lineTo(fXOf(0), fBandBottom);
-    ctx.closePath();
-    ctx.fillStyle = fGrad;
-    ctx.fill();
-
-    // Fee line (white)
-    ctx.beginPath();
-    feeIdx.forEach((v, i) => i === 0 ? ctx.moveTo(fXOf(i), fYOf(v)) : ctx.lineTo(fXOf(i), fYOf(v)));
-    ctx.strokeStyle = 'rgba(255,255,255,0.80)';
-    ctx.lineWidth   = 1.5;
-    ctx.lineJoin    = 'round';
-    ctx.setLineDash([]);
-    ctx.stroke();
-
-    // End dot
-    const fEndX = fXOf(n - 1);
-    const fEndY = fYOf(feeIdx[n - 1]);
-    ctx.beginPath();
-    ctx.arc(fEndX, fEndY, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle   = '#ffffff';
-    ctx.fill();
-    ctx.strokeStyle = '#060606';
-    ctx.lineWidth   = 2;
-    ctx.stroke();
-
-    // Right-axis label: total accrual over window as a % (e.g. "+0.37%")
-    const totalPct = ((feeIdx[n - 1] - 1) * 100).toFixed(2);
-    ctx.fillStyle  = 'rgba(255,255,255,0.45)';
-    ctx.font       = '9px Inter, sans-serif';
-    ctx.textAlign  = 'left';
-    ctx.fillText('+' + totalPct + '%', fEndX + 6, fEndY + 3.5);
-
-    // Right-axis tick label at bottom of band: price line marker
-    ctx.fillStyle  = 'rgba(255,255,255,0.2)';
-    ctx.font       = '8px Inter, sans-serif';
-    ctx.textAlign  = 'left';
-    ctx.fillText('price', W - pad.right + 6, fBandBottom + 3);
+    const dailyR = Number(_poolData.apr) / 100 / 365;
+    fee = pts.map((_, i) => Math.pow(1 + dailyR, i));
+    document.getElementById('fee-accrual').textContent = '+' + ((fee[fee.length - 1] - 1) * 100).toFixed(2) + '%';
   }
+  DZ.area(el, pts, { h: 190, x: 6, xfmt: dzDay, fmt: v => '$' + v.toLocaleString('en-US', { maximumFractionDigits: v < 1000 ? 2 : 0 }), compare: fee, band: [0.62, 0.92] });
 }
 
 // ─── INCOME SIMULATOR ──────────────────────────────────────
 let _simAmt  = 100;
-let _simOpen = false;
+let _simOpen = true;
 
 document.getElementById('simulate-toggle').addEventListener('click', () => {
   _simOpen = !_simOpen;
@@ -2358,112 +1742,11 @@ function drawIncomeSimulator() {
   document.getElementById('sim-annual').textContent  = fmtUSD(annualIncome);
   document.getElementById('sim-endbal').textContent  = fmtUSD(balances[days]);
   document.getElementById('sim-footnote').textContent =
-    `Based on ${p.apr}% APR (Byreal live) · $${deposit.toLocaleString()} deposit · daily compounding · fee income only, excludes S&amp;P 500 price movement (shown dashed)`;
+    `Based on ${p.apr}% APR (Byreal live) · $${deposit.toLocaleString()} deposit · daily compounding · fee income only, excludes token price movement`;
 
-  const canvas = document.getElementById('sim-canvas');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d');
-  const W = canvas.parentElement.clientWidth - 48;
-  const H = 180;
-  canvas.width  = W * devicePixelRatio;
-  canvas.height = H * devicePixelRatio;
-  canvas.style.width  = W + 'px';
-  canvas.style.height = H + 'px';
-  ctx.scale(devicePixelRatio, devicePixelRatio);
-
-  const pad = { top: 14, right: 12, bottom: 28, left: 60 };
-  const cW  = W - pad.left - pad.right;
-  const cH  = H - pad.top  - pad.bottom;
-  const minV = deposit;
-  const maxV = balances[days] * 1.02;
-
-  const xOf = i => pad.left + (i / (balances.length - 1)) * cW;
-  const yOf = v => pad.top  + cH - ((v - minV) / (maxV - minV)) * cH;
-
-  ctx.clearRect(0, 0, W, H);
-
-  for (let i = 0; i <= 4; i++) {
-    const y = pad.top + (cH / 4) * i;
-    ctx.beginPath();
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-    ctx.lineWidth = 1;
-    ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
-    const v = maxV - ((maxV - minV) / 4) * i;
-    ctx.fillStyle = '#52525b';
-    ctx.font = '9px Inter, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(fmtUSD(v), pad.left - 6, y + 3.5);
-  }
-
-  ctx.fillStyle = '#52525b';
-  ctx.font = '9px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].forEach((lbl, i) => {
-    ctx.fillText(lbl, xOf(Math.round((i / 11) * days)), H - pad.bottom + 14);
-  });
-
-  ctx.beginPath();
-  ctx.setLineDash([4, 4]);
-  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-  ctx.lineWidth = 1;
-  ctx.moveTo(pad.left, yOf(deposit)); ctx.lineTo(W - pad.right, yOf(deposit));
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + cH);
-  grad.addColorStop(0, 'rgba(74,222,128,0.15)');
-  grad.addColorStop(1, 'rgba(74,222,128,0)');
-  ctx.beginPath();
-  balances.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
-  ctx.lineTo(xOf(balances.length - 1), yOf(deposit));
-  ctx.lineTo(xOf(0), yOf(deposit));
-  ctx.closePath();
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.beginPath();
-  balances.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
-  ctx.strokeStyle = 'rgba(74,222,128,0.85)';
-  ctx.lineWidth = 1.5;
-  ctx.lineJoin = 'round';
-  ctx.stroke();
-
-  const lastX = xOf(balances.length - 1);
-  const lastY = yOf(balances[balances.length - 1]);
-  ctx.beginPath();
-  ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
-  ctx.fillStyle = '#4ade80';
-  ctx.fill();
-  ctx.strokeStyle = '#060606';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  if (_solData && _solData.length > 1) {
-    const sol = _solData.slice(-14).map(p => Number(p.close));
-    const sMin = Math.min(...sol);
-    const sMax = Math.max(...sol);
-    const sRange = (sMax - sMin) || 1;
-    const sYOf = v => pad.top + cH - ((v - sMin) / sRange) * cH;
-    const sXOf = i => pad.left + (i / (sol.length - 1)) * cW;
-
-    ctx.beginPath();
-    sol.forEach((v, i) => i === 0 ? ctx.moveTo(sXOf(i), sYOf(v)) : ctx.lineTo(sXOf(i), sYOf(v)));
-    ctx.strokeStyle = 'rgba(167,139,250,0.8)';
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = 'round';
-    ctx.setLineDash([4, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.beginPath();
-    ctx.arc(sXOf(sol.length - 1), sYOf(sol[sol.length - 1]), 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#a78bfa';
-    ctx.fill();
-    ctx.strokeStyle = '#060606';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
+  const now = Date.now(), px = dzPrices().map(p => p.v);
+  DZ.area(document.getElementById('sim-chart'), balances.map((v, i) => ({ t: now + i * 864e5, v })),
+    { h: 170, x: 5, xfmt: (t, last) => last ? '1 yr' : t - now < 864e5 ? 'Today' : Math.round((t - now) / 864e5 / 30.4) + ' mo', fmt: fmtUSD, compare: px.length > 1 ? px : null, band: [0.08, 0.92] });
 }
 
 // ─── PERFORMANCE TAB CHARTS (monthly bar) ──────────────────
@@ -2481,9 +1764,9 @@ function initPerfCharts() {
       labels: months,
       datasets: [{
         data: yields,
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        borderColor: 'rgba(255,255,255,0.25)',
-        borderWidth: 1,
+        backgroundColor: '#3779ed',
+        borderWidth: 0,
+        maxBarThickness: 64,
         borderRadius: 4
       }]
     },
@@ -2514,6 +1797,19 @@ function initPerfCharts() {
     }
   });
 }
+
+// Token logos in the page markup
+function dzBadges(a, b) {
+  document.querySelectorAll('#vault-page [data-badge]').forEach(el => {
+    const sym = el.dataset.badge || (el.dataset.side === 'b' ? b : a);
+    if (sym) el.innerHTML = DZ.badge(sym, el.dataset.cls);
+  });
+}
+document.getElementById('deposit-token-icon').innerHTML = DZ.badge('USDC');
+dzBadges();
+updateDeposit();
+document.getElementById('pool-addr-short').textContent = BYREAL_POOL.slice(0, 4) + '…' + BYREAL_POOL.slice(-4);
+document.getElementById('pool-addr-copy').dataset.addr = BYREAL_POOL;
 
 // ─── Boot ─────────────────────────────────────────────────
 window.addEventListener('resize', () => {

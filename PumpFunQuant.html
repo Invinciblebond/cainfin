@@ -73,8 +73,8 @@ kbd{font:500 10px 'Inter',sans-serif;color:var(--dim);border:1px solid rgba(255,
 .chstack{display:inline-flex}.chstack .chlogo{margin-left:-5px;box-shadow:0 0 0 1.5px #0b0b0b}.chstack .chlogo:first-child{margin-left:0}
 .chmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:214px;padding:6px;border-radius:14px;background:rgba(16,16,16,.97);border:1px solid var(--line2);box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .chmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:none;color:#d8d8d8;font:inherit;font-size:13px;cursor:pointer;text-align:left}
-.chmenu button:hover{background:rgba(255,255,255,.06)}.chmenu button.on{color:#fff;background:rgba(201,184,122,.10)}
-.chmenu .chk{margin-left:auto;color:#c9b87a;font-size:12px}
+.chmenu button:hover{background:rgba(255,255,255,.06)}.chmenu button.on{color:#fff;background:rgba(255,255,255,.10)}
+.chmenu .chk{margin-left:auto;color:#fff;font-size:12px}
 .chnote{padding:8px 10px 4px;font-size:11.5px;line-height:1.45;color:#888;border-top:1px solid var(--line);margin-top:4px}
 .chtag{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:1px 7px 1px 2px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-size:11px;color:#bbb;vertical-align:middle;white-space:nowrap}
 @media(max-width:760px){.chainbtn .chname{display:none}.chainbtn{padding:5px 8px 5px 6px}}
@@ -672,6 +672,29 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
   table.heat{min-width:560px}
 }
 
+/* callout tables: always as wide as their box. Secondary text goes under the main value, buttons wrap (phones use the labelled cards below) */
+@media(min-width:641px){
+  #p-callouts .tablewrap{overflow-x:hidden}
+  #p-callouts .tablewrap table{table-layout:fixed;width:100%;min-width:0}
+  #p-callouts .tablewrap :is(th,td){white-space:normal;overflow-wrap:anywhere;padding-left:8px;padding-right:8px}
+  #p-callouts .tablewrap th{overflow-wrap:normal}
+  #p-callouts .tablewrap :is(th,td):first-child{padding-left:20px}#p-callouts .tablewrap :is(th,td):last-child{padding-right:16px}
+  #p-callouts .tablewrap td.coth{min-width:0;max-width:none}
+  #p-callouts .tablewrap td .sub{display:block;margin:2px 0 0;font-size:11px}
+  #p-callouts .tablewrap td .cobar{display:block;margin:5px 0 0 auto;max-width:100%}
+  #p-callouts .tablewrap td .chtag{margin:4px 0 0;max-width:100%}
+  #p-callouts .tablewrap td .btn.xs{margin:2px 0;padding:3px 7px;min-height:0;font-size:10.5px;white-space:nowrap;font-family:var(--dz-sans,sans-serif);letter-spacing:0;word-spacing:normal}
+  #p-callouts .tablewrap td:last-child{word-spacing:-3px}
+  #coTrig th:nth-child(1){width:12%}#coTrig th:nth-child(2){width:12%}#coTrig th:nth-child(3){width:auto}#coTrig th:nth-child(4){width:7%}#coTrig th:nth-child(5){width:8%}#coTrig th:nth-child(6){width:8%}#coTrig th:nth-child(7){width:7%}#coTrig th:nth-child(8){width:10%}#coTrig th:nth-child(9){width:174px}
+  #coWatch th:nth-child(1){width:12%}#coWatch th:nth-child(2){width:12%}#coWatch th:nth-child(3){width:auto}#coWatch th:nth-child(4){width:8%}#coWatch th:nth-child(5){width:9%}#coWatch th:nth-child(6){width:7%}#coWatch th:nth-child(7){width:10%}#coWatch th:nth-child(8){width:174px}
+  #cpList th:nth-child(1){width:12%}#cpList th:nth-child(2){width:auto}#cpList th:nth-child(3){width:12%}#cpList th:nth-child(4){width:8%}#cpList th:nth-child(5){width:8%}#cpList th:nth-child(6){width:12%}#cpList th:nth-child(7){width:174px}
+}
+@media(min-width:641px) and (max-width:1100px){
+  #coTrig tr>:nth-child(5),#coTrig tr>:nth-child(7),#coWatch tr>:nth-child(6){display:none}
+  #coTrig th:nth-child(1){width:15%}#coTrig th:nth-child(2){width:14%}#coTrig th:nth-child(4){width:9%}#coTrig th:nth-child(5){width:9%}#coTrig th:nth-child(6){width:10%}#coTrig th:nth-child(7){width:7%}#coTrig th:nth-child(8){width:12%}
+  #coWatch th:nth-child(1){width:15%}#coWatch th:nth-child(2){width:14%}#coWatch th:nth-child(4){width:9%}#coWatch th:nth-child(5){width:10%}#coWatch th:nth-child(6){width:7%}#coWatch th:nth-child(7){width:12%}
+}
+
 /* phones: data tables become labelled cards (two values per line) */
 @media(max-width:640px){
   table.qx-cards,table.qx-cards tbody{display:block;width:100%}
@@ -689,6 +712,7 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
   table.qx-cards td .nm{max-width:none}
   table.qx-cards td.coth{max-width:none;min-width:0}
   .tablewrap,.mvcol{overflow-x:visible}
+  #p-callouts table.qx-cards td:last-child{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start;gap:6px}
   table.qx-flow,table.qx-flow tbody{display:block;width:100%}
   table.qx-flow tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 16px;border-top:1px solid var(--line)}
   table.qx-flow tbody tr:first-child{border-top:0}
@@ -710,7 +734,14 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
 #evCard textarea.xin{display:block;line-height:1.5;padding:12px 14px}
 #evCard details summary{cursor:pointer}
 #evCard .bar{height:6px}
+#evGasR{display:block;width:100%;margin:12px 0 4px;accent-color:var(--green);cursor:pointer}#evGasR:disabled{opacity:.5;cursor:not-allowed}
+#evCard .ev-ends{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--dim)}
+
+/* No visible scrollbars anywhere (scrolling still works) */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
 </style>
+<link rel="stylesheet" href="/css/cain-dream.css">
 </head>
 <body class="qx">
 <div class="shell">
@@ -719,52 +750,65 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
 
 <main class="main" id="mainScroll">
 <!-- =============================================================== HEADER -->
-<header class="topbar"><div class="content">
-  <button type="button" class="qx-menu" id="qxMenu" aria-label="Cain menu" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <a class="qx-brand" href="#/scanner" aria-label="Cain Quant home"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#D4B27A"/><path d="M14 7.5l5.6 3.25v6.5L14 20.5l-5.6-3.25v-6.5z" fill="#0d0d0f"/></svg><span>Cain <em>Quant</em></span></a>
-  <form class="search" id="globalSearch" autocomplete="off">
-    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-    <input id="globalInput" placeholder="Search a token or creator address" spellcheck="false">
-    <span class="kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
-  </form>
-  <div class="spacer"></div>
-  <span class="pill" title="Live trade stream status"><span class="dot" id="dot"></span><span id="status">stream idle</span></span>
-  <span class="pill mono" id="solPill" title="SOL/USD">SOL -</span>
-  <button class="btn" id="settingsBtn">Settings</button>
-  <div class="chainsel" id="chainSel"></div>
+<header class="topbar qbar"><div class="content qbar-in">
+  <!-- Prototype Quant bar: every Quant feature, then live status on the right. -->
+  <nav class="qx-tabs" id="qxTabs" aria-label="Quant features"></nav>
+  <div class="qstatus">
+    <span class="qs-live" title="Live trade stream status"><span class="dot" id="dot"></span><span id="status">stream idle</span></span>
+    <span class="mono qs-sol" id="solPill" title="SOL/USD">SOL -</span>
+    <form class="search" id="globalSearch" autocomplete="off">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+      <input id="globalInput" placeholder="Search a token or creator address" spellcheck="false">
+      <span class="kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+    </form>
+    <button type="button" class="qs-icon" id="qxSearch" aria-label="Search a token or creator address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button type="button" class="qs-icon" id="settingsBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <div class="chainsel" id="chainSel"></div>
+    <button type="button" class="qx-menu" id="qxMenu" aria-label="Cain menu" aria-expanded="false" aria-controls="sidebar" hidden></button>
+  </div>
 </div></header>
 
 <div class="content">
-<nav class="qx-tabs" id="qxTabs" aria-label="Pages in this section"></nav>
 <div class="qx-head"><h1 id="pageTitle">Scanner</h1><p id="qxSub"></p></div>
 <div class="banner" id="banner"></div>
 <div class="tip" id="tip"></div>
 
 <!-- =============================================================== SCANNER -->
 <section class="page" id="p-scanner">
-  <div class="glass heroBox">
-    <div class="pitch">
-      <span class="chip">pump.fun · live on Solana</span>
-      <h1>Catch <em>2× moves</em><br>the minute they happen.</h1>
-      <p>Every pump.fun trade, decoded as it lands on-chain. Coins that double inside your window are flagged, filtered for whales, snipers and thin volume, and ranked.</p>
-      <div class="acts">
-        <div class="seg" id="srcSeg"><button data-src="live" class="active">Live (Solana)</button><button data-src="demo">Demo</button></div>
-        <button class="btn primary lg" id="connectBtn">Connect</button>
-        <button class="btn" id="alertBtn" title="Tone + desktop notification when a filtered signal fires">🔕 Alerts</button>
-        <button class="btn" id="exportBtn">Export CSV</button>
-      </div>
+  <!-- Prototype scanner head: eyebrow, hero title, actions; then a KPI strip -->
+  <div class="dz-phead">
+    <div>
+      <div class="dz-eyebrow"><span class="dz-live"></span>pump.fun · live on Solana</div>
+      <h1 class="dz-hero">Catch 2× moves <em>the minute they happen.</em></h1>
+      <p class="dz-psub">Every pump.fun trade, decoded as it lands on-chain. Coins that double inside your window are flagged, filtered for whales, snipers and thin volume, and ranked.</p>
     </div>
-    <div class="stat">
-      <div style="display:flex;align-items:center;gap:10px"><span class="label">Signals passing filters</span><span class="chip" id="sigRule">≥2× in 60s</span></div>
-      <div class="bignum"><b id="tPassed">0</b><span>signals</span></div>
-      <div class="subrow"><span>raw triggers <b id="tSignals">0</b></span><span>events / s <b id="tRate">0</b></span></div>
-      <div class="minibox">
-        <div><div class="k">Tracked tokens</div><div class="v" id="tTracked">0</div></div>
-        <div><div class="k">Active in window</div><div class="v" id="tActive">0</div></div>
-        <div><div class="k">New launches</div><div class="v" id="tCreates">0</div></div>
-      </div>
+    <div class="dz-acts">
+      <div class="seg" id="srcSeg"><button data-src="live" class="active">Live (Solana)</button><button data-src="demo">Demo</button></div>
+      <button class="btn primary lg" id="connectBtn">Connect</button>
+      <button class="btn" id="alertBtn" title="Tone + desktop notification when a filtered signal fires">🔕 Alerts</button>
+      <button class="btn" id="exportBtn">Export CSV</button>
     </div>
   </div>
+  <section class="dz-kpis">
+    <div class="dz-kpi"><span class="k">Signals passing</span><span class="v" id="tPassed">0</span><span class="s" id="sigRule">≥2× in 60s</span></div>
+    <div class="dz-kpi"><span class="k">Raw triggers</span><span class="v" id="tSignals">0</span></div>
+    <div class="dz-kpi"><span class="k">Events / s</span><span class="v" id="tRate">0</span></div>
+    <div class="dz-kpi"><span class="k">Tracked tokens</span><span class="v" id="tTracked">0</span></div>
+    <div class="dz-kpi"><span class="k">Active in window</span><span class="v" id="tActive">0</span></div>
+    <div class="dz-kpi"><span class="k">New launches</span><span class="v" id="tCreates">0</span></div>
+  </section>
+  <!-- Live trade pace, built only from the trades this page has streamed -->
+  <section class="card dz-pulse">
+    <div class="dz-pulse-h"><span class="dz-live" id="pulseDot"></span><span>Trading right now</span>
+      <div class="seg" id="pulseSeg" role="group" aria-label="Time window"><button type="button" data-m="1" class="active">1m</button><button type="button" data-m="5">5m</button><button type="button" data-m="15">15m</button></div></div>
+    <div class="dz-pulse-g">
+      <div class="dz-pulse-s">
+        <div class="dz-kpi"><span class="v" id="pulseSol">0 SOL</span><span class="k" id="pulseSolL">Traded in the last minute</span></div>
+        <div class="dz-kpi"><span class="v" id="pulseN">0</span><span class="k" id="pulseNL">Trades in the last minute</span></div>
+      </div>
+      <div id="pulseChart"></div>
+    </div>
+  </section>
   <div class="card filters" id="filtersCard">
     <div class="card-h" id="filtersHead"><h2>Filters</h2><span class="chip" id="filtersCount">defaults</span><span class="sub" id="filtersNote"></span><div class="spacer"></div>
       <button class="btn" id="filtersReset" type="button">Reset filters</button>
@@ -774,6 +818,7 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
       <div class="fgrid" id="filtersGrid"></div>
       <p class="note" style="margin-top:12px"><b style="color:#ccc">Signal floor</b>: coins under this market cap never produce a signal at all (default $3,000, too thin to buy). The other filters decide PASS vs RAW: a signal passes only if it meets every one. Changes apply instantly, including to signals already in the feed, Top movers (with “only passing filters”) and alerts. Market-cap filters use the live SOL price.</p></div>
   </div>
+  <div class="dz-grid2">
   <div class="card insane" id="insaneCard">
     <div class="card-h"><h2>🔥 Insane signals</h2><span class="chip hot" id="insaneRule">≥5× in 60s</span><span class="sub"><b id="insaneCount" class="mono" style="color:#fff">0</b> this session · holders &amp; buyers only</span></div>
     <div class="ifeed" id="insaneFeed"><div class="empty">No coin has hit 5× yet.</div></div>
@@ -784,6 +829,7 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
     <div class="card-b" id="normalSet" style="display:none;border-bottom:1px solid var(--line)"><div class="fgrid" id="normalGrid"></div>
       <p class="note" style="margin-top:10px">Bigger coins move slower, so this panel uses its own rule. A coin needs one full window of watched trading before it can fire (1 minute by default), so the first signals arrive shortly after connecting.</p></div>
     <div class="ifeed" id="normalFeed"><div class="empty">Watching graduated coins. Signals appear once a coin has been tracked for a full window.</div></div>
+  </div>
   </div>
   <div class="grid2">
     <div class="card" style="margin:0">
@@ -995,6 +1041,16 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
     <div class="card-b"><div class="fgrid" id="coGrid"></div>
       <div class="wl-row" style="margin-top:12px"><span class="sub">Chain: pick it at the top right</span><input type="text" class="xin" id="coProxy" placeholder="Callout proxy URL (pump.fun blocks direct browser reads)" spellcheck="false" autocomplete="off" style="flex:1;min-width:240px;font-family:var(--mono)"></div>
       <p class="note">A callout is spotted when it has at least the set number of views while it's still inside the window after its post time (e.g. posted 1 min ago with 20+ views). Each poll reads pump.fun's public feed of new callouts, newest first, back to the start of the window. Once started, spotting keeps running on other pages, and each spot is also listed on the Alerts page as “Callout spotted” (with its own on/off and sound). Spotted callouts stay listed after they age out and are kept in this browser. Monitoring only: nothing here places a trade.</p></div></div>
+  <div class="card" id="cpCard"><div class="card-h"><h2>Write a callout</h2><span class="sub">written here, posted from your own pump.fun login</span></div>
+    <div class="card-b">
+      <div class="wl-row"><input type="text" class="xin" id="cpCoin" aria-label="Coin address" placeholder="Coin address (Solana or 0x…), or press Call out on a row below" spellcheck="false" autocomplete="off" style="flex:2;min-width:220px;font-family:var(--mono)"><input type="text" class="xin" id="cpUser" aria-label="Your pump.fun username" placeholder="Your pump.fun username" spellcheck="false" autocomplete="off" style="flex:1;min-width:160px"></div>
+      <textarea class="xin" id="cpText" rows="3" aria-label="Callout text" placeholder="Why this coin?" style="display:block;width:100%;margin-top:8px;resize:vertical;box-sizing:border-box"></textarea>
+      <div class="wl-row" style="margin-top:8px"><button class="btn primary" id="cpGo">Copy and open pump.fun</button><span class="sub" id="cpInfo"></span></div>
+      <p class="note">pump.fun only accepts callouts from its own site and app, so the last step happens there: paste the text and press post. Cain never sees your pump.fun login. Once it's live, Cain finds it in the public feed and tracks it below.</p>
+      <div class="trmsg" id="cpNote" style="display:none"></div>
+      <div class="wl-row" style="margin-top:10px"><input type="text" class="xin" id="cpLink" aria-label="Callout link or ID" placeholder="Already posted? Paste a callout link or ID to track it" spellcheck="false" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="cpTrack">Track</button><button class="btn" id="cpRefresh">Refresh</button></div>
+    </div>
+    <div class="tablewrap" id="cpList" style="min-height:0"></div></div>
   <div class="card"><div class="card-h"><h2>Triggered</h2><span class="sub" id="coTrigSub"></span><div class="spacer"></div><button class="btn" id="coClear">Clear</button></div>
     <div class="tablewrap" id="coTrig"></div></div>
   <div class="card"><div class="card-h"><h2>Watching</h2><span class="sub" id="coWatchSub"></span></div>
@@ -1016,15 +1072,38 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
   <div class="card"><div class="card-h"><h2>2 · Token</h2></div><div class="card-b">
       <div class="wl-row"><input type="text" class="xin" id="evToken" aria-label="Token contract" placeholder="Token contract 0x… (empty = send the chain's own coin)" spellcheck="false" autocomplete="off" style="flex:1;min-width:0;font-family:var(--mono)"><button class="btn" id="evTokLoad">Load</button></div>
       <p class="note" id="evTokInfo"></p></div></div>
+  <div class="card" id="esCard"><div class="card-h"><h2>Find recipients</h2><span class="sub" id="esSub">recent traders of pump.fun coins on <span class="evName">Robinhood Chain</span></span><div class="spacer"></div><button class="btn primary" id="esGo">Scan</button></div>
+    <div class="card-b">
+      <div class="wl-row">
+        <div class="fld" style="max-width:170px"><label for="esTarget">Stop at</label><div class="in"><input id="esTarget" type="number" min="1" max="5000" step="1" value="500"><span class="u">wallets</span></div></div>
+        <div class="fld" style="max-width:190px"><label for="esSince">Traded in the last</label><div class="in"><input id="esSince" type="number" min="1" max="1440" step="1" value="60"><span class="u">min</span></div></div>
+        <div class="seg" id="esFilter"><button data-f="nobundle" class="active">No bundles, keep snipers</button><button data-f="strict">No bundles or snipers</button><button data-f="off">Off</button></div>
+      </div>
+      <p class="note" id="esFilterNote" style="margin-top:8px"></p>
+      <div class="ad-srcs">
+        <label class="ad-src"><input type="checkbox" id="esFeed"><div><b>pump.fun coins</b><span>Coins people are calling out on pump.fun right now on this chain. Uses the callout proxy.</span></div></label>
+        <label class="ad-src"><input type="checkbox" id="esDex"><div><b>DexScreener coins</b><span>Recently promoted coins on this chain. Read straight from this browser, no proxy.</span></div></label>
+      </div>
+      <div class="wl-row" style="margin-top:10px"><input type="text" class="xin" id="esCoins" aria-label="Coins to scan first" placeholder="Scan these coins first (optional): 0x…, 0x…" spellcheck="false" autocomplete="off" style="flex:1;min-width:0;font-family:var(--mono)"></div>
+      <div id="esProg"></div>
+      <div class="wl-row" style="margin-top:12px"><button class="btn primary" id="esAdd">Add to recipients</button><button class="btn" id="esCsv">Download CSV</button><button class="btn" id="esClear">Clear results</button></div>
+    </div>
+    <div class="tablewrap" id="esList" style="max-height:420px;min-height:0"></div></div>
   <div class="card"><div class="card-h"><h2>3 · Recipients</h2><span class="sub" id="evListInfo"></span><div class="spacer"></div><button class="btn" id="evListImport">Import file…</button><input type="file" id="evListFile" accept=".csv,.txt,.json" hidden><button class="btn" id="evListExport">Export CSV</button><button class="btn" id="evListClear">Clear</button></div>
     <div class="card-b"><textarea class="xin" id="evList" rows="7" aria-label="Recipients" spellcheck="false" placeholder="One wallet per line: 0xabc…   (with Custom amounts: 0xabc…,12.5)" style="width:100%;font-family:var(--mono);resize:vertical"></textarea>
       <p class="note">EVM addresses only (0x…). Invalid lines and duplicates are skipped, and so is the sending wallet itself. Files: CSV or TXT with one address per line (address,amount optional), or a JSON list.</p></div></div>
   <div class="card"><div class="card-h"><h2>4 · Amount and send</h2></div><div class="card-b">
       <div class="seg" id="evMode"><button data-m="equal" class="active">Split equally</button><button data-m="custom">Custom per wallet</button></div>
       <div class="wl-row" id="evTotalRow" style="margin-top:12px"><div class="fld" style="max-width:340px"><label for="evTotal">Total to send</label><div class="in"><input id="evTotal" inputmode="decimal" placeholder="e.g. 1000000" autocomplete="off"><span class="u" id="evTotalU">ETH</span></div></div><button class="btn" id="evMax">Max</button></div>
+      <div id="evWayBox" style="display:none;margin-top:14px"><div class="seg" id="evWay" role="group" aria-label="How to send"><button data-w="batch">All in one transaction</button><button data-w="single">One by one</button></div></div>
+      <div id="evGasBox" style="display:none;margin-top:16px"><p class="sub" style="margin:0"><b>Gas limit</b></p>
+        <input type="range" id="evGasR" min="0" max="100" step="1" aria-label="Gas limit, from cheapest to fastest">
+        <div class="ev-ends"><span id="evGasLo">Cheapest</span><span id="evGasHi">Fastest</span></div>
+        <p class="note" id="evGasOut" style="margin-top:8px"></p>
+        <div class="wl-row" style="margin-top:8px"><div class="fld" style="max-width:260px"><label for="evGasMax">Or type a limit</label><div class="in"><input id="evGasMax" inputmode="decimal" placeholder="use the slider" autocomplete="off"><span class="u">gwei</span></div></div><span class="sub" id="evGasNow" style="flex:1;min-width:220px"></span></div></div>
       <p class="note" id="evCostOut"></p>
       <div class="wl-row" style="margin-top:12px"><button class="btn" id="evCost">Get cost</button><button class="btn" id="evDry">Check (dry run)</button><button class="btn primary" id="evSend">Send</button><div class="spacer"></div><button class="btn" id="evPause">Pause</button><button class="btn" id="evResume">Resume</button><button class="btn" id="evRetry">Retry failed</button><button class="btn" id="evDiscard">Discard saved job</button></div>
-      <p class="note">One transaction per wallet, paced at 5 per second. Fees are paid by the sending wallet in <span class="evSym">ETH</span>. Every transfer is signed and saved before it is sent, so a closed tab or a lost reply never pays a wallet twice: Resume re-sends the same signed transaction. Only one tab sends at a time.</p>
+      <p class="note"><span id="evHow"></span> Fees are paid by the sending wallet in <span class="evSym">ETH</span>. Progress is saved before anything is sent, so a closed tab or a lost reply never pays a wallet twice. Only one tab sends at a time.</p>
     </div><div class="trmsg" id="evNote" style="display:none"></div></div>
   <div class="card"><div class="card-h"><h2>Send log</h2><span class="sub" id="evJobSub"></span><div class="spacer"></div><button class="btn" id="evCsv">Download results (CSV)</button></div>
     <div class="bar" style="margin:0 24px 10px"><i id="evBar" style="width:0%"></i></div>
@@ -1246,7 +1325,6 @@ header.topbar .content{padding-left:max(24px,env(safe-area-inset-left));padding-
 <div class="qx-scrim" id="qxScrim"></div>
 <div class="qx-dock" id="qxDock">
   <nav aria-label="Sections"><button type="button" data-g="Discover">Discover</button><button type="button" data-g="Track">Track</button><button type="button" data-g="Act">Act</button></nav>
-  <button type="button" class="qx-sbtn" id="qxSearch" aria-label="Search a token or creator address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 </div>
 </div>
 
@@ -1624,6 +1702,34 @@ async function scanCreator(creator, onProgress) {
 const tokens = new Map(), signals = [];
 const stats = {msgs:0, trades:0, creates:0, signals:0, passed:0};
 const rateWin = [];
+/* Trade pace for the "Trading right now" card: one-second buckets, 15 minutes kept. */
+const pulse = {
+  b: new Map(), min: 1, first: 0, drawn: 0,
+  add(now, sol) {
+    const k = Math.floor(now), c = this.b.get(k) || [0, 0];
+    c[0]++; c[1] += sol || 0; this.b.set(k, c); if (!this.first) this.first = k;
+  },
+  render(force) {
+    const now = Math.floor(Date.now() / 1000), el = $("pulseChart");
+    if (!el || (!force && now === this.drawn)) return; this.drawn = now;
+    for (const k of this.b.keys()) { if (k < now - 900) this.b.delete(k); }
+    const span = this.min * 60, bin = this.min === 1 ? 2 : this.min === 5 ? 5 : 15, to = now - now % bin, from = to - span;
+    let n = 0, sol = 0; const pts = [];
+    for (let t = from; t < to; t += bin) {
+      let c = 0; for (let i = t; i < t + bin; i++) { const x = this.b.get(i); if (x) { c += x[0]; sol += x[1]; } }
+      n += c; if (t + bin > this.first) pts.push({t: (t + bin) * 1000, v: c / bin});
+    }
+    const w = this.min === 1 ? "minute" : this.min + " minutes";
+    $("pulseSol").textContent = sol.toLocaleString("en-US", {maximumFractionDigits: sol < 100 ? 1 : 0}) + " SOL"; $("pulseN").textContent = n.toLocaleString("en-US");
+    $("pulseSolL").textContent = `Traded in the last ${w}`; $("pulseNL").textContent = `Trades in the last ${w}`;
+    $("pulseDot").classList.toggle("off", !this.b.size);
+    const lab = [4, 3, 2, 1, 0].map(i => !i ? "now" : this.min === 1 ? `-${i * 15}s` : `-${+(this.min * i / 4).toFixed(1)}m`);
+    if (!window.DZ) return;
+    if (!this.first || pts.length < 2) return DZ.ghost(el, this.first ? "Collecting the first trades…" : "Connect to see trades per second, live.", 0, lab);
+    el.classList.remove("dz-ghost");
+    DZ.area(el, pts, {h: 150, zero: true, from: from * 1000, to: to * 1000, fmt: v => (v < 10 ? v.toFixed(1) : Math.round(v)) + "/s", xfmt: (t, i) => lab[Math.round((t - from * 1000) / (span * 250))]});
+  },
+};
 
 function getToken(mint, init) {
   let t = tokens.get(mint);
@@ -1652,6 +1758,7 @@ function onEvent(e, now = Date.now() / 1000, slot = null) {
   if (e.creator && e.creator !== SYS) t.creator = e.creator;
   if (e.mayhem != null) t.mayhem = e.mayhem;
   const sol = e.sol / LAMPORTS;
+  pulse.add(now, sol);
   t.trades.push([now, price, sol, e.isBuy, e.user, price * TOTAL_SUPPLY]);
   if (e.tok > 0 && e.user) {           // holder count: wallet balances built from every trade (exact for coins seen since launch)
     const prev = t.bal.get(e.user) || 0, next = e.isBuy ? prev + e.tok : Math.max(0, prev - e.tok);
@@ -1795,6 +1902,7 @@ function onAmmTrade(e, now = Date.now() / 1000) {
   if (!t) { const c = tokens.get(mint); t = {mint, name:c?.name || null, symbol:c?.symbol || null, creator:null, created:null, trades:[], last:0, graduated:true, mayhem:!!mayhem,
     cooldown:0, volAll:0, buyAll:0, sellAll:0, tradesAll:0, feesSeen:0, bal:new Map(), holders:0, fullHistory:false}; bigTokens.set(mint, t); }
   const sol = e.quoteAmt / LAMPORTS;
+  pulse.add(now, sol);
   t.trades.push([now, price, sol, e.isBuy, e.user, price * supplyTok]);
   t.last = now; t.volAll += sol; t.tradesAll++; t.feesSeen += (e.creatorFee || 0) / LAMPORTS;
   const keep = Math.max(CFG.normal_window_s, CFG.grad_window_s, 300) + 60; let i = 0; while (i < t.trades.length && t.trades[i][0] < now - keep) i++; if (i) t.trades.splice(0, i);
@@ -2464,6 +2572,7 @@ const scan = {
         <td class="mono">${fmt.mcap(r.mcap)}</td>
         <td class="mono">${fmt.age(r.age_s)}</td></tr>`).join("");
     $("tRate").textContent = (rateWin.length / 10).toFixed(1);
+    pulse.render();
     $("tTracked").textContent = tokens.size.toLocaleString();
     $("tActive").textContent = active;
     $("tCreates").textContent = stats.creates.toLocaleString();
@@ -4438,7 +4547,7 @@ document.addEventListener("keydown", e => {
   const links = [...document.querySelectorAll("#sidebar a[data-p]")], i = links.findIndex(a => a.classList.contains("active"));
   if (/^[0-9]$/.test(e.key)) { const a = links[e.key === "0" ? 9 : +e.key - 1]; if (a) location.hash = a.getAttribute("href"); }
   else if (e.key === "]" || e.key === "[") { const a = links[(i + (e.key === "]" ? 1 : links.length - 1)) % links.length]; if (a) location.hash = a.getAttribute("href"); }
-  else if (e.key === "/") { e.preventDefault(); $("globalInput").focus(); }
+  else if (e.key === "/") { e.preventDefault(); qxFind(); }
   else if (e.key === "c") conn.want ? conn.stop() : conn.start();
   else if (e.key === "a") $("alertBtn").click();
   else if (e.key === "s") $("alSound").click();
@@ -4490,7 +4599,7 @@ const CHAINS = {
   ethereum:{name:"Ethereum", c:"#627eea", logo:"/assets/chains/ethereum.png", dex:"ethereum"},
   all:    {name:"All chains", c:"#c9b87a"},
 };
-const PAGE_CHAINS = {callouts:["solana", "base", "bsc", "elysium", "all"], airdrop:["solana", "robinhood", "ethereum", "elysium"]};   // pump.fun's callout feed covers these
+const PAGE_CHAINS = {callouts:["solana", "base", "bsc", "elysium", "robinhood", "ethereum", "all"], airdrop:["solana", "robinhood", "ethereum", "elysium"]};   // pump.fun's callout feed covers these
 const chainSel = {
   cur: {}, open: false,
   list(p) { return PAGE_CHAINS[p] || ["solana"]; },
@@ -7108,6 +7217,11 @@ XRENDER.airdrop = () => { try { adPoolWake.run(); } catch {} try { adScan.render
  * QUANT SHELL: group tabs, page title (with serif accent), Discover/Track/Act
  * dock, search button and the Cain menu drawer. Pages and routes are unchanged.
  * ========================================================================== */
+/* Search lives behind the bar's search icon (prototype bar); ⌘K and / open it. */
+function qxFind() { document.body.classList.add("qx-srch"); setTimeout(() => $("globalInput").focus(), 0); }
+const QX_BAR = [["scanner", "Scanner"], ["token", "Token"], ["creator", "Creator"], ["grad", "Graduation"], ["pnl", "Wallet P&L"], ["stats", "Stats"], null,
+  ["boards", "Leaderboards"], ["alerts", "Alerts"], ["watch", "Watch"], ["intel", "Wallet intel"], ["callouts", "Callouts"], ["analyze", "Analyze"], ["analytics", "Analytics"],
+  ["tools", "Tools"], ["trade", "Trade"], ["launch", "Launch"], ["wallets", "Wallet Lab"], ["airdrop", "Airdrop"]];
 const QX_GROUPS = [
   ["Discover", [["scanner", "Scanner"], ["callouts", "Callouts"], ["grad", "Graduation"], ["boards", "Leaderboards"], ["analytics", "Analytics"], ["stats", "Stats"]]],
   ["Track", [["watch", "Watch"], ["alerts", "Alerts"], ["intel", "Wallet intel"], ["pnl", "Wallet P&L"], ["token", "Token"], ["creator", "Creator"], ["analyze", "Analyze"]]],
@@ -7138,7 +7252,9 @@ const qx = {
   group(p) { return QX_GROUPS.find(g => g[1].some(x => x[0] === p)) || QX_GROUPS[0]; },
   render(p) {
     const g = this.group(p); this.last[g[0]] = p;
-    $("qxTabs").innerHTML = g[1].map(([k, l]) => `<a href="#/${k}"${k === p ? ' class="on" aria-current="page"' : ""}>${esc(l)}</a>`).join("");
+    /* Every Quant feature, always listed in the Quant bar (prototype order). */
+    $("qxTabs").innerHTML = QX_BAR.map(x => x ? `<a class="qx-pill${x[0] === p ? " active" : ""}" href="#/${x[0]}"${x[0] === p ? ' aria-current="page"' : ""}>${esc(x[1])}</a>` : `<span class="qx-sep"></span>`).join("");
+    { const t = $("qxTabs"), a = t.querySelector("a.active, a.on"); if (a && t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.offsetWidth) / 2; }
     $("qxDock").querySelectorAll("[data-g]").forEach(b => { const on = b.dataset.g === g[0]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     const m = QX_META[p];
     if (m) $("pageTitle").innerHTML = `${esc(m[0])} <em>${esc(m[1])}</em>`;
@@ -7278,13 +7394,25 @@ function makeEvm(L) {
   const pad32 = b => concat(new Uint8Array(32 - b.length), b);
   const erc20Transfer = (to, amount) => "0xa9059cbb" + hex(pad32(unhex(to))) + hex(pad32(big2b(amount)));
   const balanceOfData = a => "0x70a08231" + hex(pad32(unhex(a)));
+  const word = a => hex(pad32(unhex(a)));
+  const approve = (spender, amount) => "0x095ea7b3" + word(spender) + hex(pad32(big2b(amount)));
+  const allowance = (owner, spender) => "0xdd62ed3e" + word(owner) + word(spender);
+  const createAddr = (from, nonce) => checksum("0x" + hex(kec(rlp([unhex(from), big2b(nonce)])).slice(12)));   // address of the contract this wallet creates with this nonce
+  /* Creation code that pays every row {a, raw} and reverts everything if one payment fails. Rows follow the code, 52 bytes each (address, amount).
+   * Token: transferFrom(creator, a, raw); the call must succeed and return true or nothing. Coin: a plain transfer with 30,000 gas. It ends with STOP, so no contract code is stored. */
+  function batchInit(token, rows) {
+    const code = token ? "6323b872dd5f523360205260595b603481604c39602060806064601c5f73" + hex(unhex(token)) + "5af1608051600114601f3d11163d15171615605157603401388110600d57005b3d5f5f3e3d5ffd"
+      : "602c5b603481600c395f5f5f5f6020515f51617530f115602457603401388110600257005b3d5f5f3e3d5ffd";
+    if ((token && !isHexAddr(token)) || !rows.length || rows.some(r => !isHexAddr(r.a) || r.raw <= 0n || r.raw >> 256n)) throw new Error("bad batch");
+    return "0x" + code + rows.map(r => hex(unhex(r.a)) + hex(pad32(big2b(r.raw)))).join("");
+  }
   function abiString(h) {   // ABI-encoded string, or a bytes32 string from older tokens
     const b = unhex(h || "0x"); if (!b.length) return "";
     if (b.length === 32) return new TextDecoder().decode(b.filter(x => x)).trim();
     const off = Number(BigInt("0x" + hex(b.slice(0, 32)))), len = Number(BigInt("0x" + hex(b.slice(off, off + 32))));
     return new TextDecoder().decode(b.slice(off + 32, off + 32 + len)).trim();
   }
-  return {hex, unhex, checksum, addrOk, isHexAddr, address:k => address(keyBytes(k)), keyBytes, newKey, signTx, erc20Transfer, balanceOfData, abiString,
+  return {hex, unhex, checksum, addrOk, isHexAddr, address:k => address(keyBytes(k)), keyBytes, newKey, signTx, erc20Transfer, balanceOfData, approve, allowance, createAddr, batchInit, abiString,
           SEL:{name:"0x06fdde03", symbol:"0x95d89b41", decimals:"0x313ce567"}};
 }
 
@@ -7301,13 +7429,15 @@ function makeEvm(L) {
  *   second one. A row is re-signed only when the node rejected it outright or
  *   it ran and reverted on-chain. eth_chainId is checked before any signing.
  *   Sends are paced at 5 per second; other RPC calls at 8 per second.
+ *   Batched (Elysium, Robinhood Chain; the default there): see batched() below.
  * ========================================================================== */
 const EVD = {libUrl:"/js/vendor/noble-evm-2.4.0.js", libHash:"sha384-xxkErHpMaMrCczW1kowFjplcOofqn8OpEs71UPw4KWS2CfIdIdgRbqrmdIzyR3W0", jobKey:"pw.evm.job", oKey:"pw.evm.o", listKey:"pw.evm.list", lockKey:"pw.evm.lock",
   gasPad:13n, sendMax:5, rpcMax:8};
+const EVB = {max:800, gasMax:32000000n, gasAim:22000000n};   // wallets and gas per batch: these chains allow 32M gas and 48 KB of creation code per transaction
 const EVM_CHAINS = {
-  robinhood:{id:4663, name:"Robinhood Chain", sym:"ETH", rpc:"https://rpc.mainnet.chain.robinhood.com", exp:"https://robinhoodchain.blockscout.com"},
+  robinhood:{id:4663, name:"Robinhood Chain", sym:"ETH", rpc:"https://rpc.mainnet.chain.robinhood.com", exp:"https://robinhoodchain.blockscout.com", wait:true, batch:true},
   ethereum: {id:1, name:"Ethereum", sym:"ETH", rpc:"https://ethereum-rpc.publicnode.com", exp:"https://etherscan.io"},
-  elysium:  {id:99901, name:"Elysium", sym:"HYPE", rpc:"https://rpc.elysium.kinetiq.xyz", exp:"https://elysium.kinetiq.xyz"},
+  elysium:  {id:99901, name:"Elysium", sym:"HYPE", rpc:"https://rpc.elysium.kinetiq.xyz", exp:"https://elysium.kinetiq.xyz", wait:true, batch:true},
 };
 const evd = {
   chain: null, E: null, lib: null, wallets: [], bal: new Map(), tbal: new Map(), tok: null, busy: null, paused: false, plan: null, dry: null,
@@ -7343,7 +7473,7 @@ const evd = {
         if (r.status === 429 && attempt < 4) { await sleep(600 * (attempt + 1)); continue; }
         if (!r.ok) { const e = new Error(`The ${this.C().name} RPC answered HTTP ${r.status}.`); e.net = true; throw e; }
         const b = await r.json(); if (b.error) { const e = new Error(b.error.message || method + " failed"); e.rpc = true; e.data = b.error.data; throw e; } return b.result;
-      } catch (err) { if (err && err.name === "AbortError") { const e = new Error(`The RPC didn't answer ${method} within ${ms / 1000} s.`); e.net = true; throw e; } if (err instanceof TypeError) err.net = true; throw err; }
+      } catch (err) { if (err && err.name === "AbortError") { const e = new Error(`The RPC didn't answer ${method} within ${ms / 1000} s.`); e.net = true; throw e; } if (err instanceof TypeError) { err.net = true; if (attempt < 4 && method !== "eth_sendRawTransaction") { await sleep(600 * (attempt + 1)); continue; } } throw err; }   // Robinhood's "slow down" replies reach the browser as a failed fetch: try reads again, never a send
       finally { clearTimeout(t); }
     }
   },
@@ -7449,6 +7579,7 @@ const evd = {
   calc() {
     const T = this.T(), {rows, bad, dup} = this.parseList(this.listText()), w = this.sender(), out = {rows:[], bad, dup, err:null, total:0n, dust:0n};
     if (!w) { out.err = "Pick or create a sending wallet."; return out; }
+    const want = $("evToken").value.trim().toLowerCase(); if (want !== (this.tok ? this.tok.address.toLowerCase() : "")) { out.err = "The token in step 2 isn't loaded. Press Load there, or clear the field to send " + this.C().sym + "."; return out; }   // never send the coin in a token's place
     const rs = rows.filter(r => r.a.toLowerCase() !== w.address.toLowerCase()); out.self = rows.length - rs.length;
     if (!rs.length) { out.err = "Add at least one recipient."; return out; }
     try {
@@ -7466,41 +7597,53 @@ const evd = {
   planKey(A) { return [this.chain, this.o.sel, this.tok ? this.tok.address : "", A.rows.length, String(A.total)].join("|"); },
   txFor(r, from) { return this.tok ? {from, to:this.tok.address, data:this.E.erc20Transfer(r.a, r.raw), value:"0x0"} : {from, to:r.a, value:"0x" + r.raw.toString(16), data:"0x"}; },
   async fees() {
+    if (this.C().wait) return evGas.fees();
     const blk = await this.rq("eth_getBlockByNumber", ["latest", false]); const base = BigInt(blk && blk.baseFeePerGas || "0x0");
     let prio = 0n; try { prio = BigInt(await this.rq("eth_maxPriorityFeePerGas")); } catch {}
-    return {base, prio, maxFee:base * 2n + prio};
+    return {base, prio, maxFee:base * 2n + prio, price:base + prio};
+  },
+  /* fees and balance problems of a plan, from its gas and fee numbers */
+  price(P) {
+    const n = BigInt(P.A.rows.length), w = this.sender(), T = this.T(), nat = this.bal.get(w.address) || 0n, tb = this.tok ? (this.tbal.get(w.address + this.tok.address) || 0n) : null;
+    const pad = g => (g * EVD.gasPad + 9n) / 10n; P.gasLimit = pad(P.gas);
+    P.units = P.batch ? P.batch.parts.reduce((s, x) => s + x.gas + x.agas, 0n) : n * P.gas; P.txs = P.batch ? P.batch.parts.length * (this.tok ? 2 : 1) : P.A.rows.length;
+    P.expected = P.units * P.F.price; P.most = (P.batch ? P.batch.parts.reduce((s, x) => s + pad(x.gas) + pad(x.agas), 0n) : n * P.gasLimit) * P.F.maxFee; P.problems = [];
+    const needNat = P.most + (this.tok ? 0n : P.A.total);
+    if (nat < needNat) P.problems.push(`Not enough ${this.C().sym}: needs up to ${this.fmtU(needNat, 18, 8)} (fees${this.tok ? "" : " + amount"}), the wallet has ${this.fmtU(nat, 18, 8)}.`);
+    if (this.tok && tb < P.A.total) P.problems.push(`Not enough ${T.sym}: sending ${this.fmtU(P.A.total, T.dec)}, the wallet has ${this.fmtU(tb, T.dec)}.`);
+    return P;
   },
   async getCost() {
     if (this.busy) return; this.busy = "cost"; this.render();
     try {
       await this.load(); await this.checkChain(); const A = this.calc(); if (A.err) throw new Error(A.err);
-      const w = this.sender(), T = this.T(); await this.refresh();
+      const w = this.sender(); await this.refresh();
       const F = await this.fees(); let g = 0n;
+      if (this.batched()) {
+        this.funds(A, w); const batch = await this.planBatch(A, w); if (batch.fail) throw new Error(`The batch would fail: ${batch.fail}. Press Check to find the wallets that stop it.`);
+        try { g = BigInt(await this.rq("eth_estimateGas", [this.txFor(A.rows[0], w.address)])); } catch {}   // only to compare with one by one
+        this.plan = this.price({A, F, gas:g, batch, at:Date.now()});
+      } else {
       for (const r of A.rows.slice(0, 3)) { const e = BigInt(await this.rq("eth_estimateGas", [this.txFor(r, w.address)])); if (e > g) g = e; }
       if (this.dryMax && this.dryKey === this.planKey(A)) g = this.dryMax > g ? this.dryMax : g;   // the dry run saw every transfer
-      const gasLimit = (g * EVD.gasPad + 9n) / 10n, n = BigInt(A.rows.length);
-      const expected = n * g * (F.base + F.prio), most = n * gasLimit * F.maxFee;
-      const nat = this.bal.get(w.address) || 0n, tb = this.tok ? (this.tbal.get(w.address + this.tok.address) || 0n) : null;
-      const needNat = most + (this.tok ? 0n : A.total), problems = [];
-      if (nat < needNat) problems.push(`Not enough ${this.C().sym}: needs up to ${this.fmtU(needNat, 18, 8)} (fees${this.tok ? "" : " + amount"}), the wallet has ${this.fmtU(nat, 18, 8)}.`);
-      if (this.tok && tb < A.total) problems.push(`Not enough ${esc(T.sym)}: sending ${this.fmtU(A.total, T.dec)}, the wallet has ${this.fmtU(tb, T.dec)}.`);
-      this.plan = {A, F, gas:g, gasLimit, expected, most, problems, at:Date.now()};
+      this.plan = this.price({A, F, gas:g, at:Date.now()}); }
+      const problems = this.plan.problems;
       this.say(problems.length ? problems.map(esc).join("<br>") : "", problems.length ? "dn" : "");
     } catch (err) { this.plan = null; this.say(esc(err.message), "dn"); }
-    this.busy = null; this.render();
+    this.idle();
   },
   /* dry run: estimateGas for every transfer, as the sender, against the live chain (nothing is signed or sent) */
   async dryRun() {
-    if (this.busy) return; await this.getCost(); if (!this.plan) return; if (this.plan.problems.length) return;
+    if (this.busy) return; if (this.batched()) return this.dryBatch(); await this.getCost(); if (!this.plan) return; if (this.plan.problems.length) return;
     this.busy = "dry"; const A = this.plan.A, w = this.sender(), bad = []; let i = 0, mx = 0n; this.render();
     for (const r of A.rows) {
       i++; if (i % 10 === 0) this.say(`Checking ${i} of ${A.rows.length}…`);
-      try { const e = BigInt(await this.rq("eth_estimateGas", [this.txFor(r, w.address)])); if (e > mx) mx = e; } catch (err) { if (err.net) { this.busy = null; this.say("Dry run stopped: " + esc(err.message), "dn"); return this.render(); } bad.push({a:r.a, why:err.message}); }
+      try { const e = BigInt(await this.rq("eth_estimateGas", [this.txFor(r, w.address)])); if (e > mx) mx = e; } catch (err) { if (err.net) { this.busy = null; this.say("Dry run stopped: " + esc(err.message), "dn"); return this.idle(); } bad.push({a:r.a, why:err.message}); }
     }
     this.dry = {n:A.rows.length, bad, at:Date.now()}; this.dryMax = mx; this.dryKey = this.planKey(A); this.busy = null;
-    if (mx > this.plan.gas) { this.plan.gas = mx; this.plan.gasLimit = (mx * EVD.gasPad + 9n) / 10n; this.plan.most = BigInt(A.rows.length) * this.plan.gasLimit * this.plan.F.maxFee; this.plan.expected = BigInt(A.rows.length) * mx * (this.plan.F.base + this.plan.F.prio); }
+    if (mx > this.plan.gas) { this.plan.gas = mx; this.price(this.plan); }
     this.say(bad.length ? `Dry run: ${bad.length} of ${A.rows.length} transfers would fail. First: ${esc(bad[0].a)}: ${esc(bad[0].why)}` : `Dry run passed: all ${A.rows.length} transfers would go through. Nothing was sent.`, bad.length ? "dn" : "up");
-    this.render();
+    this.idle();
   },
   /* ---------- job (persisted): rows [address, rawAmount, status p|s|c|f, hash, nonce, signedRaw, sentAt] */
   loadJob() { const j = lsGet(EVD.jobKey); this.job = j && j.v === 1 && Array.isArray(j.r) ? j : null; },
@@ -7516,15 +7659,17 @@ const evd = {
     const A = P.A, T = this.T(), C = this.C(), w = this.sender();
     const msg = `Send ${T.sym} to ${A.rows.length.toLocaleString()} wallet${A.rows.length === 1 ? "" : "s"} on ${C.name}?\n\nFrom: ${w.address}\nToken: ${this.tok ? `${T.name || T.sym} (${this.tok.address})` : C.sym + " (native coin)"}\n`
       + (this.o.mode === "equal" ? `Each wallet gets: ${this.fmtU(A.each, T.dec)} ${T.sym}\n` : "") + `Total: ${this.fmtU(A.total, T.dec)} ${T.sym}\n`
-      + `Network fees: about ${this.fmtU(P.expected, 18, 8)} ${C.sym}, at most ${this.fmtU(P.most, 18, 8)} ${C.sym} (${A.rows.length} transactions)\n`
-      + (this.dry ? (this.dry.bad.length ? `Dry run: ${this.dry.bad.length} would fail\n` : "Dry run: passed\n") : "No dry run yet.\n") + "\nTransfers can't be undone.";
+      + `Network fees: about ${this.fmtU(P.expected, 18, 8)} ${C.sym}, at most ${this.fmtU(P.most, 18, 8)} ${C.sym}\n`
+      + (P.batch ? `Transactions: ${P.txs} (${this.tok ? "an approval for the exact amount, then " : ""}${P.batch.parts.length === 1 ? "one that pays every wallet" : P.batch.parts.length + " that pay up to " + P.batch.size + " wallets each"})\n` : `Transactions: ${A.rows.length}, one per wallet\n`)
+      + (C.wait ? `Gas limit: ${evGas.gw(Number(P.F.maxFee))} gwei\n` : "")
+      + (P.batch ? "Just checked on the live chain: every wallet would be paid.\n" : this.dry ? (this.dry.bad.length ? `Dry run: ${this.dry.bad.length} would fail\n` : "Dry run: passed\n") : "No dry run yet.\n") + "\nTransfers can't be undone.";
     if (!confirm(msg)) return;
     this.job = {v:1, chain:this.chain, chainId:C.id, from:w.address, tok:this.tok ? {a:this.tok.address, dec:this.tok.dec, sym:this.tok.sym} : null, sym:T.sym, dec:T.dec,
-                gas:P.gasLimit.toString(), t:Date.now(), r:A.rows.map(r => [r.a, r.raw.toString(), "p", "", -1, "", 0])};
+                gas:P.gasLimit.toString(), bt:P.batch ? P.batch.size : 0, t:Date.now(), r:A.rows.map(r => [r.a, r.raw.toString(), "p", "", -1, "", 0])};
     this.saveJob(); this.run();
   },
   async run() {
-    if (this.busy) return; this.loadJob(); const J = this.job; if (!J) return;
+    if (this.busy) return; this.loadJob(); const J = this.job; if (!J) return; if (J.bt) return this.runBatch();
     if (J.chain !== this.chain) return this.say(`The saved airdrop is on ${EVM_CHAINS[J.chain].name}. Pick that chain at the top right to resume it.`, "amb");
     const w = this.wallets.find(x => x.address === J.from); if (!w) return this.say(`Load the key file for ${esc(J.from)} to continue this airdrop.`, "amb");
     if (!this.lock()) return this.say("Another tab is sending this airdrop.", "amb");
@@ -7535,9 +7680,9 @@ const evd = {
       await this.settle(J, true);   // earlier sends first: confirmed, reverted, or rebroadcast (same signed tx)
       let nonce = BigInt(await this.rq("eth_getTransactionCount", [J.from, "pending"]));
       const F = await this.fees(), gas = BigInt(J.gas);
-      let lastSettle = Date.now();
-      for (const row of J.r) {
-        if (this.paused) break;
+      let lastSettle = Date.now(), held = 0;
+      for (let i = 0; i < J.r.length; i++) {
+        const row = J.r[i]; if (this.paused) break;
         if (row[2] !== "p") continue;
         const amt = BigInt(row[1]), tx = J.tok ? {to:J.tok.a, data:this.E.erc20Transfer(row[0], amt), value:0n} : {to:row[0], data:"0x", value:amt};
         const s = this.E.signTx({chainId:J.chainId, nonce, maxPriorityFeePerGas:F.prio, maxFeePerGas:F.maxFee, gas, ...tx}, w.key);
@@ -7547,10 +7692,17 @@ const evd = {
         catch (err) {
           if (err.rpc && /already known|known transaction|already imported/i.test(err.message)) { nonce++; continue; }   // it is in the pool already
           if (err.rpc && /nonce too low|replacement/i.test(err.message)) { nonce = BigInt(await this.rq("eth_getTransactionCount", [J.from, "pending"])); this.saveJob(); continue; }   // stays "sent": settle() resolves it
+          if (err.rpc && EVM_CHAINS[J.chain].wait && EVG.low.test(err.message)) {   // gas is over the limit: refused, not queued, so this same transfer is tried again with the same nonce
+            row[2] = "p"; row[3] = ""; row[4] = -1; row[5] = ""; this.saveJob(); held++; i--;
+            if (held > 3) { const c = this.counts(), now = /baseFee: (\d+)/.exec(err.message); this.say(`Sent ${c.s + c.c + c.f} of ${c.n}. Waiting for gas to drop: ${now ? `it's ${evGas.gw(Number(now[1]))} gwei, ` : ""}your limit is ${evGas.gw(Number(F.maxFee))}. To go sooner, press Pause, raise the limit, then Resume.`, "amb"); this.renderLog(); }
+            if (Date.now() - lastSettle > 3000) { lastSettle = Date.now(); await this.settle(J, false); }
+            for (let t = Date.now() + Math.min(5000, 300 * held); Date.now() < t && !this.paused;) await sleep(150);
+            continue;
+          }
           if (err.rpc) { row[2] = "p"; row[3] = ""; row[4] = -1; row[5] = ""; this.saveJob(); throw new Error("The network refused a transfer: " + err.message); }
           throw new Error(err.message + " The transfer is saved: press Resume and the same signed transaction is re-sent, never a second one.");
         }
-        const c = this.counts(); this.say(`Sent ${c.s + c.c + c.f} of ${c.n}…`); this.renderLog();
+        held = 0; const c = this.counts(); this.say(`Sent ${c.s + c.c + c.f} of ${c.n}…`); this.renderLog();
         if (Date.now() - lastSettle > 3000) { lastSettle = Date.now(); await this.settle(J, false); }
       }
       for (let i = 0; i < 90 && this.counts().s > 0; i++) { await this.settle(J, i % 10 === 9); if (this.counts().s) await sleep(1500); }
@@ -7558,8 +7710,143 @@ const evd = {
       this.say(c.s ? `Sent everything; ${c.s} transfer${c.s === 1 ? " isn't" : "s aren't"} confirmed yet. Press Resume in a minute to check them again (they are never sent twice).`
         : this.paused && c.p ? `Paused. ${c.c} of ${c.n} confirmed. Press Resume to continue.` : c.f ? `Done: ${c.c} confirmed, ${c.f} failed on-chain. Retry failed sends only to those.` : `Done: all ${c.c} transfers confirmed.`, c.f || c.s ? "amb" : "up");
     } catch (err) { this.say(esc(err.message), "dn"); }
-    clearInterval(lockT); this.unlock(); this.busy = null; this.paused = false; this.saveJob(); this.render(); this.refresh();
+    clearInterval(lockT); this.unlock(); this.paused = false; this.saveJob(); this.idle(); this.refresh();
   },
+  /* ---------- batched sending: one transaction pays every wallet, or none of them.
+   * It is a contract creation whose code walks a list of (address, amount) pairs and stops everything if one payment fails. It leaves no contract behind.
+   * Tokens first need an approval, given for the exact total to the address that creation will have. Only this wallet can ever create it, and only with that nonce.
+   * Never twice: the nonce is saved before anything is sent and a batch keeps it until it is settled, so at most one version of it can ever run. */
+  batched() { return !!(this.chain && this.C().batch && this.o.way !== "single"); },
+  async simBatch(rows, from, nonce) {   // what would happen on the live chain; nothing is signed or sent
+    const tot = rows.reduce((s, r) => s + r.raw, 0n), calls = [], hx = n => "0x" + n.toString(16);
+    if (this.tok) calls.push({from, to:this.tok.address, data:this.E.approve(this.E.createAddr(from, nonce + 1n), tot)});
+    calls.push({from, data:this.E.batchInit(this.tok && this.tok.address, rows), value:hx(this.tok ? 0n : tot), gas:hx(EVB.gasMax)});
+    let r; try { r = await this.rq("eth_simulateV1", [{blockStateCalls:[{calls}], validation:false}, "latest"], 40000); }
+    catch (e) { if (e.rpc && /not (exist|available|supported|found)|unsupported|unknown method/i.test(e.message)) throw new Error("This RPC can't check batches. Clear the RPC endpoint field to use the default one, or switch to One by one."); throw e; }
+    const c = r && r[0] && r[0].calls; if (!Array.isArray(c) || c.length !== calls.length) throw new Error("The RPC sent an unreadable answer.");
+    const bad = c.find(x => x.status !== "0x1"), last = c[c.length - 1];
+    return {ok:!bad, why:bad ? (bad.error && bad.error.message) || "reverted" : "", gas:BigInt(last.gasUsed), agas:this.tok ? BigInt(c[0].gasUsed) : 0n};
+  },
+  /* splits the rows into as few transactions as fit and checks each one */
+  async planBatch(A, w) {
+    const nonce = BigInt(await this.rq("eth_getTransactionCount", [w.address, "latest"])); let size = Math.min(EVB.max, A.rows.length);
+    for (;;) {
+      const parts = []; let big = false;
+      for (let i = 0; i < A.rows.length; i += size) {
+        const rows = A.rows.slice(i, i + size), s = await this.simBatch(rows, w.address, nonce);
+        if (size > 1 && (s.ok ? s.gas > EVB.gasAim : /out of gas/i.test(s.why) || s.gas > EVB.gasAim)) { big = true; break; }
+        if (!s.ok) return {size, parts, fail:s.why}; parts.push(s);
+      }
+      if (!big) return {size, parts}; size = Math.ceil(size / 2);
+    }
+  },
+  async findBad(rows, w, nonce, out, left) {   // halves the list until the wallets that break a batch are found
+    if (!rows.length || left.n-- <= 0) return; const s = await this.simBatch(rows, w.address, nonce); if (s.ok) return;
+    if (rows.length === 1) { out.push({a:rows[0].a, why:s.why}); this.say(`Found ${out.length} wallet${out.length === 1 ? "" : "s"} that can't be paid…`); return; }
+    const m = rows.length >> 1; await this.findBad(rows.slice(0, m), w, nonce, out, left); await this.findBad(rows.slice(m), w, nonce, out, left);
+  },
+  async dryBatch() {
+    this.busy = "dry"; this.render();
+    try {
+      await this.load(); await this.checkChain(); const A = this.calc(); if (A.err) throw new Error(A.err); const w = this.sender(); await this.refresh(); this.funds(A, w);
+      this.say(`Checking ${A.rows.length.toLocaleString()} wallets…`); const B = await this.planBatch(A, w), bad = [];
+      if (B.fail) {
+        const left = {n:120}, nonce = BigInt(await this.rq("eth_getTransactionCount", [w.address, "latest"])); for (let i = 0; i < A.rows.length; i += B.size) await this.findBad(A.rows.slice(i, i + B.size), w, nonce, bad, left);
+        if (!bad.length) throw new Error("The batch would fail: " + B.fail);
+        this.dry = null; const k = new Set(bad.map(b => b.a.toLowerCase())), more = left.n <= 0 ? " There may be more: check again afterwards." : "";
+        if (confirm(`${bad.length} wallet${bad.length === 1 ? "" : "s"} can't be paid and would stop the whole batch.\n\nFirst: ${bad[0].a}\n${bad[0].why}\n\nRemove ${bad.length === 1 ? "it" : "them"} from Recipients?${more}`)) {
+          $("evList").value = this.listText().split(/\r?\n/).filter(l => !k.has(l.trim().split(/[\s,;\t]+/)[0].toLowerCase())).join("\n"); this.busy = null; this.listChanged(); this.say(`${bad.length} removed. Press Check again.${more}`, "amb");
+        } else this.say(`${bad.length} of ${A.rows.length} wallets can't be paid. First: ${esc(bad[0].a)}: ${esc(bad[0].why)}`, "dn");
+      } else { this.busy = null; await this.getCost(); if (this.plan && !this.plan.problems.length) { this.dry = {n:A.rows.length, bad, at:Date.now()}; this.say(`Check passed: all ${A.rows.length.toLocaleString()} wallets would be paid. Nothing was sent.`, "up"); } }
+    } catch (err) { this.say(esc(err.message), "dn"); }
+    this.idle();
+  },
+  funds(A, w) {   // clear message instead of a failed simulation
+    const T = this.T(), have = this.tok ? this.tbal.get(w.address + this.tok.address) : this.bal.get(w.address); if (have == null) throw new Error("Couldn't read the wallet's balance. Try again.");
+    if (have < A.total) throw new Error(`Not enough ${T.sym}: sending ${this.fmtU(A.total, T.dec)}, the wallet has ${this.fmtU(have, T.dec)}.`);
+  },
+  saveStrict() { try { localStorage.setItem(EVD.jobKey, JSON.stringify(this.job)); } catch { throw new Error("This browser won't save the airdrop's progress (storage full or blocked), so nothing more was sent."); } },
+  mark(J, B, st) { const h = B.h.length ? B.h[B.h.length - 1] : ""; for (const i of B.ix) { const r = J.r[i]; r[2] = st; r[3] = st === "p" ? "" : B.won || h; r[4] = st === "p" ? -1 : B.n; } },
+  async receipt(h, ms) { for (const end = Date.now() + ms; ;) { let r = null; try { r = await this.rq("eth_getTransactionReceipt", [h]); } catch {} if (r) return r; if (Date.now() > end) return null; await sleep(500); } },
+  /* did this batch run? "c" paid, "f" reverted, "gone" = its nonce went to another transaction, null = it can still be sent */
+  async ran(J, B) {
+    const made = this.E.createAddr(J.from, BigInt(B.n));
+    for (let k = 0; ; k++) {
+      const used = Number(BigInt(await this.rq("eth_getTransactionCount", [J.from, "latest"])));
+      for (const h of B.h) { const r = await this.rq("eth_getTransactionReceipt", [h]); if (r) { B.won = h; return r.status === "0x1" ? "c" : "f"; } }
+      if (B.h.length && BigInt(await this.rq("eth_getTransactionCount", [made, "latest"])) > 0n) return "c";   // the creation happened, whatever the receipts say
+      if (used <= B.n) return null; if (!B.h.length) return "gone"; if (k >= 8) return "gone"; await sleep(1500);   // nodes can lag: look again before deciding
+    }
+  },
+  /* signs and sends; holds while gas is over the limit. Returns the hash, "paused" or "nonce" */
+  async put(J, w, t, F, before, refused, what) {
+    const s = this.E.signTx({chainId:J.chainId, maxPriorityFeePerGas:F.prio, maxFeePerGas:F.maxFee, ...t}, w.key); if (s.from !== J.from) throw new Error("Signer mismatch; nothing was sent.");
+    for (let held = 0, lag = 0; ;) {
+      before(s.hash); this.saveStrict(); if (!this.lock()) { refused(); this.saveStrict(); throw new Error("Another tab took over this airdrop, so this tab stopped."); }
+      try { await this.pace(this.sendT, EVD.sendMax); await this.rq("eth_sendRawTransaction", [s.raw], 30000); return s.hash; }
+      catch (err) {
+        if (!err.rpc) throw new Error(err.message.replace(/[.\s]*$/, ".") + " Press Resume: it checks whether the transaction went through before doing anything else.");
+        if (/already known|known transaction|already imported/i.test(err.message)) return s.hash;
+        if (/nonce too low/i.test(err.message)) return "nonce";
+        refused(); this.saveStrict();
+        if (/nonce too high/i.test(err.message) && lag++ < 10) { await sleep(700); continue; }   // the node hasn't seen the approval yet
+        if (!EVG.low.test(err.message)) throw new Error(`The network refused ${what}: ${err.message}`);
+        held++; if (held > 3) { const m = /baseFee: (\d+)/.exec(err.message); this.say(`Waiting for gas to drop: ${m ? `it's ${evGas.gw(Number(m[1]))} gwei, ` : ""}your limit is ${evGas.gw(Number(F.maxFee))}. To go sooner, press Pause, raise the limit, then Resume.`, "amb"); this.renderLog(); }
+        for (const t1 = Date.now() + Math.min(5000, 300 * held); Date.now() < t1 && !this.paused;) await sleep(150);
+        if (this.paused) return "paused";
+      }
+    }
+  },
+  async stepBatch(J, w, F) {   // moves the open batch (J.cur) on; returns when it is settled, dropped or paused
+    const B = J.cur, rows = B.ix.map(i => ({a:J.r[i][0], raw:BigInt(J.r[i][1])})), tot = rows.reduce((s, r) => s + r.raw, 0n), n = BigInt(B.n), made = this.E.createAddr(J.from, n), noop = () => {};
+    const close = st => { this.mark(J, B, st); J.cur = null; if (st !== "p") J.min = B.n + 1; this.saveStrict(); this.render(); };
+    const r = await this.ran(J, B); if (r) return close(r === "gone" ? "p" : r);
+    if (J.tok) {
+      const left = async () => BigInt(await this.rq("eth_call", [{to:J.tok.a, data:this.E.allowance(J.from, made)}, "latest"]) || "0x0");
+      if (await left() < tot) {
+        const at = Number(BigInt(await this.rq("eth_getTransactionCount", [J.from, "latest"])));
+        if (at >= B.n) { for (let k = 0; k < 4; k++) { await sleep(1000); if (await left() >= tot) break; if (k === 3) return close("p"); } }   // the approval's nonce is used but there is no approval: start this batch over
+        else {
+          this.say(`Approving ${this.fmtU(tot, J.dec)} ${esc(J.sym)} for this batch…`);
+          const data = this.E.approve(made, tot), gas = (BigInt(await this.rq("eth_estimateGas", [{from:J.from, to:J.tok.a, data}])) * EVD.gasPad + 9n) / 10n;
+          const h = await this.put(J, w, {nonce:n - 1n, gas, to:J.tok.a, data, value:0n}, F, noop, noop, "the approval"); if (h === "paused" || h === "nonce") return;
+          { const rc = await this.receipt(h, 60000); if (!rc) throw new Error("The approval isn't confirmed yet. Press Resume in a minute."); if (rc.status !== "0x1") { close("p"); throw new Error("The token refused the approval. No wallet was paid. Try One by one."); } }
+          for (let k = 0; await left() < tot; k++) { if (k > 8) { close("p"); throw new Error("The token didn't record the approval. No wallet was paid. Try One by one."); } await sleep(700); }
+        }
+      }
+    }
+    if (this.paused) return;
+    const data = this.E.batchInit(J.tok && J.tok.a, rows), value = J.tok ? 0n : tot; let g = null;
+    for (let k = 0; g === null; k++) {
+      try { g = BigInt(await this.rq("eth_estimateGas", [{from:J.from, data, value:"0x" + value.toString(16)}], 40000)); }
+      catch (e) { if (!e.rpc || k >= 3) throw new Error(e.rpc ? `This batch would fail, so it wasn't sent and no wallet in it was paid: ${e.message}` : e.message); await sleep(1200); }
+    }
+    let gas = (g * EVD.gasPad + 9n) / 10n; if (gas > EVB.gasMax) gas = EVB.gasMax;
+    this.say(`Paying ${rows.length.toLocaleString()} wallets in one transaction…`);
+    const h = await this.put(J, w, {nonce:n, gas, to:null, data, value}, F, x => { if (!B.h.includes(x)) B.h.push(x); this.mark(J, B, "s"); }, () => this.mark(J, B, "p"), "the batch");
+    if (h === "paused" || h === "nonce") return;   // "nonce": ran() finds out which transaction used it
+    this.renderLog(); const rc = await this.receipt(h, 90000); if (!rc) throw new Error("The batch is sent but not confirmed yet. Press Resume in a minute: it is checked first and never paid twice.");
+    B.won = h; close(rc.status === "0x1" ? "c" : "f");
+  },
+  async runBatch() {
+    const J = this.job; if (J.chain !== this.chain) return this.say(`The saved airdrop is on ${EVM_CHAINS[J.chain].name}. Pick that chain at the top right to resume it.`, "amb");
+    const w = this.wallets.find(x => x.address === J.from); if (!w) return this.say(`Load the key file for ${esc(J.from)} to continue this airdrop.`, "amb");
+    if (!this.lock()) return this.say("Another tab is sending this airdrop.", "amb");
+    this.busy = "send"; this.paused = false; this.render(); const lockT = setInterval(() => this.lock(), 5000);
+    try {
+      await this.load(); await this.checkChain(); const F = await this.fees(); let redo = 0;
+      for (;;) {
+        if (J.cur) { const was = J.cur; await this.stepBatch(J, w, F); if (this.paused && J.cur) break; if (J.cur === was || was.ix.some(i => J.r[i][2] === "p")) { if (++redo > 5) throw new Error("This wallet's transactions keep changing: is it being used somewhere else? Press Resume to try again."); await sleep(800); } continue; }
+        if (this.paused) break; const ix = []; for (let i = 0; i < J.r.length && ix.length < J.bt; i++) if (J.r[i][2] === "p") ix.push(i); if (!ix.length) break;
+        const at = Math.max(J.min || 0, Number(BigInt(await this.rq("eth_getTransactionCount", [J.from, "pending"])))); J.cur = {ix, n:J.tok ? at + 1 : at, h:[]}; this.saveStrict();
+      }
+      const c = this.counts();
+      this.say(this.paused && c.p + c.s ? `Paused. ${c.c.toLocaleString()} of ${c.n.toLocaleString()} wallets paid. Press Resume to continue.` : c.f ? `Done: ${c.c.toLocaleString()} wallets paid. ${c.f.toLocaleString()} weren't: their transaction was reverted, so nothing left your wallet for them. Retry failed sends only to those.` : `Done: all ${c.c.toLocaleString()} wallets paid.`, c.f || c.p || c.s ? "amb" : "up");
+    } catch (err) { this.say(esc(err.message), "dn"); }
+    clearInterval(lockT); this.unlock(); this.paused = false; this.saveJob(); this.idle(); this.refresh();
+  },
+  /* end of a job: the chain picker may have been moved meanwhile */
+  idle() { this.busy = null; if (this.later) { this.later = false; XRENDER.airdrop(); } else this.render(); },
   /* receipts for sent rows; with rebroadcast=true, re-send the saved signed tx of rows still pending after 20 s */
   async settle(J, rebroadcast) {
     const rows = J.r.filter(r => r[2] === "s"); let mined = null;
@@ -7587,8 +7874,9 @@ const evd = {
     const c = route.page === "airdrop" ? chainSel.get("airdrop") : (this.chain || "solana"), evm = !!EVM_CHAINS[c];
     page.classList.toggle("evm", evm);
     if (!evm) return;
+    if (this.chain !== c && this.busy) { this.later = true; return this.say(`Still working on ${this.C().name}. This page switches to ${EVM_CHAINS[c].name} when that's done.`, "amb"); }   // a send must keep reading its own chain
     if (this.chain !== c) { this.chain = c; this.tok = null; this.plan = null; this.dry = null; $("evToken").value = this.o.token[c] || ""; $("evRpc").value = this.o.rpc[c] || ""; }
-    this.loadJob(); this.render();
+    this.loadJob(); this.render(); evGas.tick();
     this.load().then(() => { if (this.o.token[c] && !this.tok) this.loadToken(); else this.refresh(); }).catch(err => this.say(esc(err.message), "dn"));
   },
   render() {
@@ -7609,9 +7897,12 @@ const evd = {
     $("evTotalRow").style.display = this.o.mode === "equal" ? "" : "none"; $("evTotalU").textContent = T.sym;
     if (document.activeElement !== $("evTotal")) $("evTotal").value = this.o.total || "";
     const P = this.plan, A = P ? P.A : this.calc();
-    $("evCostOut").innerHTML = P ? `Network fees: about <b class="mono">${this.fmtU(P.expected, 18, 8)} ${C.sym}</b>, at most <b class="mono">${this.fmtU(P.most, 18, 8)} ${C.sym}</b> · ${A.rows.length} transactions × ${P.gas.toLocaleString()} gas (limit ${P.gasLimit.toLocaleString()}) at ${this.fmtU(P.F.base + P.F.prio, 9, 4)} gwei`
+    $("evCostOut").innerHTML = P ? `Network fees: about <b class="mono">${this.fmtU(P.expected, 18, 8)} ${C.sym}</b>, at most <b class="mono">${this.fmtU(P.most, 18, 8)} ${C.sym}</b> · ${P.batch ? `${P.txs} transaction${P.txs === 1 ? "" : "s"} for ${A.rows.length.toLocaleString()} wallet${A.rows.length === 1 ? "" : "s"}, ${P.units.toLocaleString()} gas` : `${A.rows.length} transactions × ${P.gas.toLocaleString()} gas (limit ${P.gasLimit.toLocaleString()})`} at ${C.wait ? evGas.gw(Number(P.F.price)) : this.fmtU(P.F.price, 9, 4)} gwei${P.batch && P.gas ? (d => d >= 1 ? ` · <b class="up">${d.toFixed(0)}% less gas</b> than one by one` : d <= -1 ? ` · <span class="amb">One by one uses less gas for this list</span>` : "")(100 - Number(P.units * 1000n / (P.gas * BigInt(A.rows.length))) / 10) : ""}`
       + `<br>Sending <b class="mono">${this.fmtU(A.total, T.dec)} ${esc(T.sym)}</b>${A.each ? ` · ${this.fmtU(A.each, T.dec)} each` : ""}${A.dust > 0n ? ` · ${this.fmtU(A.dust, T.dec)} left over stays in the wallet` : ""}`
       : A.err ? esc(A.err) : `${A.rows.length} wallets · ${this.fmtU(A.total, T.dec)} ${esc(T.sym)}. Press Get cost for the network fees.`;
+    const bt = this.batched(); $("evWayBox").style.display = C.batch ? "" : "none"; $("evWay").querySelectorAll("button").forEach(b => { b.classList.toggle("active", (b.dataset.w === "batch") === bt); b.disabled = busy; });
+    $("evHow").textContent = bt ? `One transaction pays up to ${EVB.max} wallets, all or nothing: if one payment fails, none go out.${this.tok ? " A small approval for the exact amount goes first." : ""}` : "One transaction per wallet, paced at 5 per second.";
+    evGas.render(A.rows.length || L.rows.length);
     const c = this.counts(), open = J && (c.p + c.s > 0);
     $("evCost").disabled = $("evDry").disabled = busy; $("evSend").disabled = busy || !!open;
     $("evResume").style.display = open && !busy ? "" : "none"; $("evPause").style.display = this.busy === "send" ? "" : "none";
@@ -7642,6 +7933,7 @@ const evd = {
     $("evListExport").onclick = () => this.exportList();
     $("evListClear").onclick = () => { if (!this.listText().trim() || confirm("Clear the recipient list?")) { $("evList").value = ""; this.listChanged(); } };
     $("evMode").onclick = e => { const b = e.target.closest("button"); if (!b) return; this.o.mode = b.dataset.m; this.save(); this.plan = null; this.render(); };
+    $("evWay").onclick = e => { const b = e.target.closest("button"); if (!b || this.busy) return; this.o.way = b.dataset.w; this.save(); this.plan = null; this.dry = null; this.render(); };
     $("evTotal").oninput = e => { this.o.total = e.target.value; this.save(); this.plan = null; this.render(); };
     $("evMax").onclick = () => { const w = this.sender(); if (!w) return; const b = this.tok ? this.tbal.get(w.address + this.tok.address) : null; if (this.tok && b != null) { this.o.total = this.fmtU(b, this.tok.dec, this.tok.dec).replace(/,/g, ""); this.save(); this.plan = null; this.render(); } else this.say(`Max works for tokens. For ${this.C().sym}, leave room for fees.`, "amb"); };
     $("evCost").onclick = () => this.getCost(); $("evDry").onclick = () => this.dryRun(); $("evSend").onclick = () => this.send();
@@ -7651,9 +7943,435 @@ const evd = {
   },
 };
 
-evd.wire();
+/* ============================================================================
+ * GAS LIMIT SLIDER (Elysium, Robinhood Chain). These chains have no tips and no
+ * waiting room: a transaction pays the block's base fee, and one whose max fee is
+ * under it is refused on the spot. So "slower but cheaper" means this page holds a
+ * transaction until the base fee is at or under the chosen limit. The slider runs
+ * from the day's low price to twice the current one; how long that takes comes
+ * from the newest 100 blocks and 48 blocks spread over the last 24 hours.
+ * ========================================================================== */
+const EVG = {ttl:600000, blocks:100, marks:48, nowMs:15000, pos:25, low:/max fee per gas less than block base fee|fee cap less than block base fee/i};
+const evGas = {
+  D:{}, p:null,
+  S(c = evd.chain) { return this.D[c] || (this.D[c] = {hist:null, histAt:0, recent:null, recentAt:0, rtt:0.4, lat:[], err:""}); },
+  on() { return !!(evd.chain && evd.C().wait); },
+  async load(force) {   // base fees in wei; every value is far below 2^53
+    if (this.p) { try { await this.p; } catch {} }
+    const c = evd.chain, G = this.S(c), ok = () => { if (evd.chain !== c) throw new Error("The chain was changed."); }, hist = G.hist && Date.now() - G.histAt < EVG.ttl;
+    if (!force && hist && Date.now() - G.recentAt < EVG.nowMs) return;
+    const block = n => evd.rq("eth_getBlockByNumber", ["0x" + Math.max(0, Math.floor(n)).toString(16), false]);
+    const job = async () => {
+      const t0 = Date.now(), L = await evd.rq("eth_feeHistory", ["0x" + EVG.blocks.toString(16), "latest", []]); ok();
+      G.lat = [...G.lat, Math.min(5, Math.max(0.1, (Date.now() - t0) / 1000))].slice(-5); G.rtt = [...G.lat].sort((a, b) => a - b)[Math.floor((G.lat.length - 1) / 2)];
+      const R = (L.baseFeePerGas || []).map(Number); if (!R.length) throw new Error("no fee data"); G.recent = R; G.recentAt = Date.now();
+      if (hist) return;
+      const head = parseInt(L.oldestBlock, 16) + EVG.blocks - 10, back = 300000, [a, b] = await Promise.all([block(head), block(head - back)]); ok();
+      const bt = Math.max(0.02, (parseInt(a.timestamp, 16) - parseInt(b.timestamp, 16)) / back), step = 86400 / bt / EVG.marks, all = R.filter((_, i) => i % 10 === 0);
+      for (let i = 1; i < EVG.marks; i += 8) { const H = await Promise.all(Array.from({length:Math.min(8, EVG.marks - i)}, (_, k) => block(head - (i + k) * step).catch(() => null))); ok(); for (const h of H) if (h && h.baseFeePerGas) all.push(Number(h.baseFeePerGas)); }
+      G.hist = all.sort((x, y) => x - y); G.histAt = Date.now();
+    };
+    const p = this.p = job().then(() => { G.err = ""; }, e => { G.err = e.message; throw e; }).finally(() => { if (this.p === p) this.p = null; });
+    return p;
+  },
+  q(p) { const h = this.S().hist; return h[Math.floor(p * (h.length - 1))]; },
+  ready() { const G = this.S(); return !!(G.hist && G.recent); },
+  /* slider ends, in wei. The 0.1% of slack keeps the low end from queueing for nothing: the base fee wobbles that much every second */
+  ends() { const lo = Math.max(this.q(0.25), Math.ceil(this.q(0) * 1.001)), hi = Math.max(...this.S().recent.slice(-10)) * 2; return [lo, Math.max(hi, lo * 1.5)]; },
+  pos() { const v = evd.o.gasPos; return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : EVG.pos; },
+  typed() { const t = String(evd.o.gasMax || "").trim(); if (!t) return null; const v = Math.round(Number(t) * 1e9); return v > 0 && v < 1e15 ? v : NaN; },
+  cap() { const t = this.typed(); if (t !== null) return t; const [lo, hi] = this.ends(); return Math.ceil(lo * Math.pow(hi / lo, this.pos() / 100)); },
+  mean: a => a.reduce((x, y) => x + y, 0) / a.length,
+  /* what to expect: avg = price likely paid, f = share of the newest blocks under the limit, day = same for the last 24 h */
+  est() {
+    if (!this.ready()) return null; const cap = this.cap(); if (!(cap > 0)) return null;
+    const G = this.S(), ok = G.recent.filter(v => v <= cap), under = ok.length ? ok : G.hist.filter(v => v <= cap);
+    return {cap, avg:under.length ? this.mean(under) : cap, f:ok.length / G.recent.length, day:G.hist.filter(v => v <= cap).length / G.hist.length};
+  },
+  /* seconds to send: txs = transactions, each confirmed before the next one when batched */
+  secs(E, txs, batched) { const r = this.S().rtt, hold = (1 / E.f - 1) * (r + 0.3); return txs * (batched ? r * 5 + 0.5 + hold : Math.max(1 / EVD.sendMax, r) + 1 / EVD.rpcMax + hold); },
+  async fees() {
+    try { await this.load(true); } catch (e) { throw new Error(`Couldn't read ${evd.C().name}'s gas prices: ${e.message} Nothing was sent.`); }
+    const E = this.est(), R = this.S().recent; if (!E) throw new Error("The gas limit isn't a number. Type it in gwei, or clear it to use the slider.");
+    return {base:BigInt(R[R.length - 1]), prio:0n, maxFee:BigInt(E.cap), price:BigInt(Math.round(E.avg))};
+  },
+  gw(v) { v = Math.round(v); return evd.fmtU(v, 9, v < 1e8 ? 5 : 4); },
+  dur(s) { return s < 90 ? `${Math.max(1, Math.round(s))} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`; },
+  render(n) {
+    const box = $("evGasBox"); if (!box) return; box.style.display = this.on() ? "" : "none"; if (!this.on()) return;
+    const G = this.S(), busy = !!evd.busy, typed = this.typed(), R = $("evGasR"), I = $("evGasMax"), out = $("evGasOut"), now = $("evGasNow");
+    R.disabled = I.disabled = busy; if (document.activeElement !== I) I.value = evd.o.gasMax || "";
+    if (!this.ready()) { out.textContent = ""; now.innerHTML = G.err ? `<span class="amb">Couldn't read gas prices: ${esc(G.err)}</span>` : `Reading ${esc(evd.C().name)}'s gas prices…`; return; }
+    const [lo, hi] = this.ends(), E = this.est();
+    if (document.activeElement !== R || typed !== null) R.value = typed > 0 ? Math.round(Math.min(100, Math.max(0, Math.log(typed / lo) / Math.log(hi / lo) * 100))) : this.pos();
+    $("evGasLo").textContent = `Cheapest · ${this.gw(lo)} gwei`; $("evGasHi").textContent = `Fastest · ${this.gw(hi)} gwei`;
+    if (!E) { out.innerHTML = '<span class="amb">The limit isn\'t a number. Type it in gwei, or clear it to use the slider.</span>'; }
+    else {
+      const P = evd.plan, b = evd.batched(), txs = P ? P.txs : b ? Math.ceil(n / EVB.max) * (evd.tok ? 2 : 1) : n, save = 1 - E.avg / this.mean(G.recent);
+      R.setAttribute("aria-valuetext", `at most ${this.gw(E.cap)} gwei`);
+      out.innerHTML = `Pays at most <b class="mono">${this.gw(E.cap)} gwei</b>` + (E.f ? (txs ? `, done in about <b>${this.dur(this.secs(E, txs, b))}</b>` : "")
+        : E.day ? `. <span class="amb">Gas is above that now, so it waits. It was low enough in ${Math.max(1, Math.round(E.day * 100))}% of the last 24 hours.</span>` : `. <span class="amb">Gas wasn't seen this low in the last 24 hours: it may never send.</span>`)
+        + (E.day && save >= 0.01 ? ` · about <b class="up">${(save * 100).toFixed(0)}% cheaper</b> than sending right now` : "");
+    }
+    now.textContent = `Gas now: ${this.gw(G.recent[G.recent.length - 1])} gwei. Last 24 hours: ${this.gw(this.q(0))} to ${this.gw(this.q(1))}. You pay the going price, never more than the limit.`;
+  },
+  async tick(force) {
+    if (!this.on() || route.page !== "airdrop" || chainSel.get("airdrop") !== evd.chain || document.hidden || evd.busy) return;
+    try { await this.load(force); } catch {} if (!evd.busy) this.draw();
+  },
+  draw() { if (!this.on()) return; const A = evd.plan ? evd.plan.A : evd.calc(); this.render(A.rows.length || evd.parseList(evd.listText()).rows.length); },
+  async changed() {
+    evd.save(); const P = evd.plan; if (P && !evd.busy) { try { const F = await this.fees(); if (evd.plan === P && !evd.busy) { P.F = F; evd.price(P); evd.say(P.problems.map(esc).join("<br>"), P.problems.length ? "dn" : ""); } } catch { if (evd.plan === P) evd.plan = null; } }
+    evd.render();
+  },
+  wire() {
+    $("evGasR").oninput = e => { evd.o.gasPos = Number(e.target.value); evd.o.gasMax = ""; this.draw(); };
+    $("evGasR").onchange = () => this.changed();
+    $("evGasMax").oninput = e => { evd.o.gasMax = e.target.value.trim().replace(",", "."); this.draw(); };
+    $("evGasMax").onchange = () => this.changed();
+    setInterval(() => this.tick(), EVG.nowMs);
+  },
+};
+
+evd.wire(); evGas.wire();
 { const _ar = XRENDER.airdrop; XRENDER.airdrop = () => { if (_ar) _ar(); evd.sync(); }; }
 document.addEventListener("chainchange", e => { if (e.detail.page === "airdrop") evd.sync(); });
+
+/* ============================================================================
+ * EVM WALLET SCANNER (Airdrop page, EVM chains). Runs in this browser: coins come
+ * from pump.fun's callout feed, DexScreener or the user; trades come from the
+ * chain's own RPC (ERC-20 Transfer logs). No Cain server keeps or ranks wallets.
+ *   Trade:   in one transaction a wallet's coin balance changes against a
+ *            contract's (pool, curve) or a mint/burn. Plain transfers don't count.
+ *   Bundle:  3+ wallets bought in one transaction, 3+ wallets bought in the launch
+ *            moment (about 0.4 s, like a Solana slot; one block on Ethereum), or
+ *            3 to 40 wallets passed the coin to or from the same wallet.
+ *   Sniper:  bought right after launch and isn't in a bundle. Kept by default.
+ *   A launch the RPC no longer serves can't be checked; the page says how many.
+ * ========================================================================== */
+const EVS = {T:"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", Z:"0x" + "0".repeat(40), DEAD:"0x000000000000000000000000000000000000dead",
+  max:5000, coins:40, logs:1500, txs:400, batch:10, nonce:20000, group:3, hub:40,
+  /* cps = RPC calls per second (free endpoints count every call inside a batch), chunk = blocks per log request, moment = extra blocks in the launch moment, snipe = blocks after launch that count as sniping, look = blocks read after the mint, back/steps = how far back the mint is searched */
+  robinhood:{cps:18, chunk:500000, moment:3, snipe:100, look:6000, back:9900000, steps:14}, elysium:{cps:18, chunk:100000, moment:3, snipe:100, look:6000, back:1e9, steps:1}, ethereum:{cps:60, chunk:2000, moment:0, snipe:2, look:50, back:9000, steps:1}};
+/* Pure: Transfer logs of one coin -> transactions in chain order with each address's net change */
+function evsTxs(logs, coin) {
+  const M = new Map(), skip = coin.toLowerCase();
+  for (const l of logs) {
+    if (!l || l.removed || !Array.isArray(l.topics) || l.topics.length !== 3 || !/^0x[0-9a-f]{64}/i.test(l.data || "")) continue;
+    const from = "0x" + l.topics[1].slice(26).toLowerCase(), to = "0x" + l.topics[2].slice(26).toLowerCase(), v = BigInt(l.data.slice(0, 66));
+    let t = M.get(l.transactionHash); if (!t) M.set(l.transactionHash, t = {h:l.transactionHash, b:parseInt(l.blockNumber, 16), i:parseInt(l.transactionIndex, 16) || 0, d:new Map()});
+    if (v === 0n || from === to) continue;
+    if (from !== skip) t.d.set(from, (t.d.get(from) || 0n) - v); if (to !== skip) t.d.set(to, (t.d.get(to) || 0n) + v);
+  }
+  const out = [...M.values()]; for (const t of out) for (const [a, v] of t.d) if (v === 0n) t.d.delete(a);
+  return out.sort((a, b) => a.b - b.b || a.i - b.i);
+}
+/* Pure: what a transaction was. isC(address) = true for contracts, false for wallets, null when unknown */
+function evsKind(t, isC) {
+  const buy = [], sell = []; let cIn = false, cOut = false;
+  for (const [a, v] of t.d) {
+    const c = a === EVS.Z || a === EVS.DEAD ? true : isC(a); if (c === null) continue;
+    if (c) { if (v > 0n) cIn = true; else cOut = true; } else (v > 0n ? buy : sell).push([a, v]);
+  }
+  if (sell.length && cIn) return {sell:sell.map(x => x[0]), buy:[], pass:[]};   // wallets receiving coins during a sale are fee takers
+  if (buy.length && cOut) { const top = buy.reduce((m, x) => x[1] > m ? x[1] : m, 0n); return {buy:buy.filter(x => x[1] * 20n >= top).map(x => x[0]), sell:[], pass:[]}; }   // under 5% of the biggest buy: a fee cut
+  const pass = []; for (const s of sell) for (const b of buy) pass.push([s[0], b[0]]);
+  return {buy:[], sell:[], pass};
+}
+/* Pure: bundle wallets and snipers of one coin. launch = transactions from the mint on (null = not readable), recent = the scanned window */
+function evsJudge(launch, recent, isC, P) {
+  const bundle = new Set(), sniper = new Set(), near = new Map(), seen = new Set(), link = (a, b) => { let s = near.get(a); if (!s) near.set(a, s = new Set()); s.add(b); };
+  for (const t of [...(launch || []), ...recent]) {
+    if (seen.has(t.h)) continue; seen.add(t.h); const k = evsKind(t, isC);
+    if (new Set(k.buy).size >= EVS.group) k.buy.forEach(a => bundle.add(a));
+    for (const [a, b] of k.pass) { link(a, b); link(b, a); }
+  }
+  for (const [h, s] of near) if (s.size >= EVS.group && s.size <= EVS.hub) { bundle.add(h); s.forEach(a => bundle.add(a)); }
+  let first = null; const moment = new Set();
+  for (const t of launch || []) {
+    const k = evsKind(t, isC); if (!k.buy.length) continue; if (first === null) first = t.b;
+    if (t.b <= first + P.moment) k.buy.forEach(a => moment.add(a)); if (t.b <= first + P.snipe) k.buy.forEach(a => sniper.add(a));
+  }
+  if (moment.size >= EVS.group) moment.forEach(a => bundle.add(a));
+  bundle.forEach(a => sniper.delete(a));
+  return {bundle, sniper, first};
+}
+const evScan = {
+  o: Object.assign({target:500, since:60, filter:"nobundle", feed:true, dex:true, coins:""}, lsGet("pw.evm.scan") || {}),
+  WHY: {bundle:"bundles", sniper:"launch snipers", hf:"fast bots", dev:"coin creators", busy:"exchanges and very busy wallets", mine:"your wallets", unk:"couldn't be checked"},
+  on:false, gen:0, ctl:null, chain:null, res:new Map(), bad:new Map(), code:new Map(), busyW:new Map(), act:new Map(), free:0, codeOf:null, st:null, msg:"", cls:"",
+  save() { lsSet("pw.evm.scan", this.o); },
+  n(v, lo, hi, d) { v = Math.floor(+v); return v >= lo ? Math.min(hi, v) : d; },
+  target() { return this.n(this.o.target, 1, EVS.max, 500); },
+  /* ---------- RPC: the chain and URL are fixed when a scan starts, so switching chain can't mix data */
+  async post(body, S) {
+    for (let k = 0; ; k++) {
+      const at = Math.max(Date.now(), this.free); this.free = at + (Array.isArray(body) ? body.length : 1) * 1000 / EVS[this.chain].cps;
+      if (at > Date.now()) await sleep(at - Date.now()); if (S.aborted) throw new Error("stopped");
+      const c = new AbortController(), off = () => c.abort(), tm = setTimeout(off, 20000); S.addEventListener("abort", off);
+      try {
+        const r = await fetch(this.url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:c.signal});
+        if (r.ok) return await r.json();
+        const j = await r.json().catch(() => null); if (r.status !== 429 && j && !Array.isArray(j) && j.error) return j;   // some nodes send RPC errors with HTTP 400
+        throw Object.assign(new Error("The RPC answered HTTP " + r.status), {again:r.status === 429 || r.status >= 500});
+      } catch (e) {
+        if (S.aborted) throw new Error("stopped");
+        if (k >= 4 || e.again === false) throw e.name === "AbortError" ? new Error("The RPC didn't answer in time") : e;
+      } finally { clearTimeout(tm); S.removeEventListener("abort", off); }
+      await sleep(700 * (k + 1));
+    }
+  },
+  limited: m => /too many requests|rate.?limit|capacity|throttl/i.test(m || ""),
+  async one(method, params, S) {
+    for (let k = 0; ; k++) {
+      const j = await this.post({jsonrpc:"2.0", id:1, method, params}, S); if (j && !j.error) return j.result;
+      const m = j?.error?.message || method + " failed"; if (k < 5 && this.limited(m)) { await sleep(800 * (k + 1)); continue; }
+      throw Object.assign(new Error(m), {rpc:true});
+    }
+  },
+  async many(calls, S, step) {   // batched; an item that keeps failing stays undefined
+    const out = new Array(calls.length);
+    for (let at = 0; at < calls.length; at += EVS.batch) {
+      if (step) step(at, calls.length);
+      let todo = calls.slice(at, at + EVS.batch).map((c, i) => [at + i, c]);
+      for (let k = 0; todo.length && k < 6; k++) {
+        if (k) await sleep(600 * k);
+        const j = await this.post(todo.map(([id, c]) => ({jsonrpc:"2.0", id, method:c[0], params:c[1]})), S);
+        if (!Array.isArray(j)) { if (this.limited(j?.error?.message)) continue; for (const [id, c] of todo) out[id] = await this.one(c[0], c[1], S).catch(e => { if (S.aborted) throw e; }); todo = []; break; }   // no batch support
+        for (const x of j) if (x && !x.error && x.result !== undefined && x.id >= at && x.id < at + EVS.batch) out[x.id] = x.result;
+        todo = todo.filter(([id]) => out[id] === undefined);
+      }
+    }
+    return out;
+  },
+  hx: n => "0x" + Math.max(0, n).toString(16),
+  async logs(coin, from, to, S, topics = [EVS.T]) {   // halves the range when the node says it's too much
+    try { return await this.one("eth_getLogs", [{address:coin, topics, fromBlock:this.hx(from), toBlock:this.hx(to)}], S) || []; }
+    catch (e) {
+      if (!e.rpc || to <= from || /archive|not available|pruned|token/i.test(e.message) || !/limit|range|span|exceed|too (many|large)|more than|narrow/i.test(e.message)) throw e;
+      const mid = Math.floor((from + to) / 2), b = await this.logs(coin, mid + 1, to, S, topics); return (await this.logs(coin, from, mid, S, topics)).concat(b);
+    }
+  },
+  async recent(coin, S) {   // newest first, until the window or the log cap is reached
+    const P = EVS[this.chain]; let out = [], to = this.head;
+    while (to >= this.from && out.length < EVS.logs) { const f = Math.max(this.from, to - P.chunk + 1); out = (await this.logs(coin, f, to, S)).concat(out); to = f - 1; }
+    return evsTxs(out, coin).slice(-EVS.txs);
+  },
+  async launch(coin, S) {   // {txs, dev}; txs null = the launch can't be read
+    const P = EVS[this.chain]; let m = null;
+    try {
+      for (let i = 0, to = this.head; i < P.steps && to >= 0 && !m; i++) { const f = Math.max(0, to - P.back + 1), L = await this.logs(coin, f, to, S, [EVS.T, "0x" + "0".repeat(64)]); if (L.length) m = L[0]; to = f - 1; }
+      if (!m) return {txs:null, dev:""};
+      const b = parseInt(m.blockNumber, 16), tx = await this.one("eth_getTransactionByHash", [m.transactionHash], S).catch(() => null);
+      /* Ethereum's free RPC only reaches back about a day, so there the mint found may just be the newest one: trust it only if the coin had no transfers before it */
+      if (this.chain === "ethereum" && (await this.logs(coin, Math.max(0, this.head - P.back), b - 1, S)).length) return {txs:null, dev:""};
+      return {txs:evsTxs(await this.logs(coin, b, Math.min(this.head, b + P.look), S), coin), dev:String(tx?.from || "").toLowerCase()};
+    } catch (e) { if (S.aborted) throw e; return {txs:null, dev:""}; }
+  },
+  isC: a => { const v = evScan.code.get(a); return v === undefined ? null : v; },
+  async learn(txs, S) {   // contract or wallet? An EIP-7702 wallet has code starting 0xef0100 and is still a wallet
+    const A = [...new Set(txs.flatMap(t => [...t.d.keys()]))].filter(a => a !== EVS.Z && a !== EVS.DEAD && !this.code.has(a));
+    const R = await this.many(A.map(a => ["eth_getCode", [a, "latest"]]), S, (i, n) => { if (n > 30) { this.sub = `checking ${i} of ${n} addresses`; this.render(); } }); this.sub = "";
+    A.forEach((a, i) => { if (typeof R[i] === "string") this.code.set(a, !(R[i] === "0x" || /^0xef0100/i.test(R[i]))); });
+  },
+  /* ---------- coins */
+  async coins(S) {
+    const out = new Map(), err = [], add = (a, sym, src) => { a = String(a || ""); if (evd.E.addrOk(a) && !out.has(a.toLowerCase())) out.set(a.toLowerCase(), {a:a.toLowerCase(), sym:String(sym || "").slice(0, 20), src}); };
+    for (const a of String(this.o.coins).split(/[\s,;]+/)) if (a) add(a, "", "you");
+    if (this.o.feed) try {
+      for (let p = 0, tok = ""; p < 4 && !S.aborted; p++) {
+        const j = await cspot.api(`/home-feed/new?chain=${this.chain}${tok ? "&pageToken=" + encodeURIComponent(tok) : ""}`);
+        for (const c of Array.isArray(j?.coins) ? j.coins : []) if (String(c?.chain).toLowerCase() === this.chain) add(c.coinMint, c.symbol, "pump.fun");
+        tok = typeof j?.nextPageToken === "string" ? j.nextPageToken : ""; if (!tok) break;
+      }
+    } catch (e) { err.push("pump.fun: " + adScan.errText(e)); }
+    if (this.o.dex) for (const p of ["token-boosts/latest/v1", "token-profiles/latest/v1"]) try {
+      const j = await cspot.get("https://api.dexscreener.com/" + p); for (const c of Array.isArray(j) ? j : []) if (c?.chainId === this.chain) add(c.tokenAddress, "", "DexScreener");
+    } catch (e) { err.push("DexScreener: " + adScan.errText(e)); break; }
+    if (S.aborted) throw new Error("stopped");
+    this.st.err = err; return [...out.values()].slice(0, EVS.coins);
+  },
+  own() { const s = new Set(evd.wallets.map(w => w.address.toLowerCase())); try { const a = localStorage.getItem("cain_address"); if (a) s.add(a.toLowerCase()); } catch {} return s; },
+  drop(a, why) { if (!this.bad.has(a)) this.bad.set(a, why); this.res.delete(a); },
+  async coin(c, S) {
+    const P = EVS[this.chain], F = this.o.filter, txs = await this.recent(c.a, S); if (!txs.length) return;
+    let L = {txs:null, dev:""};
+    if (F !== "off") {
+      L = await this.launch(c.a, S);
+      if (L.txs) {   // find the first buy, then learn only the addresses around it
+        let first = null;
+        for (let i = 0; i < L.txs.length && i < 200 && first === null; i += 40) { const part = L.txs.slice(i, i + 40); await this.learn(part, S); const t = part.find(x => evsKind(x, this.isC).buy.length); if (t) first = t.b; }
+        if (first === null) L.txs = null; else { L.txs = L.txs.filter(t => t.b <= first + P.snipe); await this.learn(L.txs, S); }
+      }
+      if (L.txs) this.st.launch++; else this.st.noLaunch++;
+    }
+    await this.learn(txs, S);
+    const J = F === "off" ? null : evsJudge(L.txs, txs, this.isC, P), T = new Map();
+    if (J) { if (L.dev) this.drop(L.dev, "dev"); J.bundle.forEach(a => this.drop(a, "bundle")); if (F === "strict") J.sniper.forEach(a => this.drop(a, "sniper")); }
+    for (const t of txs) {
+      const k = evsKind(t, this.isC), ts = this.headT - (this.head - t.b) * this.bt;
+      for (const a of new Set([...k.buy, ...k.sell])) {
+        let w = T.get(a); if (!w) T.set(a, w = {n:0, last:0}); w.n++; w.last = Math.max(w.last, ts);
+        if (F === "off") continue;
+        const key = a + Math.floor(ts / 60000); let m = this.act.get(key); if (!m) this.act.set(key, m = {n:0, c:new Set()}); m.n++; m.c.add(c.a);
+        if (m.n > AD_HF_TRADES_MIN || m.c.size > AD_HF_COINS_MIN) this.drop(a, "hf");
+      }
+    }
+    const own = this.own(), all = [...T.keys()].filter(a => { if (own.has(a)) { this.drop(a, "mine"); return false; } return !this.bad.has(a); }).sort((a, b) => T.get(b).last - T.get(a).last);
+    for (let i = 0; i < all.length; i += EVS.batch) {
+      const part = all.slice(i, i + EVS.batch).filter(a => this.res.has(a) || this.res.size < this.target()); if (!part.length) break;
+      if (F !== "off") {
+        const need = part.filter(a => !this.busyW.has(a)), R = await this.many(need.map(a => ["eth_getTransactionCount", [a, "latest"]]), S);
+        need.forEach((a, j) => { if (typeof R[j] === "string") this.busyW.set(a, parseInt(R[j], 16) > EVS.nonce); });
+      }
+      for (const a of part) {
+        if (F !== "off") { const b = this.busyW.get(a); if (b === undefined) { this.drop(a, "unk"); continue; } if (b) { this.drop(a, "busy"); continue; } }
+        const w = T.get(a); let r = this.res.get(a);
+        if (!r) { if (this.res.size >= this.target()) continue; this.res.set(a, r = {a:evd.E.checksum(a), n:0, last:0, coins:new Map(), sniper:false}); }
+        r.n += w.n; r.last = Math.max(r.last, w.last); r.coins.set(c.a, c.sym || fmt.short(c.a)); if (J?.sniper.has(a)) r.sniper = true;
+      }
+      this.render();
+    }
+  },
+  async start() {
+    if (this.on) return this.stop();
+    this.read(); const g = ++this.gen, S = (this.ctl = new AbortController()).signal, alive = () => g === this.gen;
+    this.on = true; this.chain = evd.chain; this.url = evd.rpcUrl(); this.msg = "Connecting…"; this.cls = "";
+    for (const m of [this.res, this.bad, this.busyW, this.act]) m.clear(); this.sub = ""; if (this.codeOf !== this.chain) { this.code.clear(); this.codeOf = this.chain; }
+    this.st = {i:0, n:0, launch:0, noLaunch:0, fail:0, err:[]}; this.render();
+    try {
+      await evd.load(); const C = EVM_CHAINS[this.chain], id = parseInt(await this.one("eth_chainId", [], S), 16);
+      if (id !== C.id) throw new Error(`The RPC URL is for chain ${id}, not ${C.name}.`);
+      const h = await this.one("eth_getBlockByNumber", ["latest", false], S); this.head = parseInt(h.number, 16); this.headT = parseInt(h.timestamp, 16) * 1000;
+      const p = await this.one("eth_getBlockByNumber", [this.hx(this.head - 1000), false], S); this.bt = Math.max(20, (this.headT - parseInt(p.timestamp, 16) * 1000) / 1000);
+      this.from = Math.max(0, this.head - Math.ceil(this.n(this.o.since, 1, 1440, 60) * 60000 / this.bt));
+      this.msg = "Picking coins…"; this.render(); const L = await this.coins(S); this.st.n = L.length;
+      if (!L.length) throw new Error("No coins to scan. " + (this.st.err.join("; ") || "Turn on a source, or paste a coin address."));
+      let why = "";
+      for (const c of L) {
+        if (!alive() || this.res.size >= this.target()) break; this.st.i++; this.msg = `Reading ${c.sym || fmt.short(c.a)}…`; this.render();
+        try { await this.coin(c, S); } catch (e) { if (S.aborted) throw e; this.st.fail++; why = e.message; }
+      }
+      if (alive()) { const all = this.st.fail && this.st.fail === this.st.i; this.msg = all ? "Couldn't read any coin: " + why : `Done: ${this.res.size.toLocaleString()} wallets.` + (this.res.size < this.target() ? " Every coin was read; a longer time window finds more." : ""); this.cls = all ? "dn" : "up"; }
+    } catch (e) { if (alive()) { this.msg = e.message; this.cls = "dn"; } }
+    finally { if (alive()) { this.on = false; this.render(); } }
+  },
+  stop(msg = "Stopped.") { if (!this.on) return; this.gen++; this.ctl?.abort(); this.on = false; this.msg = msg; this.cls = ""; this.render(); },
+  rows() { return [...this.res.values()].sort((a, b) => b.last - a.last); },
+  add() {
+    const have = new Set(evd.parseList(evd.listText()).rows.map(r => r.a.toLowerCase())), N = this.rows().filter(r => !have.has(r.a.toLowerCase())), cur = evd.listText().trim();
+    if (N.length) { $("evList").value = (cur ? cur + "\n" : "") + N.map(r => r.a).join("\n"); evd.listChanged(); }
+    this.msg = `${N.length.toLocaleString()} added to Recipients${this.res.size > N.length ? `, ${(this.res.size - N.length).toLocaleString()} were already there` : ""}.`; this.cls = "up"; this.render();
+  },
+  csv() { const q = s => `"${String(s).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;   // coin names are untrusted: no spreadsheet formulas
+    wlab.download(`evm-wallets-${this.chain}-${wlab.stamp()}.csv`, "address,trades,last_trade,sniper,coins\n" + this.rows().map(r => [r.a, r.n, new Date(r.last).toISOString(), r.sniper ? "yes" : "no", q([...r.coins.values()].join(" "))].join(",")).join("\n"), "text/csv"); },
+  read() { this.o.target = this.n($("esTarget").value, 1, EVS.max, 500); this.o.since = this.n($("esSince").value, 1, 1440, 60); this.o.feed = $("esFeed").checked; this.o.dex = $("esDex").checked; this.o.coins = $("esCoins").value.trim(); this.save(); },
+  render() {
+    if (!$("esCard") || !evd.chain) return; const here = this.chain === evd.chain, st = here ? this.st : null, n = here ? this.res.size : 0;
+    for (const [id, k] of [["esTarget", "target"], ["esSince", "since"], ["esCoins", "coins"]]) if (document.activeElement !== $(id)) $(id).value = this.o[k];
+    $("esFeed").checked = !!this.o.feed; $("esDex").checked = !!this.o.dex;
+    ["esTarget", "esSince", "esCoins", "esFeed", "esDex"].forEach(i => $(i).disabled = this.on); $("esFilter").querySelectorAll("button").forEach(b => { b.classList.toggle("active", b.dataset.f === this.o.filter); b.disabled = this.on; });
+    $("esGo").textContent = this.on ? "Stop" : "Scan"; $("esGo").classList.toggle("primary", !this.on);
+    $("esFilterNote").textContent = {nobundle:"Leaves out launch bundles, fast bots, coin creators, exchanges and very busy wallets, contracts and your own wallets. Launch snipers are kept and marked.", strict:"Same as the first option, and leaves out launch snipers too.", off:"Keeps every trading wallet except contracts and your own wallets, bundles included."}[this.o.filter] + ` Reads up to the newest ${EVS.txs} transactions per coin.`;
+    const why = {}; if (here) for (const w of this.bad.values()) why[w] = (why[w] || 0) + 1;
+    $("esProg").innerHTML = !st ? "" : `<div class="ad-bar"><i style="width:${Math.min(100, n / this.target() * 100).toFixed(1)}%"></i></div><div class="ad-kpis"><span><b>${n.toLocaleString()}</b>wallets</span><span><b>${st.i}/${st.n}</b>coins read</span><span><b>${[...this.res.values()].filter(r => r.sniper).length}</b>snipers</span><span><b>${(why.bundle || 0).toLocaleString()}</b>bundle wallets left out</span></div>`
+      + `<div class="ad-line ${this.cls}">${esc(this.msg)}${this.on && this.sub ? " " + this.sub : ""}</div>` + (Object.keys(why).length ? `<div class="ad-line">Left out: ${Object.entries(why).map(([k, v]) => `<b>${v.toLocaleString()}</b> ${this.WHY[k]}`).join(", ")}</div>` : "")
+      + (st.noLaunch ? `<div class="ad-line amb">${st.noLaunch} of ${st.launch + st.noLaunch} coins: the launch couldn't be read from this RPC, so launch bundles and snipers there weren't checked.</div>` : "")
+      + (st.fail ? `<div class="ad-line amb">${st.fail} coin${st.fail === 1 ? "" : "s"} couldn't be read and were skipped.</div>` : "") + (st.err.length ? `<div class="ad-line amb">${esc(st.err.join("; "))}</div>` : "");
+    $("esAdd").disabled = $("esCsv").disabled = !n || this.on; $("esClear").disabled = !st || this.on;
+    const X = EVM_CHAINS[evd.chain], R = here ? this.rows() : [];
+    $("esList").innerHTML = !n ? "" : xui.table(["Wallet", "Coins", "Trades", "Last trade", ""], R.slice(0, 200).map(r => `<tr><td class="mono"><a href="${X.exp}/address/${r.a}" target="_blank" rel="noopener">${fmt.short(r.a)} ↗</a></td><td>${esc([...r.coins.values()].slice(0, 4).join(", "))}${r.coins.size > 4 ? ` +${r.coins.size - 4}` : ""}</td><td class="mono">${r.n}</td><td class="mono">${fmt.age(Math.max(0, Date.now() - r.last) / 1000)} ago</td><td>${r.sniper ? '<span class="tag y">sniper</span>' : ""}</td></tr>`), "") + (n > 200 ? `<div class="empty">Newest 200 of ${n.toLocaleString()} shown; Add and CSV use all of them.</div>` : "");
+  },
+  wire() {
+    $("esGo").onclick = () => this.start(); $("esAdd").onclick = () => this.add(); $("esCsv").onclick = () => this.csv();
+    $("esClear").onclick = () => { this.res.clear(); this.bad.clear(); this.st = null; this.render(); };
+    $("esFilter").onclick = e => { const b = e.target.closest("button"); if (!b || this.on) return; this.read(); this.o.filter = b.dataset.f; this.save(); this.render(); };
+    ["esTarget", "esSince", "esCoins", "esFeed", "esDex"].forEach(i => $(i).onchange = () => { this.read(); this.render(); });
+  },
+};
+evScan.wire();
+{ const _r = XRENDER.airdrop; XRENDER.airdrop = () => { _r(); evScan.render(); }; }
+document.addEventListener("chainchange", e => { if (e.detail.page !== "airdrop") return; if (evScan.on && evScan.chain !== evd.chain || !EVM_CHAINS[chainSel.get("airdrop")]) evScan.stop("Stopped: the chain was changed."); evScan.render(); });
+
+/* ============================================================================
+ * WRITE A CALLOUT (Callouts page). pump.fun has no public way to post a callout
+ * from another site and refuses other clients, so Cain writes the text, copies
+ * it and opens the coin on pump.fun, where the user's own login posts it. Cain
+ * never asks for, stores or forwards a pump.fun login. The posted callout is then
+ * found in the public feed and tracked (views, likes, multiple) in this browser.
+ * ========================================================================== */
+const CP_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, CP_WAIT = 15 * 60000;
+const cpost = {
+  o: Object.assign({coin:"", text:"", user:""}, lsGet("pw.cpost.o") || {}), busy:false, next:0, swept:0,
+  L: (Array.isArray(lsGet("pw.cpost.list")) ? lsGet("pw.cpost.list") : []).filter(e => e && typeof e === "object" && isNum(e.at)).slice(0, 100),
+  save() { lsSet("pw.cpost.o", this.o); }, saveL() { lsSet("pw.cpost.list", this.L = this.L.slice(0, 100)); },
+  say(t, cls = "") { const n = $("cpNote"); n.textContent = t; n.className = "trmsg " + cls; n.style.display = t ? "" : "none"; },
+  evm: a => /^0x[0-9a-fA-F]{40}$/.test(a), ok(a) { return this.evm(a) || isAddr(a); },
+  same: (a, b) => cpost.evm(a) ? a.toLowerCase() === String(b).toLowerCase() : a === b,
+  norm: s => String(s || "").replace(/\s+/g, " ").trim(), me() { return this.o.user.trim().replace(/^@/, "").toLowerCase(); },
+  fill(mint) { this.o.coin = mint; this.save(); this.render(); $("cpCard").scrollIntoView({behavior:"smooth", block:"center"}); $("cpText").focus({preventScroll:true}); },
+  go() {
+    const a = this.o.coin.trim(), text = this.o.text.trim();
+    if (!this.ok(a)) { this.say("Enter a valid coin address first.", "amb"); return $("cpCoin").focus(); }
+    if (!text) { this.say("Write the callout text first.", "amb"); return $("cpText").focus(); }
+    const t = $("cpText"); t.focus(); t.select(); let copied = false; try { copied = document.execCommand("copy"); } catch {}   // synchronous, so it finishes before the new tab takes focus
+    window.open("https://pump.fun/coin/" + encodeURIComponent(a), "_blank", "noopener");
+    this.L = this.L.filter(e => e.id || !this.same(a, e.mint)); this.L.unshift({at:Date.now(), mint:a, text, id:""}); this.saveL(); this.next = Date.now() + 15000; this.swept = 0;
+    this.say((copied ? "Text copied. " : "Couldn't copy the text: copy it from the box. ") + "On the pump.fun tab, start a callout, paste and post. Cain looks for it in the feed for 15 minutes.", copied ? "up" : "amb"); this.render();
+  },
+  take(e, x) { Object.assign(e, {id:x.id, ts:x.ts, sym:x.sym, text:x.thesis || e.text, views:x.views, callMcap:x.callMcap, mcap:x.mcap}); },
+  match(x) {   // x = a parsed feed row
+    if (this.L.some(e => e.id === x.id)) return false;
+    const mine = !!this.me() && x.user.toLowerCase() === this.me();
+    const w = this.L.find(e => !e.id && this.same(e.mint, x.mint) && x.ts >= e.at - 60000 && (this.me() ? mine : this.norm(e.text) === this.norm(x.thesis)));
+    if (w) this.take(w, x); else if (mine) { const e = {at:x.ts, mint:x.mint}; this.take(e, x); this.L.unshift(e); } else return false;
+    return true;
+  },
+  async stats(e) {
+    const j = await cspot.api("/callout/" + encodeURIComponent(e.id)), c = j?.callout; if (!c || typeof c !== "object") throw new Error("not found"); const N = v => cspot.num(v);
+    Object.assign(e, {mint:cspot.str(c.coinMint, 80) || e.mint, text:cspot.str(c.thesis, 400) || e.text, ts:cspot.ms(c.createdAt) || e.ts, views:N(c.viewCount) ?? 0, likes:N(c.likes), mult:N(c.multiple), best:N(c.maxMultiplier), read:Date.now()});
+  },
+  async track() {
+    const id = ($("cpLink").value.match(CP_ID) || [])[0]; if (!id) return this.say("That isn't a callout link or ID.", "amb");
+    if (this.L.some(e => e.id === id.toLowerCase())) return this.say("That callout is already tracked.", "amb");
+    const e = {at:Date.now(), id:id.toLowerCase(), mint:"", text:""};
+    try { await this.stats(e); this.L.unshift(e); this.saveL(); $("cpLink").value = ""; this.say("Tracking it.", "up"); } catch (err) { this.say("Couldn't read that callout: " + adScan.errText(err), "dn"); } this.render();
+  },
+  async tick(force) {
+    let hit = false; for (const r of cspot.recs.values()) if (this.match(r)) hit = true;   // free: callouts the spotter already read
+    const now = Date.now(), wait = this.L.filter(e => !e.id && now - e.at < CP_WAIT), old = this.L.filter(e => e.id).slice(0, 10).filter(e => force || now - (e.read || 0) > 120000);
+    if (hit) { this.saveL(); this.render(); }
+    if (this.busy || !force && (now < this.next || !(wait.length || route.page === "callouts" && old.length))) return;
+    this.busy = true; this.next = now + 20000;
+    try {
+      const since = Math.max(this.swept, Math.min(...wait.map(e => e.at)) - 60000), sol = wait.every(e => !this.evm(e.mint)) ? "chain=solana" : "";   // the feed moves about 2 callouts a second: read back to the last finished check
+      if (wait.length) for (let p = 0, tok = ""; p < 20; p++) {
+        const j = await cspot.api("/home-feed/new?" + [sol, tok ? "pageToken=" + encodeURIComponent(tok) : ""].filter(Boolean).join("&")); let oldest = Infinity;
+        for (const c of Array.isArray(j?.coins) ? j.coins : []) { const x = cspot.parse(c); if (x) { this.match(x); oldest = Math.min(oldest, x.ts); } }
+        tok = typeof j?.nextPageToken === "string" ? j.nextPageToken : ""; if (!tok || oldest < since || !this.L.some(e => !e.id && now - e.at < CP_WAIT)) { this.swept = now - 15000; break; }
+      }
+      for (const e of old) { e.read = Date.now(); try { await this.stats(e); } catch (err) { if (err?.status === 429) throw err; } }
+      if (force) this.say("");
+    } catch (err) { this.next = Date.now() + 60000; if (force) this.say("Couldn't refresh: " + adScan.errText(err), "dn"); }
+    finally { this.busy = false; this.saveL(); this.render(); }
+  },
+  render() {
+    if (route.page !== "callouts") return; for (const [id, k] of [["cpCoin", "coin"], ["cpUser", "user"], ["cpText", "text"]]) if (document.activeElement !== $(id) && $(id).value !== this.o[k]) $(id).value = this.o[k];
+    $("cpInfo").textContent = this.o.coin && !this.ok(this.o.coin.trim()) ? "That isn't a coin address." : this.o.text ? "Draft saved in this browser" : "";
+    const now = Date.now(), x = v => isNum(v) ? v.toFixed(2) + "x" : "?";
+    $("cpList").innerHTML = !this.L.length ? "" : xui.table(["Coin", "My callout", "Status", "Views", "Likes", "Now / best", ""], this.L.map((e, i) => `<tr><td>${esc(e.sym || fmt.short(e.mint || "?"))}</td><td class="coth" title="${esc(e.text || "")}">${esc(cspot.trunc(e.text, 110))}</td><td>${e.id ? `<span class="tag ok">live</span> <span class="sub">${isNum(e.ts) ? fmt.age((now - e.ts) / 1000) + " ago" : ""}</span>` : now - e.at < CP_WAIT ? '<span class="tag g">looking for it…</span>' : '<span class="tag no">not found</span>'}</td><td class="mono">${e.id ? cspot.n0(e.views) : ""}</td><td class="mono">${e.id ? cspot.n0(e.likes) : ""}</td><td class="mono">${e.id ? x(e.mult) + " / " + x(e.best) : ""}</td><td><a class="btn xs" href="https://pump.fun/coin/${esc(encodeURIComponent(e.mint))}" target="_blank" rel="noopener">pump.fun ↗</a> <button class="btn xs" data-cprm="${i}">Remove</button></td></tr>`), "");
+  },
+  wire() {
+    for (const [id, k] of [["cpCoin", "coin"], ["cpUser", "user"], ["cpText", "text"]]) $(id).oninput = e => { this.o[k] = e.target.value; this.save(); this.render(); };
+    $("cpGo").onclick = () => this.go(); $("cpTrack").onclick = () => this.track(); $("cpRefresh").onclick = () => this.tick(true);
+    $("cpList").onclick = e => { const b = e.target.closest("[data-cprm]"); if (b) { this.L.splice(+b.dataset.cprm, 1); this.saveL(); this.render(); } };
+    $("p-callouts").addEventListener("click", e => { const b = e.target.closest("[data-cocall]"); if (b) { e.preventDefault(); e.stopPropagation(); this.fill(b.dataset.cocall); } }, true);
+  },
+};
+cpost.wire();
+{ const _a = cspot.acts; cspot.acts = function (e) { return _a.call(this, e) + (cpost.ok(e.mint) ? ` <button class="btn xs" data-cocall="${esc(e.mint)}">Call out</button>` : ""); }; }
+{ const _r = XRENDER.callouts; XRENDER.callouts = () => { _r(); cpost.render(); }; }
+setInterval(() => cpost.tick(), 5000);
 
 const qxFit = {
   GRIDS: ".grid2,.split,.mv3,.angrid,.ancol,.trgrid,.hero,.heroBox,.kgrid,.tgrid,.lngrid,.lnbody",
@@ -7741,6 +8459,11 @@ document.addEventListener("click", e => { const r = e.target.closest("#pnlPos tr
 $("saveMine").onclick = () => { const v = $("creatorInput").value.trim(); if (isAddr(v)) { lsSet("pw.mine", v); crt.render(); $("saveMine").textContent = "★ Saved"; } };
 
 $("connectBtn").onclick = () => conn.want ? conn.stop() : conn.start();
+$("pulseSeg").onclick = e => {
+  const b = e.target.closest("[data-m]"); if (!b) return;
+  pulse.min = +b.dataset.m; $("pulseSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); pulse.render(true);
+};
+{ let src = conn.src; $("srcSeg").addEventListener("click", () => setTimeout(() => { if (conn.src !== src) { src = conn.src; pulse.b.clear(); pulse.first = 0; pulse.render(true); } }, 0)); }
 $("srcSeg").onclick = e => {
   const b = e.target.closest("button"); if (!b || b.dataset.src === conn.src) return;
   const was = conn.want; if (was) conn.stop();
@@ -7883,7 +8606,7 @@ $("globalSearch").onsubmit = e => {
   const wallet = !v.endsWith("pump") && (route.page === "creator" || route.page === "pnl");
   location.hash = (wallet ? (route.page === "pnl" ? "#/pnl/" : "#/creator/") : "#/token/") + v; $("globalInput").value = ""; $("globalInput").blur();
 };
-document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("globalInput").focus(); } });
+document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); qxFind(); } });
 mkt.init();
 tabLock.init();
 loadSolUsd(); setInterval(loadSolUsd, 120000);
@@ -7893,6 +8616,7 @@ setInterval(() => evict(Date.now() / 1000), 10000);
 let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { if (route.page === "token") tok.renderCharts(); if (route.page === "creator") crt.render(); }, 200); });
 go();
 </script>
+<script src="/js/elysium-scan.js"></script>
 <script src="/js/visit-beacon.js" defer></script>
 </body>
 </html>

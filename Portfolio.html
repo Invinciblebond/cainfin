@@ -532,6 +532,9 @@
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 
 <body class="cx cx-app h-full font-sans overflow-hidden">
@@ -544,86 +547,62 @@
 
 <!-- Main Content -->
 <main class="flex-1 flex flex-col h-full overflow-y-auto">
+<div class="dz workspace" id="portfolio-page">
 
-<!-- TOP NAV -->
-<nav class="top-nav">
-  <a class="brand" href="/" target="_self">
-    <div class="brand-icon"><div></div></div>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div><div id="cain-wallet-root"></div></div>
+
+  <div class="page-head">
     <div>
-      <div class="brand-name">Cain Finance</div>
-      <div class="brand-sub">Positions</div>
+      <h1 class="page-title">My <em>positions</em></h1>
+      <p class="page-sub">All open liquidity positions across Byreal CLMM pools.</p>
     </div>
-  </a>
-  <div style="position:relative;">
-    <div id="cain-wallet-root"></div>
-  </div>
-</nav>
-
-<!-- MAIN -->
-<div class="page">
-
-  <div class="page-header">
-    <h1 class="page-title">My Positions</h1>
-    <p class="page-sub">All open liquidity positions across Byreal CLMM pools</p>
-  </div>
-
-  <!-- CONNECT WALL -->
-  <div id="connect-wall">
-    <div style="font-size:36px;margin-bottom:16px;">🔒</div>
-    <h2>Connect your wallet</h2>
-    <p>Connect to view and manage your open liquidity positions.</p>
-    <button class="connect-big-btn" id="connect-cta">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 010-4h14v4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><path d="M3 5v14a2 2 0 002 2h16v-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><path d="M18 12h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-      Connect Wallet
-    </button>
-  </div>
-
-  <!-- LOADING -->
-  <div id="loading-state" style="display:none;">
-    <div class="spinner"></div>
-    Loading positions…
-  </div>
-
-  <!-- EMPTY -->
-  <div id="empty-state" style="display:none;">
-    <div style="font-size:32px;margin-bottom:12px;">📭</div>
-    No open positions found across any pool.
-    <div style="margin-top:8px;font-size:11px;color:#444;">Try depositing on one of the vault pages first.</div>
-  </div>
-
-  <!-- SUMMARY BAR (shown when positions exist) -->
-  <div class="summary-bar" id="summary-bar" style="display:none;">
-    <div class="summary-item">
-      <div class="summary-label">Total Pooled</div>
-      <div class="summary-val" id="sum-tvl">-</div>
-    </div>
-    <div class="summary-item">
-      <div class="summary-label">Total PnL</div>
-      <div class="summary-val" id="sum-pnl">-</div>
-    </div>
-    <div class="summary-item">
-      <div class="summary-label">Uncollected Fees</div>
-      <div class="summary-val green" id="sum-fees">-</div>
-    </div>
-    <div class="summary-item" style="margin-left:auto;">
-      <div class="summary-label">Positions</div>
-      <div class="summary-val" id="sum-count">-</div>
+    <div class="row refresh-row" id="refresh-row" style="display:none;">
+      <span class="muted small info-tip" title="Recently opened positions can take a moment to appear - hit Refresh if yours isn't showing yet.">New position missing? Refresh</span>
+      <button class="pill refresh-btn" id="refresh-btn">↻ Refresh</button>
     </div>
   </div>
 
-  <!-- REFRESH -->
-  <div class="refresh-row" id="refresh-row" style="display:none;">
-    <span class="info-tip" title="Recently opened positions can take a moment to appear - hit Refresh if yours isn't showing yet.">ⓘ</span>
-    <button class="refresh-btn" id="refresh-btn">
-      <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-      Refresh
-    </button>
-  </div>
+  <!-- Disconnected state -->
+  <section class="card" id="connect-wall">
+    <div class="empty" style="padding:56px 16px">
+      <div class="card-title">Connect your wallet</div>
+      <p class="card-desc" style="margin:6px 0 18px">Connect to view and manage your open liquidity positions.</p>
+      <button class="btn btn-primary" id="connect-cta">Connect wallet</button>
+    </div>
+  </section>
 
-  <!-- POSITIONS LIST -->
-  <div id="positions-container"></div>
+  <!-- Loading -->
+  <section class="card" id="loading-state" style="display:none;">
+    <div class="empty"><span class="spinner"></span>Loading positions…</div>
+  </section>
 
-</div><!-- /page -->
+  <!-- Empty -->
+  <section class="card" id="empty-state" style="display:none;">
+    <div class="empty" style="padding:48px 16px">
+      <div class="card-title">No open positions</div>
+      <p class="card-desc" style="margin-top:6px">No open positions found across any pool. Try depositing on one of the vault pages first.</p>
+    </div>
+  </section>
+
+  <!-- Totals (shown when positions exist) -->
+  <section class="card kpi-grid c4 summary-bar" id="summary-bar" style="display:none;" aria-label="Totals">
+    <div class="kpi-cell"><span class="kpi-label">Total pooled</span><span class="summary-val" id="sum-tvl">-</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Total PnL</span><span class="summary-val" id="sum-pnl">-</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Uncollected fees</span><span class="summary-val green" id="sum-fees">-</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Positions</span><span class="summary-val" id="sum-count">-</span></div>
+  </section>
+
+  <!-- Allocation (built from the loaded positions) -->
+  <section class="card" id="alloc-card" style="display:none;">
+    <div class="card-header"><div class="card-title-row"><span>Allocation</span></div></div>
+    <div class="stack-sm" id="alloc-list"></div>
+  </section>
+
+  <!-- Open positions -->
+  <div class="stack" id="positions-container"></div>
+
+</div>
 
 <!-- CLOSE MODAL -->
 <div id="close-overlay" class="close-overlay">
@@ -731,6 +710,7 @@ function showConnectWall() {
   document.getElementById('positions-container').innerHTML = '';
   document.getElementById('summary-bar').style.display = 'none';
   document.getElementById('refresh-row').style.display = 'none';
+  const ac = document.getElementById('alloc-card'); if (ac) ac.style.display = 'none';
 }
 
 function onWalletConnect() {
@@ -780,6 +760,7 @@ async function loadAllPositions() {
     document.getElementById('sum-fees').textContent  = fmtUSD(totalFees);
     document.getElementById('sum-count').textContent = positions.length;
     document.getElementById('summary-bar').style.display = 'flex';
+    try { renderAllocation(positions, poolMap); } catch (_) {}
 
     // Fetch pool details for current tick + APR (parallel)
     const poolAddresses = [...new Set(positions.map(p => p.poolAddress).filter(Boolean))];
@@ -1005,6 +986,25 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
   `;
 
   return card;
+}
+
+// ─── ALLOCATION (prototype card: share of pooled value per position) ───────
+function renderAllocation(positions, poolMap) {
+  const card = document.getElementById('alloc-card'), list = document.getElementById('alloc-list');
+  if (!card || !list) return;
+  const COLORS = ['#3779ed', '#8167d9', '#3fd68c', '#eda23c', '#e87c82', '#42a5d4'];
+  const rows = positions.map(p => {
+    const pool = poolMap[p.poolAddress] || {};
+    const a = pool.mintA?.symbol || pool.mintA?.mintInfo?.symbol || '?', b = pool.mintB?.symbol || pool.mintB?.mintInfo?.symbol || '?';
+    return { pair: a + ' / ' + b, v: parseFloat(p.liquidityUsd || 0) };
+  }).sort((x, y) => y.v - x.v);
+  const total = rows.reduce((t, r) => t + r.v, 0);
+  if (!total) { card.style.display = 'none'; return; }
+  list.innerHTML = rows.map((r, i) => {
+    const pct = Math.round(r.v / total * 100);
+    return `<div><div class="row-between small" style="margin-bottom:6px"><span class="primary">${r.pair}</span><span class="mono muted">${pct}% · ${fmtUSD(r.v)}</span></div><div class="meter"><i style="width:${pct}%;background:${COLORS[i % COLORS.length]}"></i></div></div>`;
+  }).join('');
+  card.style.display = '';
 }
 
 // ─── PROJECTION CHART ─────────────────────────────────────────────────────────

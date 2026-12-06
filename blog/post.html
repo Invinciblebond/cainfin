@@ -12,108 +12,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/blog/blog.css">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-site">
-<div class="spotlight"></div>
+<!-- Site navigation: shared top bar lives in /js/sidebar.js -->
+<script src="/js/sidebar.js"></script>
 
-<!-- NAV -->
-<nav id="nav">
-  <a href="/" class="nav-logo">
-    <div class="nav-logo-icon">
-      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="#0a0a0a"/></svg>
-    </div>
-    cain<span class="nav-sub">finance</span>
-  </a>
-  <div class="nav-center">
-    <a href="/" class="nav-link">Earn</a>
-    <a href="/solusdcvault" class="nav-link">Vaults</a>
-    <a href="/Swap" class="nav-link">Swap</a>
-    <a href="/faucet" class="nav-link">Faucet</a>
-    <a href="/Tokenomics" class="nav-link">Tokenomics</a>
-    <a href="/blog" class="nav-link active">Blog</a>
-    <a href="/shop" class="nav-link">Shop</a>
-  </div>
-  <div class="nav-right">
-    <div class="nav-dd">
-      <button class="icon-btn" aria-label="Community">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-      </button>
-      <div class="nav-dd-menu">
-        <a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12a12 12 0 008.21 11.39c.6.11.82-.26.82-.58v-2c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>GitHub</a>
-        <a href="https://x.com/CainFinance" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X</a>
-        <a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0015.45 3c-.2.36-.44.85-.6 1.23a18.3 18.3 0 00-5.7 0C8.98 3.85 8.73 3.36 8.53 3a19.7 19.7 0 00-4.87 1.37C.55 9 .04 13.51.3 17.96a19.9 19.9 0 006.07 3.06c.49-.67.93-1.38 1.3-2.13-.71-.27-1.39-.6-2.04-.99.17-.13.34-.26.5-.4a14.2 14.2 0 0012.1 0c.16.14.33.27.5.4-.65.39-1.33.72-2.04.99.37.75.81 1.46 1.3 2.13a19.8 19.8 0 006.07-3.06c.3-5.15-.51-9.62-2.84-13.59z"/></svg>Discord</a>
-        <a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 11.78a2.6 2.6 0 00-2.6-2.6c-.68 0-1.3.27-1.76.7a12.7 12.7 0 00-6.85-2.16l1.17-5.48 3.83.82a1.86 1.86 0 103.66-.5 1.86 1.86 0 00-3.5-.86l-4.27-.9a.43.43 0 00-.51.34l-1.3 6.1a12.8 12.8 0 00-6.96 2.15A2.6 2.6 0 002.6 9.18 2.6 2.6 0 001 13.95c0 4.05 4.71 7.32 10.52 7.32 5.81 0 10.52-3.27 10.52-7.32.62-.42 1.08-1.13 1.08-2.17z"/></svg>Reddit</a>
-        <a href="mailto:cain@cain.finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><polyline points="22,6 12,13 2,6"/></svg>Contact</a>
-      </div>
-    </div>
-    <a href="/Swap" class="nav-cta">Launch App</a>
-  </div>
-</nav>
-
-<!-- ARTICLE -->
-<article class="article-wrap" id="article">
-  <a href="/blog" class="back-link">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-    All posts
-  </a>
-  <div id="articleBody">
-    <p class="article-sub" id="loadingMsg">Loading…</p>
-  </div>
-</article>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <a href="/" class="nav-logo">
-        <div class="nav-logo-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="#0a0a0a"/></svg></div>
-        cain<span class="nav-sub">finance</span>
-      </a>
-      <p>A yield aggregation protocol routing capital into real-world assets and Solana's deepest liquidity. Built for those who play the long game.</p>
-      <div class="footer-socials">
-        <a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12a12 12 0 008.21 11.39c.6.11.82-.26.82-.58v-2c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></a>
-        <a href="https://x.com/CainFinance" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-        <a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0015.45 3c-.2.36-.44.85-.6 1.23a18.3 18.3 0 00-5.7 0C8.98 3.85 8.73 3.36 8.53 3a19.7 19.7 0 00-4.87 1.37C.55 9 .04 13.51.3 17.96a19.9 19.9 0 006.07 3.06c.49-.67.93-1.38 1.3-2.13-.71-.27-1.39-.6-2.04-.99.17-.13.34-.26.5-.4a14.2 14.2 0 0012.1 0c.16.14.33.27.5.4-.65.39-1.33.72-2.04.99.37.75.81 1.46 1.3 2.13a19.8 19.8 0 006.07-3.06c.3-5.15-.51-9.62-2.84-13.59z"/></svg></a>
-        <a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener" aria-label="Reddit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 11.78a2.6 2.6 0 00-2.6-2.6c-.68 0-1.3.27-1.76.7a12.7 12.7 0 00-6.85-2.16l1.17-5.48 3.83.82a1.86 1.86 0 103.66-.5 1.86 1.86 0 00-3.5-.86l-4.27-.9a.43.43 0 00-.51.34l-1.3 6.1a12.8 12.8 0 00-6.96 2.15A2.6 2.6 0 002.6 9.18 2.6 2.6 0 001 13.95c0 4.05 4.71 7.32 10.52 7.32 5.81 0 10.52-3.27 10.52-7.32.62-.42 1.08-1.13 1.08-2.17z"/></svg></a>
-      </div>
-    </div>
-    <div class="footer-col"><h4>Product</h4><ul>
-      <li><a href="/">Earn</a></li>
-      <li><a href="/solusdcvault">Vaults</a></li>
-      <li><a href="/Swap">Swap</a></li>
-      <li><a href="/faucet">Faucet</a></li>
-      <li><a href="/Tokenomics">Cain Token</a></li>
-    </ul></div>
-    <div class="footer-col"><h4>Legal</h4><ul>
-      <li><a href="/termsofservice">Terms of Service</a></li>
-      <li><a href="/termsandconditions">Terms &amp; Conditions</a></li>
-      <li><a href="/Riskdisclosurestatement">Risk Disclosure</a></li>
-      <li><a href="/BorrowTerms">Borrow Terms</a></li>
-      <li><a href="/Earnterms">Earn Terms</a></li>
-    </ul></div>
-    <div class="footer-col"><h4>Community</h4><ul>
-      <li><a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="https://x.com/CainFinance" target="_blank" rel="noopener">X</a></li>
-      <li><a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Discord</a></li>
-      <li><a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener">Reddit</a></li>
-      <li><a href="mailto:cain@cain.finance">Contact</a></li>
-    </ul></div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2025 Cain Finance. All rights reserved.</span>
-    <div class="solana-badge"><div class="solana-dot"></div>Built on Solana</div>
-    <span><a href="/termsofservice">Privacy</a> · <a href="/termsandconditions">Terms</a></span>
-  </div>
-</footer>
+<main class="dz workspace dz-article" id="article">
+  <a href="/blog" class="pill" style="align-self:flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> All posts</a>
+  <div id="articleBody"><p class="page-sub" id="loadingMsg">Loading…</p></div>
+</main>
 
 <script>
-addEventListener('scroll', () => {
-  document.getElementById('nav').classList.toggle('scrolled', scrollY > 10);
-});
-
 function esc(s){ return (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function fmtDate(iso){
   if(!iso) return '';
@@ -223,7 +137,7 @@ function mdToHtml(md){
   const params = new URLSearchParams(location.search);
   const slug = params.get('slug');
   const body = document.getElementById('articleBody');
-  if(!slug){ body.innerHTML = `<h1 class="article-title">Post not found</h1><p class="article-sub">No post specified. <a href="/blog">Back to all posts</a>.</p>`; return; }
+  if(!slug){ body.innerHTML = `<h1 class="hero-title">Post not found</h1><p class="page-sub">No post specified. <a class="link" href="/blog">Back to all posts</a>.</p>`; return; }
 
   // Validate slug to avoid path tricks; map to manifest entry.
   let post = null;
@@ -233,7 +147,7 @@ function mdToHtml(md){
   } catch(e){ /* manifest optional */ }
 
   const safeSlug = /^[a-zA-Z0-9._-]+$/.test(slug) ? slug : null;
-  if(!safeSlug){ body.innerHTML = `<h1 class="article-title">Post not found</h1><p class="article-sub"><a href="/blog">Back to all posts</a>.</p>`; return; }
+  if(!safeSlug){ body.innerHTML = `<h1 class="hero-title">Post not found</h1><p class="page-sub"><a class="link" href="/blog">Back to all posts</a>.</p>`; return; }
 
   let raw;
   try {
@@ -241,7 +155,7 @@ function mdToHtml(md){
     if(!res.ok) throw new Error('not found');
     raw = await res.text();
   } catch(e){
-    body.innerHTML = `<h1 class="article-title">Post not found</h1><p class="article-sub">That post doesn't exist (yet). <a href="/blog">Back to all posts</a>.</p>`;
+    body.innerHTML = `<h1 class="hero-title">Post not found</h1><p class="page-sub">That post doesn't exist (yet). <a class="link" href="/blog">Back to all posts</a>.</p>`;
     return;
   }
 
@@ -255,19 +169,19 @@ function mdToHtml(md){
 
   document.title = `${title} - Cain Finance`;
 
-  const catHtml = cats.map(c=>`<span class="pc-cat">${esc(c)}</span>`).join('');
-  const bylineParts = [author?`<strong>${esc(author)}</strong>`:'', fmtDate(date)].filter(Boolean).join('<span class="byline-dot"></span>');
-  const cover = thumb ? `<img class="article-cover" src="${esc(thumb)}" alt="" onerror="this.remove()">` : '';
+  const catHtml = cats.map((c,k)=>`<span class="tag ${k?'tag-neutral':'tag-blue'}">${esc(c)}</span>`).join('');
+  const mins = Math.max(1, Math.round(md.split(/\s+/).length / 220));
+  const bylineParts = [esc(author), fmtDate(date), mins + ' min read'].filter(Boolean).join(' · ');
+  const cover = thumb ? `<div class="dz-cover big${/removebg|logo/i.test(thumb)?' mark':''}"><img src="${esc(thumb)}" alt="" onerror="this.remove()"></div>` : '';
 
   body.innerHTML =
-    `<div class="article-cats">${catHtml}</div>`+
-    `<h1 class="article-title">${esc(title)}</h1>`+
-    (subtitle?`<p class="article-sub">${esc(subtitle)}</p>`:'')+
-    `<div class="article-byline">${bylineParts}</div>`+
+    `<div class="row wrap" style="margin-bottom:16px">${catHtml}</div>`+
+    `<h1 class="hero-title">${esc(title)}</h1>`+
+    (subtitle?`<p class="page-sub">${esc(subtitle)}</p>`:'')+
+    `<div class="row dz-byline"><span class="asset-badge" style="background:#e6e6e6;color:#000">C</span><span class="muted small">${bylineParts}</span></div>`+
     cover+
-    `<div class="md-body">${mdToHtml(md)}</div>`+
-    `<div class="article-foot"><a href="/blog" class="back-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>All posts</a>`+
-    `<a href="/Swap" class="nav-cta">Launch App</a></div>`;
+    `<article class="card prose md-body">${mdToHtml(md)}</article>`+
+    `<div class="row-between" style="margin-top:20px"><a href="/blog" class="btn btn-ghost">All posts</a><a href="/Swap" class="btn btn-primary">Launch App</a></div>`;
 })();
 </script>
 <script src="/js/visit-beacon.js" defer></script>

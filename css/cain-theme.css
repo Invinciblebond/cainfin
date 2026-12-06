@@ -258,3 +258,7 @@ body.cx-doc .doc-title em.cx-em{font-size:1.12em}
   body.cx-app main .grid.grid-cols-12 > aside.sticky{position:static!important;order:-1;max-width:560px}
   body.cx-app main .grid.grid-cols-3:has(.text-5xl) .text-5xl{font-size:40px!important}
 }
+
+/* No visible scrollbars on any page or inner scroll area (scrolling still works) */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alpha · S&amp;P 500 LP — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="vault">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <a class="muted small" href="index.html#vaults">← All vaults</a>
+    <div class="page-head" style="padding-top:0">
+      <div class="row" style="gap:16px">
+        <span class="asset-badge xl" style="background:#3779ed;color:#fff">α</span>
+        <div>
+          <h1 class="page-title">Alpha <em>S&amp;P 500 LP</em></h1>
+          <div class="row wrap" style="gap:8px;margin-top:4px"><span class="muted">Concentrated Liquidity Pool · SPYx / USDC</span><span class="tag tag-buy">Audited</span><span class="tag tag-neutral">Byreal CLMM</span></div>
+        </div>
+      </div>
+      <div class="pill-group" data-tabs="vt" data-hash>
+        <button class="pill active" data-tab="overview">Overview</button><button class="pill" data-tab="performance">Performance</button><button class="pill" data-tab="assets">Assets</button><button class="pill" data-tab="details">Details</button><button class="pill" data-tab="documents">Documents</button>
+      </div>
+    </div>
+
+    <section class="card kpi-grid" aria-label="Vault figures">
+      <div class="kpi-cell"><span class="kpi-label">Vault APY</span><span class="kpi-value">12<span class="dim">.97%</span></span><span class="kpi-sub">Trailing 30d</span></div>
+      <div class="kpi-cell"><span class="kpi-label">TVL</span><span class="kpi-value">$4<span class="dim">.18M</span></span><span class="kpi-sub">Total value locked</span></div>
+      <div class="kpi-cell"><span class="kpi-label">24h fees</span><span class="kpi-value">$1<span class="dim">.48K</span></span><span class="kpi-sub">Pool earnings</span></div>
+      <div class="kpi-cell"><span class="kpi-label">7d fees</span><span class="kpi-value">$10<span class="dim">.4K</span></span><span class="kpi-sub">Rolling 7 days</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Fee APR</span><span class="kpi-value">13<span class="dim">.12%</span></span><span class="kpi-sub">Annualised (live)</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Networks</span><span class="kpi-value" style="display:flex;gap:6px;align-items:center"><span class="asset-badge"><img src="../assets/chains/solana.png" alt=""></span><span style="font-size:15px">Solana</span></span><span class="kpi-sub">SPY</span></div>
+    </section>
+
+    <div class="split">
+      <div class="stack">
+        <!-- OVERVIEW -->
+        <div class="stack" data-panel-of="vt" data-panel="overview">
+          <section class="card">
+            <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>S&amp;P 500 price · 7 day</span></div><span class="muted small">7d volatility: 1.84%</span></div>
+            <div id="spyChart"></div>
+            <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span><span>S&amp;P 500 price</span></div><div class="legend-item"><span class="legend-dash"></span><span>Fee accrual (APR)</span></div></div>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px">About</h2>
+            <p class="card-desc">The S&amp;P 500 LP vault accepts USDC deposits on Solana and zaps 100% of capital into the Bitget-backed Byreal CLMM SPYx-USDC pool at a user-selected LP width.</p>
+            <p class="card-desc" style="margin-top:10px">Returns come from trading fees earned on the SPYx-USDC pair and are reflected in the LP token price rather than distributed as yield: passive, compounding exposure to concentrated-liquidity returns, entirely on-chain. On redemption, USDC is returned with no fees beyond the flat $0.20.</p>
+            <div class="divider"></div>
+            <h2 class="card-title" style="margin-bottom:10px">Strategy</h2>
+            <p class="card-desc">Capital is zapped into a Byreal CLMM position at your chosen width, with fees auto-compounded back into the position. Designed for users who want LP returns without managing tick ranges, rebalancing or fee collection.</p>
+          </section>
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">Risk profile</h2></div>
+            <div class="grid-2" style="gap:0 32px">
+              <div><div class="kv"><span>Impermanent loss</span><b><span class="tag tag-sell">High</span></b></div><div class="kv"><span>Smart contract risk</span><b><span class="tag tag-orange">Low–Med</span></b></div><div class="kv"><span>SPYx price risk</span><b><span class="tag tag-orange">Medium</span></b></div></div>
+              <div><div class="kv"><span>Asset class</span><b>Liquidity Pool</b></div><div class="kv"><span>Pair</span><b>SPYx / USDC</b></div><div class="kv"><span>Partners</span><b>Bitget's byreal.io</b></div></div>
+            </div>
+          </section>
+          <section class="card faq">
+            <h2 class="card-title" style="margin-bottom:12px">Risk FAQ</h2>
+            <details open><summary>Is the 13% APY real?</summary><p>Yes. The APR is derived from actual trading fees collected by the SPYx-USDC pool on Byreal CLMM, annualised from the last 30 days of fee data. Fees vary with volatility and volume; past performance does not guarantee future returns.</p></details>
+            <details><summary>What fees does Cain charge?</summary><p>A $0.20 flat fee per deposit and withdrawal is the only fee Cain takes.</p></details>
+            <details><summary>What happens if my LP range goes out of bounds?</summary><p>Your position stops earning fees until price returns to range. You get an email when it goes out of range. Auto-adjustment is coming as a toggle; for now you can rebalance manually or wait.</p></details>
+          </section>
+        </div>
+
+        <!-- PERFORMANCE -->
+        <div class="stack hide" data-panel-of="vt" data-panel="performance">
+          <section class="card kpi-grid c5">
+            <div class="kpi-cell"><span class="kpi-label">7 day</span><span class="kpi-value up">+0<span class="dim">.24%</span></span></div>
+            <div class="kpi-cell"><span class="kpi-label">30 day</span><span class="kpi-value up">+1<span class="dim">.02%</span></span></div>
+            <div class="kpi-cell"><span class="kpi-label">90 day</span><span class="kpi-value up">+3<span class="dim">.11%</span></span></div>
+            <div class="kpi-cell"><span class="kpi-label">Since inception</span><span class="kpi-value up">+5<span class="dim">.48%</span></span></div>
+            <div class="kpi-cell"><span class="kpi-label">Annualized</span><span class="kpi-value">12<span class="dim">.97%</span></span></div>
+          </section>
+          <section class="card">
+            <div class="card-header"><div class="card-title-row"><span>Fee yield simulator</span></div><span class="mono muted small">APR: 13.12%</span></div>
+            <div class="pill-group" data-select style="margin-bottom:16px"><button class="pill">$100</button><button class="pill">$500</button><button class="pill active">$1,000</button><button class="pill">$5,000</button><button class="pill">Custom</button></div>
+            <div class="kpi-grid c4" style="padding:0 0 18px"><div class="kpi-cell" style="padding-left:0"><span class="kpi-label">Daily</span><span class="kpi-value">$0<span class="dim">.36</span></span></div><div class="kpi-cell"><span class="kpi-label">Monthly</span><span class="kpi-value">$10<span class="dim">.93</span></span></div><div class="kpi-cell"><span class="kpi-label">Annual</span><span class="kpi-value">$131<span class="dim">.20</span></span></div><div class="kpi-cell"><span class="kpi-label">End balance</span><span class="kpi-value">$1,131<span class="dim">.20</span></span></div></div>
+            <div id="simChart"></div>
+          </section>
+          <section class="card">
+            <div class="card-header"><div class="card-title-row"><span>Monthly fee yield</span></div></div>
+            <div id="monthChart"></div>
+          </section>
+        </div>
+
+        <!-- ASSETS -->
+        <div class="stack hide" data-panel-of="vt" data-panel="assets">
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:16px">Pool composition</h2>
+            <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-bottom:18px"><i style="width:52%;background:#3779ed"></i><i style="width:48%;background:#2775ca;opacity:.5"></i></div>
+            <table class="tbl"><tbody>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#3779ed;color:#fff">S</span><div><div class="primary">SPYx</div><div class="cell-sub">SPL · S&amp;P 500 synthetic</div></div></div></td><td class="num mono">~52%</td><td class="num muted">Pool side A</td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#2775ca;color:#fff">$</span><div><div class="primary">USDC</div><div class="cell-sub">Circle · Stablecoin</div></div></div></td><td class="num mono">~48%</td><td class="num muted">Pool side B</td></tr>
+            </tbody></table>
+            <p class="note" style="margin-top:12px">The ratio drifts with SPYx price inside your LP range. Outside the range the position becomes 100% one side until price returns.</p>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Routing</h2>
+            <table class="tbl"><tbody>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#c7f284">Ju</span><div><div class="primary">Jupiter Aggregator</div><div class="cell-sub">Best-execution swaps at deposit / withdraw</div></div></div></td><td class="num"><span class="tag tag-blue">Auto</span></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#3fd68c">Br</span><div><div class="primary">Byreal CLMM</div><div class="cell-sub">Concentrated-liquidity venue</div></div></div></td><td class="num"><span class="tag tag-neutral">Native</span></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#e6e6e6">Ca</span><div><div class="primary">Cain Finance</div><div class="cell-sub">Vault management &amp; fee collection</div></div></div></td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+            </tbody></table>
+          </section>
+        </div>
+
+        <!-- DETAILS -->
+        <div class="stack hide" data-panel-of="vt" data-panel="details">
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Vault parameters</h2>
+            <div class="kv"><span>Payout schedule</span><b>Immediate · streaming as fees accrue</b></div>
+            <div class="kv"><span>Yield type</span><b>LP fees, auto-compounded</b></div>
+            <div class="kv"><span>Performance fee</span><b>None</b></div>
+            <div class="kv"><span>Flat tx fee</span><b>$0.20 deposit &amp; withdraw</b></div>
+            <div class="kv"><span>Avg. redeem time</span><b>Instant</b></div>
+            <div class="kv"><span>Min. deposit</span><b>$1 USDC</b></div>
+            <div class="kv"><span>Security reviews</span><b>Fully audited</b></div>
+            <div class="kv"><span>Architecture</span><b>Solana · Byreal CLMM</b></div>
+          </section>
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Smart contracts</h2>
+            <table class="tbl compact"><tbody>
+              <tr><td class="muted">SPYx-USDC pool (Byreal)</td><td class="mono primary">27x6…DUZy</td><td class="num"><button class="pill sm" data-copy>Copy</button></td></tr>
+              <tr><td class="muted">Cain multisig treasury</td><td class="mono primary">Kd3R…xHwZ</td><td class="num"><button class="pill sm" data-copy>Copy</button></td></tr>
+            </tbody></table>
+          </section>
+        </div>
+
+        <!-- DOCUMENTS -->
+        <div class="stack hide" data-panel-of="vt" data-panel="documents">
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:12px">Documents</h2>
+            <table class="tbl"><tbody>
+              <tr class="click"><td class="primary">Earn Terms</td><td class="muted">Legal</td><td class="num"><a class="link small" href="legal.html#earn">Open →</a></td></tr>
+              <tr class="click"><td class="primary">Risk Disclosure Statement</td><td class="muted">Legal</td><td class="num"><a class="link small" href="legal.html#risk">Open →</a></td></tr>
+              <tr class="click"><td class="primary">Security audit report</td><td class="muted">PDF · 2.1 MB</td><td class="num"><a class="link small" href="#">Download ↓</a></td></tr>
+              <tr class="click"><td class="primary">Byreal CLMM integration notes</td><td class="muted">Docs</td><td class="num"><a class="link small" href="#">Open ↗</a></td></tr>
+            </tbody></table>
+          </section>
+        </div>
+      </div>
+
+      <!-- Deposit panel -->
+      <aside class="card sticky">
+        <div class="pill-group" data-select style="margin-bottom:16px"><button class="pill active">Deposit</button><button class="pill">Withdraw</button></div>
+        <div class="field">
+          <div class="field-label"><span>Amount</span><span class="row" style="gap:6px"><span class="mono">Bal: 3,200.00</span><button class="pill sm">MAX</button></span></div>
+          <div class="amount-row"><input class="amount-input" placeholder="0.00" value="1,000" /><span class="token-btn" style="cursor:default"><span class="asset-badge" style="background:#2775ca;color:#fff">$</span>USDC</span></div>
+        </div>
+        <div class="muted small" style="margin:16px 0 8px">LP width</div>
+        <div class="pill-group" data-select><button class="pill sm">Narrow ±2%</button><button class="pill sm active">Balanced ±5%</button><button class="pill sm">Wide ±12%</button></div>
+        <div style="margin-top:16px">
+          <div class="kv"><span>Est. APY</span><b class="up">12.97%</b></div>
+          <div class="kv"><span>You receive</span><b class="mono">≈ 998.12 S&amp;P500 LP</b></div>
+          <div class="kv"><span>Cain fee</span><b class="mono">$0.20</b></div>
+          <div class="kv"><span>Est. yearly yield</span><b class="mono">$129.70</b></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" style="margin-top:16px" data-when="connected">Deposit</button>
+        <button class="btn btn-primary btn-lg btn-block" style="margin-top:16px" data-when="disconnected" data-open="#walletModal">Connect wallet</button>
+        <p class="note" style="margin-top:12px">By depositing you agree to the <a href="legal.html#earn">Earn Terms</a>. Out-of-range alerts by email.</p>
+        <div class="divider"></div>
+        <div class="row-between"><div><div class="white">Still have a question?</div><div class="cell-sub">Chat with the technical team.</div></div><a class="btn btn-ghost" href="#">Discord</a></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    var spy = Dream.series(31, 90, 680, 0.012, 0.0004);
+    Dream.area('#spyChart', spy, { h: 170, y: ['$712', '$652'], pill: '$684.20', x: ['Nov 30', 'Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6'], compare: spy.map(function (v, i) { return 655 + i * 0.55; }) });
+    var sim = []; for (var i = 0; i < 52; i++) sim.push(1000 * Math.pow(1 + 0.1312 / 52, i));
+    Dream.area('#simChart', sim, { h: 130, y: ['$1,131', '$1,000'], x: ['Today', '3 mo', '6 mo', '9 mo', '1 yr'], dot: true });
+    Dream.bars('#monthChart', [0.82, 1.04, 0.97, 1.21, 1.12, 0.94, 1.33, 1.08, 1.17, 1.02, 1.26, 1.09], { h: 170, y: ['1.4%', '0'], x: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'] });
+  </script>
+</body>
+</html>

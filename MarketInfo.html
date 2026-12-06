@@ -21,7 +21,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-page.css">
 <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
   tailwind.config = { theme: { extend: {
     fontFamily: { sans: ['Geist', 'sans-serif'] },
@@ -58,6 +57,9 @@
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-app h-full font-sans">
 <div class="app-shell">
@@ -65,151 +67,50 @@
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
-<main class="cain-main dot-grid">
+<main class="cain-main" style="overflow-y:auto">
+<div class="dz workspace" id="markets-page">
 
-  <header class="cain-topbar">
-    <div style="flex:1;">
-      <span class="src-tag" id="updated-at">-</span>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div><div id="cain-wallet-root"></div></div>
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Market <em>info</em></h1>
+      <p class="page-sub">Prices, Solana TVL, stablecoin float and the largest Polymarket wallets, all read live in your browser.</p>
     </div>
-    <div class="cain-topbar-actions">
-      <button class="btn" id="refresh-btn" style="padding:7px 14px;font-size:12px;">Refresh</button>
-      <div class="cain-divider"></div>
-      <div style="position:relative;"><div id="cain-wallet-root"></div></div>
-    </div>
-  </header>
-
-  <div class="cain-scroll">
-    <div class="cain-content">
-
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">Market Info</h2>
-          <p class="page-sub">Prices, Solana TVL, stablecoin float and the largest Polymarket wallets - all read live in your browser.</p>
-        </div>
-      </div>
-
-      <!-- ═══ PRICE TILES ═══ -->
-      <div class="section-label">Prices</div>
-      <div class="card-grid grid-4" id="price-grid">
-        <div class="card price-tile"><div class="skel" style="width:50%;"></div><div class="skel" style="width:70%;height:22px;margin-top:14px;"></div></div>
-        <div class="card price-tile"><div class="skel" style="width:50%;"></div><div class="skel" style="width:70%;height:22px;margin-top:14px;"></div></div>
-        <div class="card price-tile"><div class="skel" style="width:50%;"></div><div class="skel" style="width:70%;height:22px;margin-top:14px;"></div></div>
-        <div class="card price-tile"><div class="skel" style="width:50%;"></div><div class="skel" style="width:70%;height:22px;margin-top:14px;"></div></div>
-      </div>
-
-      <!-- ═══ SOLANA TVL ═══ -->
-      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Solana TVL trend</span>
-        <span class="range-btns">
-          <button class="range-btn" data-days="90">90D</button>
-          <button class="range-btn active" data-days="365">1Y</button>
-          <button class="range-btn" data-days="99999">All</button>
-        </span>
-      </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
-          <div>
-            <div class="stat-label">Current TVL</div>
-            <div class="stat-value num" id="tvl-now">-</div>
-            <div class="stat-sub" id="tvl-chg">-</div>
-          </div>
-          <div style="text-align:right;">
-            <div class="stat-label">Peak in range</div>
-            <div class="stat-value num" style="font-size:18px;" id="tvl-peak">-</div>
-            <div class="stat-sub" id="tvl-peak-date">-</div>
-          </div>
-        </div>
-        <div class="chart-box"><canvas id="tvl-chart"></canvas></div>
-      </div>
-
-      <!-- ═══ STABLECOIN FLOAT + POLYMARKET ═══ -->
-      <div class="card-grid grid-2" style="margin-top:30px;align-items:start;">
-
-        <div>
-          <div class="section-label" style="margin-top:0;">Stablecoin float on Solana</div>
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;">
-              <div>
-                <div class="stat-label">Total float</div>
-                <div class="stat-value num" id="stable-total">-</div>
-                <div class="stat-sub" id="stable-chg">-</div>
-              </div>
-              <div style="text-align:right;">
-                <div class="stat-label">Assets</div>
-                <div class="stat-value num" style="font-size:18px;" id="stable-count">-</div>
-              </div>
-            </div>
-            <div class="table-scroll">
-              <table class="cain-table">
-                <thead><tr><th>Asset</th><th class="t-right">Circulating</th><th class="t-right">24h</th></tr></thead>
-                <tbody id="stable-body">
-                  <tr><td colspan="3" class="state"><span class="spinner"></span>Loading…</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="section-label" style="margin-top:0;">Largest Polymarket wallets</div>
-          <div class="card">
-            <div id="wallet-list">
-              <div class="state"><span class="spinner"></span>Loading wallets…</div>
-            </div>
-            <div class="info-note" style="margin-top:14px;">
-              <span>Ranked by open position value. Open any wallet in <a href="/WalletSearch">User Wallet Search</a> for its full trade history.</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="info-note">
-        <span>Sources: CoinGecko (prices), DefiLlama (TVL, stablecoins), alternative.me (Fear &amp; Greed). Figures are informational only and are not investment advice.</span>
-      </div>
-
-
-      <!-- Static nav: real links in the served HTML so crawlers can follow them
-           without executing /js/sidebar.js. -->
-      <footer class="site-footer">
-        <div class="site-footer-cols">
-          <div>
-            <h4>Product</h4>
-            <a href="/">Earn</a>
-            <a href="/Swap">Swap</a>
-            <a href="/Lending">Lending</a>
-            <a href="/Portfolio">Portfolio</a>
-          </div>
-          <div>
-            <h4>Vaults</h4>
-            <a href="/sp500lp">S&amp;P 500 LP</a>
-            <a href="/solusdcvault">SOL / USDC</a>
-            <a href="/YieldLeaderboard">Yield Leaderboard</a>
-            <a href="/MarketInfo">Market Info</a>
-          </div>
-          <div>
-            <h4>Explore</h4>
-            <a href="/WalletSearch">Wallet Search</a>
-            <a href="/Tokenomics">CAIN Token</a>
-            <a href="/blog">Blog</a>
-            <a href="/shop">Shop</a>
-          </div>
-          <div>
-            <h4>Legal</h4>
-            <a href="/termsofservice">Terms of Service</a>
-            <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-            <a href="/Earnterms">Earn Terms</a>
-            <a href="/BorrowTerms">Borrow Terms</a>
-          </div>
-        </div>
-        <div class="site-footer-base">
-          <span>Cain Finance - LP yield aggregator on Solana.</span>
-          <a href="/faucet" style="display:inline;">Faucet</a>
-        </div>
-      </footer>
-
-    </div>
+    <div class="row"><span class="muted small" id="updated-at">-</span><button class="pill" id="refresh-btn">↻ Refresh</button></div>
   </div>
+
+  <section class="card kpi-grid dz-auto" id="price-grid" aria-label="Prices"><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div></section>
+
+  <section class="card">
+    <div class="row-between wrap" style="margin-bottom:18px">
+      <div class="card-title-row"><span class="live-dot"></span><span>Solana TVL trend</span></div>
+      <div class="pill-group"><button class="pill range-btn" data-days="90">90D</button><button class="pill range-btn active" data-days="365">1Y</button><button class="pill range-btn" data-days="99999">All</button></div>
+    </div>
+    <div class="row wrap" style="gap:40px;margin-bottom:20px">
+      <div><div class="big-metric" style="margin-bottom:2px" id="tvl-now">-</div><div class="stat-label">Current TVL <span id="tvl-chg"></span></div></div>
+      <div><div class="big-metric" style="margin-bottom:2px" id="tvl-peak">-</div><div class="stat-label">Peak in range · <span id="tvl-peak-date">-</span></div></div>
+    </div>
+    <div id="tvl-chart" style="min-height:226px"></div>
+  </section>
+
+  <div class="grid-2" style="align-items:start">
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Stablecoin float on Solana</span></div></div>
+      <div class="row" style="gap:40px;margin-bottom:16px"><div><div class="stat-val" id="stable-total">-</div><div class="stat-label">Total float <span id="stable-chg"></span></div></div><div><div class="stat-val" id="stable-count">-</div><div class="stat-label">Assets</div></div></div>
+      <div class="dz-share" id="stable-share" aria-hidden="true"></div>
+      <table class="tbl compact"><thead><tr><th>Asset</th><th class="num">Circulating</th><th class="num">24h</th></tr></thead>
+        <tbody id="stable-body"><tr><td colspan="3" class="state"><span class="spinner"></span>Loading…</td></tr></tbody></table>
+    </section>
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Largest Polymarket wallets</span></div><span class="muted small">by open position value</span></div>
+      <div id="wallet-list"><div class="state"><span class="spinner"></span>Loading wallets…</div></div>
+      <p class="note" style="margin-top:12px">Open any wallet in <a class="link" href="/WalletSearch">Wallet Search</a> for its full trade history.</p>
+    </section>
+  </div>
+  <p class="note">Sources: CoinGecko (prices), DefiLlama (TVL, stablecoins), alternative.me (Fear &amp; Greed). Figures are informational only and are not investment advice.</p>
+</div>
 </main>
 </div>
 
@@ -219,7 +120,7 @@
 (function () {
   'use strict';
 
-  var tvlSeries = [], tvlChart = null, rangeDays = 365;
+  var tvlSeries = [], rangeDays = 365;
 
   function usd(n, dp) {
     if (n == null || isNaN(n)) return ' - ';
@@ -243,48 +144,29 @@
     var host = document.getElementById('price-grid');
     var html = '';
 
+    function cell(label, value, sub, cls, extra) {
+      html += '<div class="kpi-cell"><span class="kpi-label">' + label + '</span><span class="kpi-value">' + value + '</span><span class="kpi-sub ' + (cls || '') + '">' + sub + '</span>' + (extra || '') + '</div>';
+    }
     (coins || []).forEach(function (c) {
       var ch = c.price_change_percentage_24h;
-      html += '' +
-        '<div class="card price-tile">' +
-          '<div class="tile-top">' +
-            (c.image ? '<img class="tile-logo" src="' + esc(c.image) + '" alt="">' : '') +
-            '<span class="stat-label" style="margin:0;">' + esc((c.symbol || '').toUpperCase()) + '</span>' +
-          '</div>' +
-          '<div>' +
-            '<div class="stat-value num">' + price(c.current_price) + '</div>' +
-            '<div class="stat-sub ' + (ch >= 0 ? 'up' : 'down') + '">' + signed(ch) + ' · 24h</div>' +
-          '</div>' +
-        '</div>';
+      cell((c.image ? '<img class="dz-klogo" src="' + esc(c.image) + '" alt="" onerror="this.remove()">' : '') + esc((c.symbol || '').toUpperCase()),
+        price(c.current_price), signed(ch) + ' · 24h', ch >= 0 ? 'up' : 'down');
     });
 
     /* Tokenised gold stands in for spot XAU - real metal feeds are all gated. */
     if (gold) {
       var gch = parseFloat(gold.priceChangePercent);
-      html += '' +
-        '<div class="card price-tile">' +
-          '<div class="tile-top"><span class="stat-label" style="margin:0;">Gold (PAXG)</span><span class="pill pill-gold">Proxy</span></div>' +
-          '<div>' +
-            '<div class="stat-value num">' + price(parseFloat(gold.lastPrice)) + '</div>' +
-            '<div class="stat-sub ' + (gch >= 0 ? 'up' : 'down') + '">' + signed(gch) + ' · 24h</div>' +
-          '</div>' +
-        '</div>';
+      cell('Gold (PAXG) <span class="tag tag-neutral">Proxy</span>', price(parseFloat(gold.lastPrice)), signed(gch) + ' · 24h', gch >= 0 ? 'up' : 'down');
     }
 
     if (fng) {
       var v = Number(fng.value) || 0;
-      html += '' +
-        '<div class="card price-tile">' +
-          '<div class="tile-top"><span class="stat-label" style="margin:0;">Fear &amp; Greed</span></div>' +
-          '<div>' +
-            '<div class="stat-value num">' + v + '<span style="font-size:12px;color:#666;font-weight:500;"> / 100</span></div>' +
-            '<div class="stat-sub">' + esc(fng.value_classification || '') + '</div>' +
-            '<div class="fng-dial"><i style="left:' + v + '%;"></i></div>' +
-          '</div>' +
-        '</div>';
+      cell('Fear &amp; Greed', v + '<span class="dim"> / 100</span>', esc(fng.value_classification || ''), v >= 55 ? 'up' : v <= 45 ? 'down' : '');
     }
 
-    host.innerHTML = html || '<div class="card state" style="grid-column:1/-1;">Price data unavailable.</div>';
+    host.innerHTML = html || '<div class="empty" style="grid-column:1/-1">Price data unavailable.</div>';
+    host.style.setProperty('--n', host.children.length);
+    if (window.DZ) DZ.figures(host);
   }
 
   /* ── TVL chart ────────────────────────────────────────────────────────── */
@@ -300,44 +182,13 @@
     document.getElementById('tvl-now').textContent  = usd(last.tvl);
     var chgEl = document.getElementById('tvl-chg');
     chgEl.textContent = signed(chg) + ' over range';
-    chgEl.className = 'stat-sub ' + (chg >= 0 ? 'up' : 'down');
+    chgEl.className = (chg >= 0 ? 'up' : 'down');
     document.getElementById('tvl-peak').textContent = usd(peak.tvl);
-    document.getElementById('tvl-peak-date').textContent = new Date(peak.date * 1000).toLocaleDateString();
+    document.getElementById('tvl-peak-date').textContent = new Date(peak.date * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-    var labels = pts.map(function (p) { return new Date(p.date * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }); });
-    var data   = pts.map(function (p) { return p.tvl; });
-
-    if (tvlChart) tvlChart.destroy();
-    var ctx = document.getElementById('tvl-chart').getContext('2d');
-    var grad = ctx.createLinearGradient(0, 0, 0, 260);
-    grad.addColorStop(0, 'rgba(0,255,163,0.22)');
-    grad.addColorStop(1, 'rgba(0,255,163,0)');
-
-    tvlChart = new Chart(ctx, {
-      type: 'line',
-      data: { labels: labels, datasets: [{
-        data: data, borderColor: '#00ffa3', backgroundColor: grad,
-        borderWidth: 2, fill: true, pointRadius: 0, pointHoverRadius: 4,
-        pointHoverBackgroundColor: '#00ffa3', tension: 0.25
-      }] },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#111', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
-            titleColor: '#888', bodyColor: '#fff', padding: 10, displayColors: false,
-            callbacks: { label: function (c) { return usd(c.parsed.y); } }
-          }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: '#444', maxTicksLimit: 7, font: { size: 10 } } },
-          y: { grid: { color: 'rgba(255,255,255,0.04)' },
-               ticks: { color: '#444', font: { size: 10 }, callback: function (v) { return usd(v, 0); } } }
-        }
-      }
-    });
+    var day = function (t) { return new Date(t).toLocaleDateString('en-US', rangeDays <= 90 ? { month: 'short', day: 'numeric' } : { month: 'short', year: 'numeric' }); };
+    DZ.area(document.getElementById('tvl-chart'), pts.map(function (p) { return { t: p.date * 1000, v: p.tvl }; }),
+      { h: 200, x: 6, xfmt: day, fmt: usd, tip: function (t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } });
   }
 
   /* ── Stablecoin float ─────────────────────────────────────────────────── */
@@ -363,35 +214,35 @@
     document.getElementById('stable-total').textContent = usd(total);
     var ce = document.getElementById('stable-chg');
     ce.textContent = signed(chg) + ' · 24h';
-    ce.className = 'stat-sub ' + (chg >= 0 ? 'up' : 'down');
+    ce.className = (chg >= 0 ? 'up' : 'down');
     document.getElementById('stable-count').textContent = rows.length;
 
     if (!rows.length) { body.innerHTML = '<tr><td colspan="3" class="state">No stablecoin data.</td></tr>'; return; }
 
-    body.innerHTML = rows.slice(0, 8).map(function (r) {
+    var SH = ['#3779ed', '#3fd68c', '#eda23c', '#8167d9', '#42a5d4', '#e87c82', '#c7f284', '#e6e6e6'];
+    function shade(k) { return SH[k] || '#333'; }
+    document.getElementById('stable-share').innerHTML = rows.slice(0, 8).map(function (r, k) { return '<i style="width:' + (r.cur / total * 100).toFixed(2) + '%;background:' + shade(k) + '"></i>'; }).join('');
+    body.innerHTML = rows.slice(0, 8).map(function (r, k) {
       var d = r.prev ? ((r.cur - r.prev) / r.prev) * 100 : null;
       return '<tr>' +
-        '<td style="color:#fff;font-weight:500;">' + esc(r.symbol) + '</td>' +
-        '<td class="t-right num">' + usd(r.cur) + '</td>' +
-        '<td class="t-right num ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? ' - ' : signed(d)) + '</td>' +
+        '<td><div class="contract-cell"><i class="dz-dot" style="background:' + shade(k) + '"></i><span class="primary">' + esc(r.symbol) + '</span></div></td>' +
+        '<td class="num mono">' + usd(r.cur) + '</td>' +
+        '<td class="num ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? ' - ' : signed(d)) + '</td>' +
       '</tr>';
     }).join('');
   }
 
   /* ── Polymarket wallets ───────────────────────────────────────────────── */
+  /* Unnamed wallets come back as a long 0x… string: shorten it. */
+  function walletName(u) { var n = String(u.displayName || u.address || ''); return /^0x[0-9a-f]{20,}/i.test(n) ? n.slice(0, 6) + '…' + n.slice(-4) : n; }
   function renderWallets(users) {
     var host = document.getElementById('wallet-list');
     if (!users || !users.length) { host.innerHTML = '<div class="state">Wallet data unavailable.</div>'; return; }
 
     host.innerHTML = users.map(function (u, i) {
-      return '<a class="wallet-row" href="/WalletSearch?address=' + encodeURIComponent(u.address) + '">' +
-        '<div class="wallet-badge">W' + (i + 1) + '</div>' +
-        '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:13px;font-weight:600;color:#fff;">' + esc(u.displayName || u.address) + '</div>' +
-          '<div class="stat-sub" style="margin:2px 0 0;">' + usd(u.positionValue) + ' position value</div>' +
-        '</div>' +
-        '<svg style="width:15px;height:15px;color:#555;flex-shrink:0;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>' +
-      '</a>';
+      return '<a class="dz-wrow" href="/WalletSearch?address=' + encodeURIComponent(u.address) + '">' +
+        '<span class="asset-badge">' + (i + 1) + '</span><span class="primary dz-trunc grow">' + esc(walletName(u)) + '</span>' +
+        '<span class="mono">' + usd(u.positionValue) + '</span><span class="muted">›</span></a>';
     }).join('');
   }
 
@@ -400,7 +251,7 @@
     document.getElementById('updated-at').textContent = 'Loading…';
 
     var jobs = [
-      CainData.prices(['solana', 'bitcoin', 'ethereum']).catch(function () { return null; }),
+      CainData.prices(['solana', 'bitcoin', 'ethereum', 'jupiter-exchange-solana']).catch(function () { return null; }),
       CainData.fearGreed().catch(function () { return null; }),
       CainData.goldProxy().catch(function () { return null; }),
       CainData.chainTvl('Solana').catch(function () { return null; }),

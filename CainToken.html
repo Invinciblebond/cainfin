@@ -260,6 +260,9 @@
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-app h-full font-sans">
 <div class="app-shell">
@@ -267,113 +270,64 @@
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
-<main class="cain-main dot-grid">
+<main class="cain-main" style="overflow-y:auto;">
+<div class="dz workspace" id="token-page" data-ct-status>
 
-  <header class="cain-topbar">
-    <div class="ct-topbar-status" data-ct-status>
-      <span class="ct-chip" data-ct="statusLabel">Loading</span>
-      <span class="ct-topbar-text" data-ct="footLine">Connecting…</span>
-    </div>
-    <div class="cain-topbar-actions">
-      <div class="cain-divider"></div>
-      <div style="position:relative;"><div id="cain-wallet-root"></div></div>
-    </div>
-  </header>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div><div id="cain-wallet-root"></div></div>
 
-  <div class="cain-scroll">
-    <div class="cain-content ct-page" data-ct-status>
-
-      <!-- Header -->
-      <header class="ct-page-head">
-        <div style="display:flex;align-items:center;gap:18px;">
-          <span class="ct-token-mark" aria-hidden="true">
-            <svg viewBox="0 0 100 100"><polygon points="50,7 89,28.5 89,71.5 50,93 11,71.5 11,28.5" fill="#1a1610"></polygon></svg>
-          </span>
-          <div>
-            <h1>$CAIN</h1>
-            <div class="ct-page-meta">
-              <span>Cain Token on Solana</span>
-              <span class="ct-tag">pump.fun</span>
-              <span class="ct-addr" data-ct-title="mint" title="B2E46Lwe9E3NorYf4DVWRzeuPNjKUNwrh38bNz2Jpump">
-                <span data-ct="mintShort">B2E46L…z2Jpump</span>
-                <button type="button" class="ct-copy" data-ct-copy="mint" aria-label="Copy token address">
-                  <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"></rect><path d="M5 15V5a2 2 0 012-2h10" stroke-width="2" stroke-linecap="round"></path></svg>
-                </button>
-              </span>
-            </div>
-          </div>
+  <div class="page-head">
+    <div class="row" style="gap:16px;align-items:center">
+      <span class="asset-badge xl" style="background:#e6e6e6">C</span>
+      <div>
+        <h1 class="page-title">$CAIN</h1>
+        <div class="row wrap" style="gap:8px;margin-top:4px">
+          <span class="muted">Cain Token on Solana</span><span class="tag tag-neutral">pump.fun</span>
+          <span class="addr" data-ct-title="mint" title="C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump"><span data-ct="mintShort">C78HR4…gVbpump</span><button type="button" class="dz-copy" data-ct-copy="mint" aria-label="Copy token address">⧉</button></span>
+          <span class="tag tag-neutral" data-ct="statusLabel">Loading</span>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <a class="ct-btn ct-btn-ghost" data-ct-href="pumpfunHref" href="https://pump.fun/coin/B2E46Lwe9E3NorYf4DVWRzeuPNjKUNwrh38bNz2Jpump" target="_blank" rel="noopener">View on pump.fun
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-          </a>
-          <a class="ct-btn ct-btn-green" data-ct-href="pumpfunHref" href="https://pump.fun/coin/B2E46Lwe9E3NorYf4DVWRzeuPNjKUNwrh38bNz2Jpump" target="_blank" rel="noopener">Buy $CAIN</a>
-        </div>
-      </header>
-
-      <div class="ct-warn" data-ct-show="isPre" hidden>
-        $CAIN hasn't launched yet. Live numbers appear here the moment it starts trading on pump.fun.
       </div>
+    </div>
+    <div class="row"><a class="btn btn-ghost" data-ct-href="pumpfunHref" href="https://pump.fun/coin/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump" target="_blank" rel="noopener">View on pump.fun ↗</a><a class="btn btn-primary" data-ct-href="pumpfunHref" href="https://pump.fun/coin/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump" target="_blank" rel="noopener">Buy $CAIN</a></div>
+  </div>
 
-      <!-- Fees Earnt + price -->
-      <section class="ct-glass ct-split" aria-label="Fees Earnt and price">
-        <div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="ct-label">Fees Earnt</span>
-            <span class="ct-chip" data-ct="statusLabel">Loading</span>
-          </div>
-          <div class="ct-big"><b data-ct="feesSol">-</b><span>SOL</span></div>
-          <div class="ct-sub-row">
-            <span class="ct-usd" data-ct="feesUsdApprox"></span>
-            <span class="ct-delta" data-ct="fees24hLine"></span>
-          </div>
-          <div class="ct-bar" aria-hidden="true"><i data-ct-width="claimedPct" style="width:0%"></i><i data-ct-width="unclaimedPct" style="width:0%"></i></div>
-          <div class="ct-legend">
-            <span><i class="ct-sw"></i>Claimed <em data-ct="claimedSol">-</em></span>
-            <span><i class="ct-sw dim"></i>In fee vault <em data-ct="unclaimedSol">-</em></span>
-          </div>
-          <p style="margin:10px 0 0;font-size:14px;color:#a8a8a8;line-height:1.65;max-width:460px;">Creator fees $CAIN has earnt on pump.fun: 0.30% of every trade on the bonding curve, read live from the creator fee vault.</p>
-        </div>
-        <div>
-          <span class="ct-label">Price</span>
-          <div class="ct-price-big" data-ct="priceUsd">-</div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span class="ct-change-pill" data-ct="change24hLong" data-ct-tone="changeTone" data-ct-show="hasChange" hidden></span>
-            <span class="ct-mono" style="font-size:12px;color:#888;" data-ct="priceSol">-</span>
-          </div>
-          <div class="ct-two">
-            <div><div class="ct-mini-label">Market cap</div><b data-ct="mcapUsd">-</b></div>
-            <div><div class="ct-mini-label">24h volume</div><b data-ct="volume24h">-</b></div>
-          </div>
-          <div style="font-size:12px;color:#888;margin-top:auto;padding-top:10px;" data-ct-show="hasLastTrade" hidden>
-            Last trade <span data-ct="lastTradeTime"></span> · <span style="color:#e2e2e2;" data-ct="lastTradeLine"></span> ·
-            <a class="ct-link" data-ct-href="lastTradeHref" href="https://solscan.io" target="_blank" rel="noopener">check it</a>
-          </div>
-        </div>
-      </section>
+  <section class="card" data-ct-show="isPre" hidden><span class="tag tag-orange">Soon</span> <span class="muted">$CAIN hasn't launched yet. Live numbers appear here the moment it starts trading on pump.fun.</span></section>
 
-      <!-- Fees Earnt chart -->
-      <section class="ct-panel" aria-label="Fees Earnt over time" data-ct-feeschart>
-        <div class="ct-panel-head">
-          <div class="ct-chart-legend">
-            <h2>Fees Earnt</h2>
-            <span><i class="ln"></i>Total fees earnt</span>
-            <span><i class="br"></i>Fees per period (est. from volume)</span>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <div class="ct-seg" role="group" aria-label="Currency">
-              <button type="button" data-unit="sol">SOL</button>
-              <button type="button" data-unit="usd">USD</button>
-            </div>
-            <div class="ct-seg" role="group" aria-label="Time range">
-              <button type="button" data-range="6h">6h</button>
-              <button type="button" data-range="24h">24h</button>
-              <button type="button" data-range="7d">7d</button>
-              <button type="button" data-range="all">All time</button>
-            </div>
-          </div>
-        </div>
-        <div class="ct-chart-body">
+  <section class="card kpi-grid" aria-label="$CAIN figures">
+    <div class="kpi-cell"><span class="kpi-label">Price</span><span class="kpi-value" data-ct="priceUsd">-</span><span class="kpi-sub" data-ct="change24hLong" data-ct-tone="changeTone" data-ct-show="hasChange" hidden></span></div>
+    <div class="kpi-cell"><span class="kpi-label">Market cap</span><span class="kpi-value" data-ct="mcapUsd">-</span><span class="kpi-sub">ATH <span data-ct="ath">-</span> <span data-ct="athWhen"></span></span></div>
+    <div class="kpi-cell"><span class="kpi-label">24h volume</span><span class="kpi-value" data-ct="volume24h">-</span><span class="kpi-sub" data-ct="buysSells">24h trades</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Holders</span><span class="kpi-value" data-ct="holders">-</span><span class="kpi-sub">via Jupiter</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Curve progress</span><span class="kpi-value" data-ct="curvePct">-</span><span class="kpi-sub" data-ct="curveSub">to PumpSwap graduation</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Total fees earnt</span><span class="kpi-value" data-ct="feesSolUnit">-</span><span class="kpi-sub">0.30% of every trade</span></div>
+  </section>
+
+  <!-- Live trading -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title-row"><span class="live-dot"></span><span>Trading right now</span></div>
+      <span class="muted small" data-ct="footLine">Connecting…</span>
+    </div>
+    <div class="live-grid">
+      <div class="live-stats">
+        <div><div class="live-stat-val" data-ct="volume24h">-</div><div class="live-stat-label">Volume in the last day</div></div>
+        <div><div class="live-stat-val" data-ct="priceSol">-</div><div class="live-stat-label">Price in SOL · <span data-ct="solUsd"></span></div></div>
+        <div class="live-stat-label" data-ct-show="hasLastTrade" hidden>Last trade <span data-ct="lastTradeTime"></span> · <span class="white" data-ct="lastTradeLine"></span> · <a class="link" data-ct-href="lastTradeHref" href="https://solscan.io" target="_blank" rel="noopener">check it</a></div>
+      </div>
+      <div data-ct-area data-axis data-h="150" role="img" aria-label="$CAIN price over the last 24 hours"></div>
+    </div>
+  </section>
+
+  <!-- Fees earnt -->
+  <section class="card" aria-label="Fees Earnt over time" data-ct-feeschart>
+    <div class="row-between wrap" style="margin-bottom:18px">
+      <div class="pill-group" role="group" aria-label="Time range"><button type="button" class="pill" data-range="6h">6h</button><button type="button" class="pill" data-range="24h">24h</button><button type="button" class="pill" data-range="7d">7d</button><button type="button" class="pill" data-range="all">All time</button></div>
+      <div class="pill-group" role="group" aria-label="Currency"><button type="button" class="pill" data-unit="sol">SOL</button><button type="button" class="pill" data-unit="usd">USD</button></div>
+    </div>
+    <div class="big-metric" style="margin-bottom:8px"><span data-ct="feesSol">-</span><span class="dim"> SOL</span> <span class="muted" style="font-size:14px;letter-spacing:0">Fees earnt <span data-ct="feesUsdApprox"></span> · claimed <span data-ct="claimedSol">-</span> · unclaimed <span data-ct="unclaimedSol">-</span></span></div>
+    <div class="dz-splitbar" aria-hidden="true"><i data-ct-width="claimedPct" style="width:0%"></i><i data-ct-width="unclaimedPct" style="width:0%"></i></div>
+    <div class="small muted" style="margin-top:8px" data-ct="fees24hLine"></div>
+    <div class="ct-chart-body">
           <div class="ct-chart-info"></div>
           <div class="ct-chart-plot">
             <div class="ct-chart-bars"></div>
@@ -387,112 +341,62 @@
           <div class="ct-chart-xaxis"></div>
           <div class="ct-chart-empty" hidden>The Fees Earnt chart appears once $CAIN has trading history on GeckoTerminal.</div>
         </div>
+    <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span><span>Fees per period (est. from volume)</span></div><div class="legend-item"><span class="legend-dash"></span><span>Total fees earnt</span></div></div>
+  </section>
+
+  <section class="card kpi-grid c4" aria-label="Token stats">
+    <div class="kpi-cell"><span class="kpi-label">Dev holding</span><span class="kpi-value" data-ct="devBalanceCompact">-</span><span class="kpi-sub" data-ct="devPctLine">-</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Top 10 holders</span><span class="kpi-value" data-ct="top10">-</span><span class="kpi-sub">share of supply, via Jupiter</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Fees earnt · 24h</span><span class="kpi-value" data-ct="fees24hSol">-</span><span class="kpi-sub" data-ct="fees24hUsd">0.30% of every trade on the curve</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Dev sells since launch</span><span class="kpi-value" data-ct="devSellCount" data-ct-tone="devSellTone">-</span><span class="kpi-sub" data-ct="devSells" data-ct-tone="devSellTone">watched live</span></div>
+  </section>
+
+  <div>
+    <h2 class="card-title" style="font-size:24px;letter-spacing:-0.6px;margin:12px 0 16px">Where the <em class="serif">money goes</em></h2>
+    <div class="grid-3">
+      <section class="card feature">
+        <div class="stat-val" style="font-size:34px;line-height:38px">100<span class="dim">%</span></div>
+        <div class="white">Launched on pump.fun</div>
+        <p class="card-desc">No presale, no team allocation, no private round. The full 1,000,000,000 supply started on pump.fun's bonding curve, open to everyone at the same price.</p>
       </section>
-
-      <!-- Stats -->
-      <section class="ct-stats" aria-label="Token stats">
-        <div class="ct-tile"><div class="ct-label">Market cap</div><div class="ct-v" data-ct="mcapUsd">-</div><div class="ct-s" data-ct="solUsd"></div></div>
-        <div class="ct-tile"><div class="ct-label">Holders</div><div class="ct-v" data-ct="holders">-</div><div class="ct-s">via Jupiter</div></div>
-        <div class="ct-tile"><div class="ct-label">Dev holding</div><div class="ct-v" data-ct="devBalanceCompact">-</div><div class="ct-s"><span data-ct="devPctLine">-</span> · <span data-ct="devSells" data-ct-tone="devSellTone">-</span></div></div>
-        <div class="ct-tile"><div class="ct-label">Curve progress</div><div class="ct-v" data-ct="curvePct">-</div><div class="ct-meter"><i data-ct-width="curveWidth" style="width:0%"></i></div><div class="ct-s" data-ct="curveSub">to PumpSwap graduation</div></div>
-        <div class="ct-tile"><div class="ct-label">Volume 24h</div><div class="ct-v" data-ct="volume24h">-</div><div class="ct-s" data-ct="buysSells">24h trades</div></div>
-        <div class="ct-tile"><div class="ct-label">Fees earnt 24h</div><div class="ct-v ct-up" data-ct="fees24hSol">-</div><div class="ct-s" data-ct="fees24hUsd">0.30% of every trade on the curve</div></div>
-        <div class="ct-tile"><div class="ct-label">All-time high</div><div class="ct-v" data-ct="ath">-</div><div class="ct-s" data-ct="athWhen">market cap</div></div>
-        <div class="ct-tile"><div class="ct-label">Top 10 holders</div><div class="ct-v" data-ct="top10">-</div><div class="ct-s">share of supply, via Jupiter</div></div>
+      <section class="card feature">
+        <div class="stat-val" style="font-size:34px;line-height:38px">≈0<span class="dim">.3%</span></div>
+        <div class="white">A $CAIN bonus on every swap</div>
+        <p class="card-desc">Every $CAIN swap in our Swap page receives a small bonus that is distributed at the end of each day. You will be given approximately 0.3% of your trade size in $CAIN tokens, at no extra cost. Think of it as an airdrop.</p>
+        <a class="link small" href="/Swap">Go to Swap →</a>
       </section>
-
-      <!-- Where the money goes -->
-      <section aria-label="Where the money goes" style="display:flex;flex-direction:column;gap:20px;padding-top:12px;">
-        <h2 class="ct-h2">Where the money goes</h2>
-        <div class="ct-cards">
-          <div class="ct-glass ct-card">
-            <div class="ct-card-icon"><svg fill="none" stroke="#00ffa3" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="1.8"></circle><path d="M12 3v9l6.5 6.5" stroke-width="1.8" stroke-linecap="round"></path></svg></div>
-            <h3>100% launched on pump.fun</h3>
-            <p>No presale, no team allocation, no private round. The full 1,000,000,000 supply started on pump.fun's bonding curve, open to everyone at the same price.</p>
-            <div class="ct-card-stat"><div class="ct-mini-label">On the curve at launch</div><b>100%</b></div>
-          </div>
-          <div class="ct-glass ct-card">
-            <div class="ct-card-icon"><svg fill="none" stroke="#00ffa3" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0114.9-4M20 12a8 8 0 01-14.9 4" stroke-width="1.8" stroke-linecap="round"></path><path d="M19 3v5h-5M5 21v-5h5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
-            <h3>A $CAIN bonus on every swap</h3>
-            <p>Every $CAIN swap in our Swap page receives a small bonus that is distributed at the end of each day. You will be given approximately 0.3% of your trade size in $CAIN tokens, at no extra cost. Think of it as an airdrop.</p>
-            <div class="ct-card-stat"><div class="ct-mini-label">Bonus per swap</div><b>≈0.3%</b></div>
-          </div>
-          <div class="ct-glass ct-card">
-            <div class="ct-card-icon"><svg fill="none" stroke="#00ffa3" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke-width="1.8"></rect><path d="M8 11V7a4 4 0 018 0v4" stroke-width="1.8" stroke-linecap="round"></path></svg></div>
-            <h3>Cain Finance will never sell its stake</h3>
-            <p>The developer wallet is public. Its balance and sell count update live on this page, so you don't have to take our word for it.</p>
-            <div class="ct-card-stat"><div class="ct-mini-label">Dev sells since launch</div><b data-ct="devSellCount" data-ct-tone="devSellTone">-</b></div>
-          </div>
-        </div>
-        <div class="ct-banner">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <div class="ct-banner-icon"><svg width="16" height="16" fill="none" stroke="#00ffa3" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div>
-            <div>
-              <div style="font-size:14px;font-weight:600;">Swap on Cain, earn $CAIN</div>
-              <div style="font-size:12px;color:#888;margin-top:2px;">Every swap gets about 0.3% of its size back in $CAIN, paid out at the end of each day.</div>
-            </div>
-          </div>
-          <a class="ct-btn ct-btn-white" href="/Swap" style="padding:10px 24px;font-weight:600;">Go to Swap</a>
-        </div>
+      <section class="card feature">
+        <div class="stat-val" style="font-size:34px;line-height:38px" data-ct="devSellCount" data-ct-tone="devSellTone">-</div>
+        <div class="white">Cain Finance will never sell its stake</div>
+        <p class="card-desc">Dev sells since launch. The developer wallet is public. Its balance and sell count update live on this page, so you don't have to take our word for it.</p>
       </section>
-
-      <!-- Developer position + verify -->
-      <section class="ct-duo" aria-label="Developer position and verification">
-        <div class="ct-tile ct-dev">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <h2>Developer position</h2>
-            <span class="ct-chip">Watched live</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:13px;color:#e2e2e2;font-weight:500;">Cain Finance</span>
-            <span class="ct-tag" style="text-transform:none;letter-spacing:0;" data-ct="devShort" data-ct-title="dev" title="4rN3svArAPgLQoLndnCxFJchyNyDzpodkfQTcFhUcCLc">4rN3sv…hUcCLc</span>
-            <a class="ct-link" style="font-size:12px;" data-ct-href="profileHref" href="https://pump.fun/profile/CainFinance" target="_blank" rel="noopener">@CainFinance on pump.fun ↗</a>
-          </div>
-          <div class="ct-dev-grid">
-            <div><div class="ct-mini-label">Holding now</div><b data-ct="devBalance">-</b></div>
-            <div><div class="ct-mini-label">Share of supply</div><b data-ct="devPct">-</b></div>
-            <div><div class="ct-mini-label">Bought since launch</div><b data-ct="devBought">-</b></div>
-            <div><div class="ct-mini-label">Sold since launch</div><b data-ct="devSold" data-ct-tone="devSellTone">-</b></div>
-          </div>
-          <p style="margin:0;font-size:13px;line-height:1.7;color:#9a9a9a;">If this wallet ever sells or moves $CAIN, this card shows it within minutes.</p>
-        </div>
-
-        <div class="ct-panel ct-verify">
-          <div class="ct-panel-head">
-            <h2>Verify it yourself</h2>
-            <span style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.06em;">On-chain</span>
-          </div>
-          <table>
-            <tbody>
-              <tr>
-                <td><div class="ct-vname">Token mint</div><div class="ct-vaddr" data-ct="mint">B2E46Lwe9E3NorYf4DVWRzeuPNjKUNwrh38bNz2Jpump</div></td>
-                <td><a class="ct-link" data-ct-href="solscanMint" href="https://solscan.io/token/B2E46Lwe9E3NorYf4DVWRzeuPNjKUNwrh38bNz2Jpump" target="_blank" rel="noopener">Solscan ↗</a></td>
-              </tr>
-              <tr>
-                <td><div class="ct-vname">Developer wallet</div><div class="ct-vaddr" data-ct="dev">4rN3svArAPgLQoLndnCxFJchyNyDzpodkfQTcFhUcCLc</div></td>
-                <td><a class="ct-link" data-ct-href="solscanDev" href="https://solscan.io/account/4rN3svArAPgLQoLndnCxFJchyNyDzpodkfQTcFhUcCLc" target="_blank" rel="noopener">Solscan ↗</a></td>
-              </tr>
-              <tr>
-                <td><div class="ct-vname">Creator fee vault</div><div class="ct-vaddr" data-ct="vault">9Sp2qa5ofEqrex5hkqGZk6oV51FEBzWohFpnYot9cD3A</div></td>
-                <td><a class="ct-link" data-ct-href="solscanVault" href="https://solscan.io/account/9Sp2qa5ofEqrex5hkqGZk6oV51FEBzWohFpnYot9cD3A" target="_blank" rel="noopener">Solscan ↗</a></td>
-              </tr>
-              <tr>
-                <td><div class="ct-vname">pump.fun bonding curve</div><div class="ct-vaddr" data-ct="curveAddr">GFwKK6wL8vji1kdSDZGWJMjmgoPuZQU5H6H5bQj8hhnZ</div></td>
-                <td><a class="ct-link" data-ct-href="solscanCurve" href="https://solscan.io/account/GFwKK6wL8vji1kdSDZGWJMjmgoPuZQU5H6H5bQj8hhnZ" target="_blank" rel="noopener">Solscan ↗</a></td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="ct-verify-foot">Sources: Solana mainnet (price, Fees Earnt, dev wallet), Jupiter (holders, 24h stats), CoinGecko (SOL/USD), GeckoTerminal (chart history). The Fees Earnt total is exact; earlier chart points are estimated from trading volume × 0.30%.</div>
-        </div>
-      </section>
-
-      <footer class="ct-page-foot">
-        <span data-ct="updatedLine">Connecting to live data…</span>
-        <span>Crypto prices move fast. Read the <a class="ct-link" href="/Riskdisclosurestatement">Risk Disclosure</a> before buying.</span>
-      </footer>
-
     </div>
   </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Developer position</span></div><span class="tag tag-buy">Watched live</span></div>
+      <div class="row" style="margin-bottom:16px"><span class="asset-badge lg" style="background:#e6e6e6">C</span><div><div class="white">Cain Finance</div><div class="cell-sub mono"><span data-ct="devShort" data-ct-title="dev" title="4rN3svArAPgLQoLndnCxFJchyNyDzpodkfQTcFhUcCLc">4rN3sv…hUcCLc</span> · <a class="link" data-ct-href="profileHref" href="https://pump.fun/profile/CainFinance" target="_blank" rel="noopener">@CainFinance ↗</a></div></div></div>
+      <div class="kv"><span>Holding now</span><b class="mono" data-ct="devBalance">-</b></div>
+      <div class="kv"><span>Share of supply</span><b class="mono" data-ct="devPct">-</b></div>
+      <div class="kv"><span>Bought since launch</span><b class="mono" data-ct="devBought">-</b></div>
+      <div class="kv"><span>Sold since launch</span><b class="mono" data-ct="devSold" data-ct-tone="devSellTone">-</b></div>
+      <p class="note" style="margin-top:12px">If this wallet ever sells or moves $CAIN, this card shows it within minutes.</p>
+    </section>
+
+    <section class="card" id="verify">
+      <div class="card-header"><div class="card-title-row"><span>Verify it yourself</span></div><span class="tag tag-neutral">On-chain</span></div>
+      <table class="tbl compact dz-fixed"><tbody>
+        <tr><td class="muted">Token mint</td><td class="mono primary dz-trunc"><span data-ct="mint">C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump</span></td><td class="num"><a class="link small" data-ct-href="solscanMint" href="https://solscan.io/token/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump" target="_blank" rel="noopener">Solscan ↗</a></td></tr>
+        <tr><td class="muted">Developer wallet</td><td class="mono primary dz-trunc"><span data-ct="dev">4rN3svArAPgLQoLndnCxFJchyNyDzpodkfQTcFhUcCLc</span></td><td class="num"><a class="link small" data-ct-href="solscanDev" href="https://solscan.io/account/4rN3svArAPgLQoLndnCxFJchyNyDzpodkfQTcFhUcCLc" target="_blank" rel="noopener">Solscan ↗</a></td></tr>
+        <tr><td class="muted">Creator fee vault</td><td class="mono primary dz-trunc"><span data-ct="vault">9Sp2qa5ofEqrex5hkqGZk6oV51FEBzWohFpnYot9cD3A</span></td><td class="num"><a class="link small" data-ct-href="solscanVault" href="https://solscan.io/account/9Sp2qa5ofEqrex5hkqGZk6oV51FEBzWohFpnYot9cD3A" target="_blank" rel="noopener">Solscan ↗</a></td></tr>
+        <tr><td class="muted">Bonding curve</td><td class="mono primary dz-trunc"><span data-ct="curveAddr">6SH2RekSB1PG3Jke3vosLxpYvwaWb22fLHgVD5WC1ub9</span></td><td class="num"><a class="link small" data-ct-href="solscanCurve" href="https://solscan.io/account/6SH2RekSB1PG3Jke3vosLxpYvwaWb22fLHgVD5WC1ub9" target="_blank" rel="noopener">Solscan ↗</a></td></tr>
+      </tbody></table>
+      <p class="note" style="margin-top:12px">Sources: Solana mainnet (price, Fees Earnt, dev wallet), Jupiter (holders, 24h stats), CoinGecko (SOL/USD), GeckoTerminal (chart history). The Fees Earnt total is exact; earlier chart points are estimated from trading volume × 0.30%. Crypto prices move fast. Read the <a href="/Riskdisclosurestatement">Risk Disclosure</a> before buying.</p>
+      <p class="note" style="margin-top:6px" data-ct="updatedLine">Connecting to live data…</p>
+    </section>
+  </div>
+</div>
 </main>
 </div>
 
@@ -511,9 +415,8 @@
  *
  * What is read where
  *   price / mcap / curve progress  pump.fun bonding-curve account (exact)
- *   Fees Earnt                     creator fee vault balance + every claim the
- *                                  creator has made (scanned from its own
- *                                  transactions, cached in this browser)
+ *   Fees Earnt                     the creator fee recorded in every $CAIN trade
+ *                                  since launch (cached in this browser)
  *   dev holding / buys / sells     dev wallet token account + same scan
  *
  * Fills any element carrying data-ct / data-ct-* attributes on the page.
@@ -523,7 +426,7 @@
 
   var CFG = {
     /* $CAIN token address (CA). */
-    mint: 'B2E46Lwe9E3NorYf4DVWRzeuPNjKUNwrh38bNz2Jpump',
+    mint: 'C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump',
     /* Cain Finance developer wallet (pump.fun @CainFinance). */
     dev: '4rN3svArAPgLQoLndnCxFJchyNyDzpodkfQTcFhUcCLc',
     profile: 'https://pump.fun/profile/CainFinance',
@@ -734,7 +637,7 @@
               return chain;
             }
             if (!chain.lastSig || c.complete) return chain;
-            return rpc('getTransaction', [chain.lastSig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]).then(function (tx) {
+            return rpc('getTransaction', [chain.lastSig.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]).then(function (tx) {
               var d = lamportDelta(tx, curve);
               if (d) chain.lastTrade = { side: d > 0 ? 'buy' : 'sell', sol: Math.abs(d) / LAMPORTS, at: (chain.lastSig.blockTime || 0) * 1000, signature: chain.lastSig.signature };
               return chain;
@@ -769,50 +672,111 @@
     });
   }
 
-  /* Claims and dev buys/sells. Fee claims are signed by the coin's creator,
-     so scanning the creator's (and the dev wallet's) own transactions is a
-     short list - not every trade. Progress is cached in this browser. */
-  function scanKey() { return 'cain_ct_scan_v1:' + CFG.mint; }
-  function scanWallets() {
-    if (!S.addr || !S.addr.vault) return Promise.resolve();
-    var st = lsGet(scanKey()) || { cursors: {}, claimed: 0, bought: 0, sold: 0, sells: 0 };
-    if (st.creator && st.creator !== S.addr.creator) st = { cursors: {}, claimed: 0, bought: 0, sold: 0, sells: 0 };
-    st.creator = S.addr.creator;
-    var since = S.jup && S.jup.createdAt ? Date.parse(S.jup.createdAt) / 1000 - 3600 : 0;
-    var wallets = S.addr.creator === CFG.dev ? [CFG.dev] : [S.addr.creator, CFG.dev];
-    var chain = Promise.resolve(), okAll = true;
-    wallets.forEach(function (w) {
-      chain = chain.then(function () {
-        var opts = { limit: 1000 };
-        if (st.cursors[w]) opts.until = st.cursors[w];
-        return rpc('getSignaturesForAddress', [w, opts]).then(function (sigs) {
-          sigs = (sigs || []).filter(function (s) { return !s.err && (!since || !s.blockTime || s.blockTime >= since); }).reverse();
-          var batch = sigs.slice(0, SCAN_TX_PER_RUN);
-          return pool(batch, 3, function (s) {
-            return rpc('getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
-          }).then(function (txs) {
-            for (var i = 0; i < batch.length; i++) {
-              var tx = txs[i];
-              if (tx === false) break;         /* request failed: stop here and retry next time */
-              if (tx && tx.meta && !tx.meta.err) {
-                var dv = lamportDelta(tx, S.addr.vault);
-                if (dv < 0) st.claimed += -dv;
-                var dw = tokenDelta(tx, S.addr.ammAuth, WSOL);
-                if (dw < 0) st.claimed += -dw;
-                if (w === CFG.dev) {
-                  var dd = tokenDelta(tx, CFG.dev, CFG.mint);
-                  if (dd > 0) st.bought += dd;
-                  if (dd < 0) { st.sold += -dd; st.sells += 1; }
-                }
-              }
-              st.cursors[w] = batch[i].signature;
-            }
-            st.complete = sigs.length <= SCAN_TX_PER_RUN;
-          });
-        }).catch(function () { okAll = false; /* method unavailable / rate-limited: keep what we have */ });
+  /* Fees and dev trades, all time.
+     Fees Earnt adds up the creator fee pump.fun records in every $CAIN trade.
+     The creator fee vault can't be used for this: it is shared by every coin
+     the dev wallet launched. START holds the totals up to its two signatures;
+     the browser adds whatever happened since and caches it.
+     Many public RPC nodes only keep about two days of history and answer with
+     a short list or nothing, so a list only counts once it reaches the last
+     transaction already added, and an empty answer is asked again. */
+  var START = {
+    trade: '41DRp1eYvEbkSLFJfbBuSa73mh4WANJoJr6FXbvdcvcHuxSJMUd3NbFMx48qmnQ7nHdvXxEeMPSWCJieANskXa5U', fees: 1191454202, claimSlot: 477016168,
+    dev: '4wrkKgtX5eMxX1egRBPJA2c3khdjr6RSpWrZgph7avcrZga99yybvoiEtrLMeCp42SdMo3RYRhjkxVabVgTMgacY', bought: 5272727232064, sold: 0, sells: 0
+  };
+  var TRADE_EVENT = [189, 219, 127, 211, 78, 230, 97, 238];
+  function scanKey() { return 'cain_ct_scan_v2:' + CFG.mint; }
+  function freshScan() {
+    return { start: START.trade, trade: START.trade, dev: START.dev, fees: START.fees, open: [], claimSlot: START.claimSlot,
+      bought: START.bought, sold: START.sold, sells: START.sells };
+  }
+  function loadScan() {
+    var st = lsGet(scanKey());
+    return st && st.start === START.trade && Array.isArray(st.open) ? st : freshScan();
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function again(fn, tries) {      /* fn resolves to null when this node couldn't answer */
+    return fn().catch(function () { return null; }).then(function (v) {
+      if (v != null) return v;
+      if (tries <= 1) throw new Error('no answer');
+      return wait(700).then(function () { return again(fn, tries - 1); });
+    });
+  }
+  /* Successful transactions after `last`, oldest first. */
+  function sigsSince(addr, last) {
+    function page(before, got) {
+      var limit = before ? 1000 : 100, opts = { limit: limit }, end = -1;
+      if (before) opts.before = before;
+      return again(function () {
+        return rpc('getSignaturesForAddress', [addr, opts]).then(function (s) {
+          s = s || [];
+          end = s.map(function (x) { return x.signature; }).indexOf(last);
+          return end >= 0 || s.length === limit ? s : null;      /* ended before `last`: a node without the history */
+        });
+      }, 10).then(function (s) {
+        if (end >= 0) return got.concat(s.slice(0, end)).filter(function (x) { return !x.err; }).reverse();
+        if (got.length > 20000) throw new Error('too far back');
+        return page(s[s.length - 1].signature, got.concat(s));
+      });
+    }
+    return page(null, []);
+  }
+  function getTx(sig) {
+    return again(function () { return rpc('getTransaction', [sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]); }, 14);
+  }
+  function b58bytes(s) {
+    var n = 0n, out = [];
+    for (var i = 0; i < s.length; i++) n = n * 58n + BigInt(B58.indexOf(s[i]));
+    var h = n.toString(16);
+    if (h.length % 2) h = '0' + h;
+    for (var j = 0; j < h.length; j += 2) out.push(parseInt(h.substr(j, 2), 16));
+    return new Uint8Array(out);
+  }
+  /* Creator fee (lamports) of the $CAIN trades inside one transaction. */
+  function creatorFee(tx) {
+    var sum = 0;
+    ((tx.meta && tx.meta.innerInstructions) || []).forEach(function (g) {
+      g.instructions.forEach(function (ix) {
+        if (ix.programId !== PUMP || !ix.data || ix.data.length < 250) return;
+        var b = b58bytes(ix.data);
+        if (b.length < 233 || TRADE_EVENT.some(function (v, i) { return b[8 + i] !== v; })) return;
+        if (b58encode(b.slice(16, 48)) === CFG.mint) sum += Number(u64(b, 225));
       });
     });
-    return chain.then(function () { st.at = Date.now(); if (okAll) st.okAt = st.at; S.scan = st; lsSet(scanKey(), st); });
+    return sum;
+  }
+  function follow(st, field, addr, add) {
+    return sigsSince(addr, st[field]).then(function (sigs) {
+      var batch = sigs.slice(0, SCAN_TX_PER_RUN);
+      return pool(batch, 3, function (s) { return getTx(s.signature); }).then(function (txs) {
+        for (var i = 0; i < batch.length; i++) {
+          if (!txs[i]) break;                  /* not answered: continue from here next time */
+          if (txs[i].meta && !txs[i].meta.err) add(txs[i]);
+          st[field] = batch[i].signature;
+        }
+      });
+    }).catch(function () { /* keep the last total, try again next run */ });
+  }
+  function scanWallets() {
+    if (!S.addr || !S.addr.vault) return Promise.resolve();
+    var st = loadScan();
+    return follow(st, 'trade', S.addr.curve, function (tx) {
+      var f = creatorFee(tx);
+      if (f) { st.fees += f; st.open.push([tx.slot, f]); }
+    }).then(function () {
+      return follow(st, 'dev', CFG.dev, function (tx) {
+        if (lamportDelta(tx, S.addr.vault) < 0) st.claimSlot = Math.max(st.claimSlot, tx.slot);
+        var dd = tokenDelta(tx, CFG.dev, CFG.mint), keys = keysOf(tx);
+        var trade = keys.indexOf(S.addr.curve) >= 0 || keys.indexOf(PUMP_AMM) >= 0;   /* airdrops and transfers aren't buys or sells */
+        if (trade && dd > 0) st.bought += dd;
+        if (trade && dd < 0) { st.sold += -dd; st.sells += 1; }
+      });
+    }).then(function () {
+      st.open = st.open.filter(function (o) { return o[0] > st.claimSlot; });
+      st.at = Date.now();
+      S.scan = st;
+      lsSet(scanKey(), st);
+    });
   }
 
   /* GeckoTerminal: one pool lookup, then candles on demand. */
@@ -865,12 +829,15 @@
       priceSol = isNum(solUsd) ? priceUsd / solUsd : null;
     }
     var supply = c ? c.supply : (S.jup && S.jup.totalSupply) || 1e9;
-    var scanOk = !!(S.scan && S.scan.okAt);   /* only trust claims / dev totals once a scan has succeeded */
-    var claimed = scanOk ? S.scan.claimed : 0;
-    var unclaimed = S.chain ? S.chain.unclaimedLamports : null;
-    var feesSol = unclaimed == null ? null : (unclaimed + claimed) / LAMPORTS;
+    var scan = S.scan, graduated = !!(c && c.complete);
+    /* PumpSwap trades aren't added up here yet: after graduation show a dash, not a total that stopped growing */
+    var fees = scan && !graduated ? scan.fees : null;
+    var unclaimed = fees == null ? null : scan.open.reduce(function (v, o) { return v + o[1]; }, 0);
+    var feesSol = fees == null ? null : fees / LAMPORTS;
     var st24 = S.jup && S.jup.stats24h;
     var vol24 = st24 ? (Number(st24.buyVolume) || 0) + (Number(st24.sellVolume) || 0) : null;
+    /* Jupiter omits 24h stats for quiet tokens: add up the candles instead */
+    if (vol24 == null && S.hist24) vol24 = S.hist24.reduce(function (v, k) { return k.t >= Date.now() - 864e5 && isNum(k.v) ? v + k.v : v; }, 0);
     var change = st24 && isNum(st24.priceChange) ? st24.priceChange : null;
     if (change == null && S.hist24 && S.hist24.length > 1 && isNum(priceUsd)) change = (priceUsd / S.hist24[0].o - 1) * 100;
     var mcapUsd = isNum(priceUsd) ? priceUsd * supply : null;
@@ -880,16 +847,16 @@
       priceSol: priceSol, priceUsd: priceUsd, change: change, supply: supply,
       mcapUsd: mcapUsd, athUsd: ath, athAt: ath === S.athUsd ? S.athAt : Date.now(),
       feesSol: feesSol, feesUsd: isNum(feesSol) && isNum(solUsd) ? feesSol * solUsd : null,
-      claimedSol: scanOk ? claimed / LAMPORTS : null, unclaimedSol: unclaimed == null ? null : unclaimed / LAMPORTS,
+      claimedSol: fees == null ? null : (fees - unclaimed) / LAMPORTS, unclaimedSol: unclaimed == null ? null : unclaimed / LAMPORTS,
       fees24Sol: isNum(vol24) && isNum(solUsd) && solUsd > 0 ? (vol24 * FEE_RATE) / solUsd : null,
       fees24Usd: isNum(vol24) ? vol24 * FEE_RATE : null,
       vol24: vol24, buys: st24 ? st24.numBuys : null, sells: st24 ? st24.numSells : null,
       holders: S.jup && isNum(S.jup.holderCount) ? S.jup.holderCount : null,
       top10: S.jup && S.jup.audit && isNum(S.jup.audit.topHoldersPercentage) ? S.jup.audit.topHoldersPercentage : null,
       devBal: devBal, devPct: isNum(devBal) && supply ? (devBal / supply) * 100 : null,
-      devBought: scanOk ? S.scan.bought / Math.pow(10, DECIMALS) : null,
-      devSold: scanOk ? S.scan.sold / Math.pow(10, DECIMALS) : null,
-      devSells: scanOk ? S.scan.sells : null,
+      devBought: scan ? S.scan.bought / Math.pow(10, DECIMALS) : null,
+      devSold: scan ? S.scan.sold / Math.pow(10, DECIMALS) : null,
+      devSells: scan ? S.scan.sells : null,
       progress: c ? (c.complete ? 100 : Math.max(0, Math.min(100, (1 - c.rTok / INITIAL_REAL_TOKENS) * 100))) : null,
       complete: c ? c.complete : false,
       lastTrade: S.chain ? S.chain.lastTrade : null
@@ -913,7 +880,9 @@
     if (v === 0) return (pre || '') + '0';
     return (pre || '') + v.toFixed(Math.min(12, Math.max(4, Math.ceil(-Math.log10(v)) + 3)));
   }
-  function sol(v, dp) { return isNum(v) ? fx(v, dp == null ? 3 : dp) + ' SOL' : ' - '; }
+  /* Amounts under 0.01 SOL get enough decimals to show a figure instead of 0.000 */
+  function solDp(v) { var a = Math.abs(v); return a > 0 && a < 0.01 ? Math.min(9, Math.ceil(-Math.log10(a)) + 1) : 3; }
+  function sol(v, dp) { return isNum(v) ? fx(v, dp == null ? solDp(v) : dp) + ' SOL' : ' - '; }
   function int(v) { return isNum(v) ? Math.round(v).toLocaleString('en-US') : ' - '; }
   function kfmt(v) {
     if (!isNum(v)) return ' - ';
@@ -972,13 +941,13 @@
       mcapUsd: isNum(n.mcapUsd) ? usd(n.mcapUsd, 0) : ' - ',
       mcapCompact: usdK(n.mcapUsd),
       ath: usdK(n.athUsd),
-      athWhen: isNum(n.athAt) && n.athUsd ? 'market cap · ' + day(n.athAt) : 'market cap',
+      athWhen: isNum(n.athAt) && n.athUsd ? '· ' + day(n.athAt) : '',
       solUsd: isNum(S.solUsd) ? 'SOL ' + usd(S.solUsd) : '',
 
       holders: int(n.holders),
       top10: pct(n.top10),
 
-      feesSol: isNum(n.feesSol) ? fx(n.feesSol, 3) : ' - ',
+      feesSol: isNum(n.feesSol) ? fx(n.feesSol, solDp(n.feesSol)) : ' - ',
       feesSolUnit: sol(n.feesSol),
       feesUsdApprox: isNum(n.feesUsd) ? '≈ ' + usd(n.feesUsd) : '',
       fees24hLine: isNum(n.fees24Sol) ? '≈ +' + sol(n.fees24Sol) + ' in the last 24h' : '',
@@ -1045,6 +1014,16 @@
   /* ── Sparkline (24h price) ──────────────────────────────────────────── */
   function drawSparks() {
     var pts = (S.hist24 || []).filter(function (k) { return isNum(k.c); });
+    each('[data-ct-area]', function (el) {
+      if (!window.DZ) return;
+      var big = el.hasAttribute('data-axis');
+      if (pts.length < 2) { if (big) DZ.ghost(el, 'The 24h price line appears after a few trades.', 1); else el.innerHTML = ''; return; }
+      /* Trades are sparse, so the price holds level until the next one (step line). */
+      el.classList.remove('dz-ghost');
+      var line = pts.map(function (k) { return { t: k.t, v: k.c }; }), cur = numbers().priceUsd;
+      if (isNum(cur)) line.push({ t: Date.now(), v: cur });   /* ends on the live price shown beside it */
+      DZ.area(el, line, { h: +el.getAttribute('data-h') || 56, step: pts.length < 40, axis: big, to: Date.now(), fmt: function (v) { return tiny(v, '$'); } });
+    });
     each('svg[data-ct-spark]', function (svg) {
       var vb = (svg.getAttribute('viewBox') || '0 0 300 56').split(/\s+/).map(Number), w = vb[2], h = vb[3];
       if (pts.length < 2) { svg.innerHTML = ''; svg.classList.add('ct-empty'); return; }
@@ -1195,8 +1174,10 @@
     if (document.hidden) return Promise.resolve();
     return loadChain().then(render);
   }
+  var slowAt = 0;
   function slow() {
     if (document.hidden) return Promise.resolve();
+    slowAt = Date.now();
     return Promise.all([loadJupiter(), loadSolUsd(), loadHistory()])
       .then(scanWallets).then(render, render);
   }
@@ -1204,7 +1185,8 @@
   function boot() {
     if (!document.querySelector('[data-ct],[data-ct-status],[data-ct-feeschart]')) return;
     if (!window.crypto || !crypto.subtle || typeof BigInt === 'undefined') return;   /* very old browsers: leave the dashes */
-    S.scan = lsGet(scanKey());
+    S.scan = loadScan();
+    try { localStorage.removeItem('cain_ct_scan_v1:' + CFG.mint); } catch (e) { /* private mode */ }
     wireCopy();
     each('[data-ct-feeschart]', function (el) { charts.push(new FeesChart(el)); });
     render();
@@ -1212,7 +1194,9 @@
     setInterval(fast, FAST_MS);
     setInterval(slow, SLOW_MS);
     setInterval(render, 5000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) fast(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) return;
+      fast().then(function () { if (Date.now() - slowAt >= SLOW_MS) return slow(); });   /* opened or left in a background tab */
+    });
   }
 
   window.CainToken = { config: CFG, view: view, refresh: function () { return fast().then(slow); } };

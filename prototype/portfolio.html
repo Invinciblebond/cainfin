@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="portfolio">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">My <em>positions</em></h1>
+        <p class="page-sub">All open liquidity positions across Byreal CLMM pools.</p>
+      </div>
+      <div class="row"><span class="muted small">Updated 12s ago</span><button class="pill">↻ Refresh</button></div>
+    </div>
+
+    <!-- Disconnected state -->
+    <section class="card" data-when="disconnected">
+      <div class="empty" style="padding:56px 16px">
+        <div class="card-title">Connect your wallet</div>
+        <p class="card-desc" style="margin-bottom:18px">Connect to view and manage your open liquidity positions.</p>
+        <button class="btn btn-primary" data-open="#walletModal">Connect wallet</button>
+        <p class="note" style="margin-top:16px">Prototype tip: connect to see the populated layout.</p>
+      </div>
+    </section>
+
+    <div class="stack" data-when="connected">
+      <section class="card kpi-grid c4" aria-label="Totals">
+        <div class="kpi-cell"><span class="kpi-label">Total pooled</span><span class="kpi-value">$12,480<span class="dim">.22</span></span></div>
+        <div class="kpi-cell"><span class="kpi-label">Total PnL</span><span class="kpi-value up">+$1,204<span class="dim">.18</span></span></div>
+        <div class="kpi-cell"><span class="kpi-label">Uncollected fees</span><span class="kpi-value">$86<span class="dim">.40</span></span></div>
+        <div class="kpi-cell"><span class="kpi-label">Positions</span><span class="kpi-value">4</span></div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-header"><div class="card-title-row"><span>Value over time</span></div><div class="pill-group" data-select><button class="pill sm">7D</button><button class="pill sm active">30D</button><button class="pill sm">All</button></div></div>
+          <div id="valChart"></div>
+        </section>
+        <section class="card">
+          <div class="card-header"><div class="card-title-row"><span>Allocation</span></div></div>
+          <div class="stack-sm">
+            <div><div class="row-between small" style="margin-bottom:6px"><span class="primary">Alpha · SPYx / USDC</span><span class="mono muted">48%</span></div><div class="meter"><i style="width:48%"></i></div></div>
+            <div><div class="row-between small" style="margin-bottom:6px"><span class="primary">BlackOpal · SOL / USDC</span><span class="mono muted">27%</span></div><div class="meter"><i style="width:27%;background:#8167d9"></i></div></div>
+            <div><div class="row-between small" style="margin-bottom:6px"><span class="primary">NVDAx / USDC</span><span class="mono muted">16%</span></div><div class="meter"><i style="width:16%;background:#3fd68c"></i></div></div>
+            <div><div class="row-between small" style="margin-bottom:6px"><span class="primary">SOL / USD1</span><span class="mono muted">9%</span></div><div class="meter"><i style="width:9%;background:#eda23c"></i></div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-row"><span>Open positions</span><span class="muted">· 3 in range · 1 out</span></div>
+          <div class="pill-group" data-select><button class="pill active">All</button><button class="pill">In range</button><button class="pill">Out of range</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Pool</th><th>Range</th><th class="num">Liquidity</th><th class="num">Fees</th><th class="num">PnL</th><th class="num">Actions</th></tr></thead>
+            <tbody>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#3779ed;color:#fff">α</span><div><div class="primary">SPYx / USDC</div><div class="cell-sub">Alpha · Balanced width</div></div></div></td><td><div class="row" style="gap:10px"><div class="range-bar" style="width:130px"><i style="left:22%;right:30%"></i><b style="left:48%"></b></div><span class="tag tag-buy">In range</span></div><div class="cell-sub mono">$648.1 – $712.4</div></td><td class="num mono">$5,990.50</td><td class="num mono up">$41.20</td><td class="num mono up">+$612.08</td><td class="num"><div class="pill-group" style="justify-content:flex-end"><button class="pill sm">Collect</button><button class="pill sm" data-open="#closeModal">Close</button></div></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#111;color:#e6e6e6;border:1px solid #222">◈</span><div><div class="primary">SOL / USDC</div><div class="cell-sub">BlackOpal · Narrow width</div></div></div></td><td><div class="row" style="gap:10px"><div class="range-bar" style="width:130px"><i style="left:38%;right:40%"></i><b style="left:44%"></b></div><span class="tag tag-buy">In range</span></div><div class="cell-sub mono">$204.0 – $218.5</div></td><td class="num mono">$3,369.66</td><td class="num mono up">$28.74</td><td class="num mono up">+$401.22</td><td class="num"><div class="pill-group" style="justify-content:flex-end"><button class="pill sm">Collect</button><button class="pill sm" data-open="#closeModal">Close</button></div></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#3fd68c">W</span><div><div class="primary">NVDAx / USDC</div><div class="cell-sub">Wide width</div></div></div></td><td><div class="row" style="gap:10px"><div class="range-bar" style="width:130px"><i style="left:10%;right:12%"></i><b style="left:62%"></b></div><span class="tag tag-buy">In range</span></div><div class="cell-sub mono">$151.2 – $204.8</div></td><td class="num mono">$1,996.84</td><td class="num mono up">$12.06</td><td class="num mono up">+$214.90</td><td class="num"><div class="pill-group" style="justify-content:flex-end"><button class="pill sm">Collect</button><button class="pill sm" data-open="#closeModal">Close</button></div></td></tr>
+              <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#28568a;color:#fff">X</span><div><div class="primary">SOL / USD1</div><div class="cell-sub">Narrow width</div></div></div></td><td><div class="row" style="gap:10px"><div class="range-bar" style="width:130px"><i style="left:20%;right:52%"></i><b style="left:78%;background:var(--red-sell-ink)"></b></div><span class="tag tag-sell">Out of range</span></div><div class="cell-sub mono">$188.0 – $201.2</div></td><td class="num mono">$1,123.22</td><td class="num mono">$4.40</td><td class="num mono down">−$24.02</td><td class="num"><div class="pill-group" style="justify-content:flex-end"><button class="pill sm">Rebalance</button><button class="pill sm" data-open="#closeModal">Close</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span>Activity</span></div></div>
+        <table class="tbl compact">
+          <tbody>
+            <tr><td><span class="tag tag-buy">Deposit</span></td><td class="primary">SPYx / USDC</td><td class="num mono">$2,000.00</td><td class="num muted">3d ago</td></tr>
+            <tr><td><span class="tag tag-blue">Collect</span></td><td class="primary">SOL / USDC</td><td class="num mono">$18.42</td><td class="num muted">5d ago</td></tr>
+            <tr><td><span class="tag tag-sell">Withdraw</span></td><td class="primary">CRCLx / USDC</td><td class="num mono">$640.00</td><td class="num muted">1w ago</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal" id="closeModal"><div class="modal-box">
+    <div class="row-between" style="margin-bottom:16px"><div class="card-title">Close position</div><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <p class="card-desc">Removes all liquidity, collects uncollected fees and returns USDC to your wallet. A $0.20 flat fee applies.</p>
+    <div class="inset" style="margin:16px 0"><div class="kv"><span>You receive</span><b class="mono">≈ 5,990.50 USDC</b></div><div class="kv"><span>Fees collected</span><b class="mono up">$41.20</b></div><div class="kv"><span>Cain fee</span><b class="mono">$0.20</b></div></div>
+    <div class="row"><button class="btn btn-ghost grow" data-close>Cancel</button><button class="btn btn-primary grow" data-close>Close position</button></div>
+  </div></div>
+
+  <script>
+    Dream.area('#valChart', Dream.series(8, 50, 11000, 0.015, 0.002), { h: 150, y: ['$12.5K', '$11.0K'], x: ['Nov 6', 'Nov 20', 'Dec 6'], grid: true });
+  </script>
+</body>
+</html>

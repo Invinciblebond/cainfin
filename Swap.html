@@ -443,6 +443,9 @@ twq('config','rd44t');
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-app h-full font-sans">
     <!-- Default Statcounter code for urlsify
@@ -469,82 +472,41 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 <script src="/js/sidebar.js"></script>
 
 <!-- ══ MAIN ══ -->
-<main style="flex:1; display:flex; flex-direction:column; height:100vh; overflow:hidden;" class="dot-grid">
+<main style="flex:1; display:flex; flex-direction:column; height:100vh; overflow-y:auto;">
+<div class="dz workspace" id="swap-page">
 
-  <!-- Topbar -->
-  <header style="height:64px; padding:0 32px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; border-bottom:1px solid rgba(255,255,255,0.05);">
-    <div style="flex:1; max-width:420px;">
-      <div style="position:relative;">
-        <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#555; display:flex;">
-          <svg style="width:16px; height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        </span>
-        <input style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:8px 60px 8px 38px; font-size:13px; color:#fff; outline:none; font-family:'Geist',sans-serif;" placeholder="Search tokens and pairs" type="text" onfocus="this.style.borderColor='rgba(255,255,255,0.2)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
-        <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); display:flex; gap:4px; align-items:center;">
-          <kbd style="font-size:9px; color:#555; border:1px solid rgba(255,255,255,0.15); border-radius:4px; padding:1px 5px; background:rgba(255,255,255,0.04);">⌘</kbd>
-          <kbd style="font-size:9px; color:#555; border:1px solid rgba(255,255,255,0.15); border-radius:4px; padding:1px 5px; background:rgba(255,255,255,0.04);">K</kbd>
-        </span>
-      </div>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div><div id="cain-wallet-root"></div></div>
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Swap, <em>then get paid</em></h1>
+      <p class="page-sub">Secure, instant exchange routed through Jupiter across every Solana DEX. Each $CAIN swap earns ≈0.3% back in $CAIN.</p>
     </div>
-    <div style="display:flex; align-items:center; gap:12px;">
-      <a href="/Riskdisclosurestatement" style="padding:8px; color:#555; border-radius:8px; display:flex; transition:color 0.15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#555'">
-        <svg style="width:20px; height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-      </a>
-      <div class="dropdown">
-        <button onclick="toggleDropdown()" style="padding:8px; color:#555; border-radius:8px; background:none; border:none; cursor:pointer; display:flex;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#555'">
-          <svg style="width:20px; height:20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        </button>
-        <div id="community-dropdown" class="dropdown-menu">
-          <a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://x.com/CainFinance" target="_blank" rel="noopener">X</a>
-          <a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Discord</a>
-          <a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener">Reddit</a>
-          <a href="/Tokenomics">Cain Token</a>
-          <a href="mailto:cain@cain.finance">Contact</a>
-        </div>
-      </div>
-      <div style="width:1px; height:32px; background:rgba(255,255,255,0.1);"></div>
+    <div class="card banner" style="padding:10px 16px"><span class="tag tag-orange">Soon</span><span class="muted small">Cross-chain swaps are coming</span></div>
+  </div>
 
-      <!-- ══ WALLET: React (Wallet Adapter) island mounts here ══ -->
-      <div style="position:relative;">
-        <div id="cain-wallet-root"></div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ══ CONTENT: true center ══ -->
-  <div style="flex:1; overflow-y:auto; display:flex; align-items:flex-start; justify-content:center; padding:48px 32px 80px;">
-    <div style="display:flex; align-items:flex-start; gap:24px;">
-
-      <!-- Left column -->
-      <div style="display:flex; flex-direction:column; align-items:flex-start;">
-
-        <!-- Swap card -->
-        <div class="swap-card">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
-            <div>
-              <div style="font-size:16px; font-weight:600; color:#e2e2e2;">Swap</div>
-              <div style="font-size:11px; color:#444; margin-top:2px;">Secure, instant exchange</div>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <button id="tokens-held-btn" class="tokens-held-btn" onclick="toggleTokensHeld()">
+  <div class="split">
+    <div class="stack">
+    <!-- Swap box -->
+    <section class="card swap-card">
+      <div class="card-header">
+        <div class="pill-group"><span class="pill active">Swap</span></div>
+        <div class="row" style="gap:6px">
+          <button id="tokens-held-btn" class="tokens-held-btn" onclick="toggleTokensHeld()">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><circle cx="18" cy="16" r="2"/></svg>
                 <span>Tokens</span>
                 <svg class="tokens-held-chevron" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
               </button>
-              <button onclick="toggleSlippage()" style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:9px; padding:6px 10px; font-size:11px; color:#555; cursor:pointer; display:flex; align-items:center; gap:6px; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
-                <span id="slip-display">0.5%</span>
-              </button>
-            </div>
-          </div>
+          <button class="pill" onclick="toggleSlippage()">Slippage <span id="slip-display">0.5%</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+      </div>
 
-          <!-- Tokens Held panel (hidden until wallet connects + fetch succeeds) -->
-          <div id="tokens-held-panel" class="tokens-held-panel">
+      <div id="tokens-held-panel" class="tokens-held-panel">
             <div class="tokens-held-list" id="tokens-held-list"></div>
           </div>
 
-          <!-- Slippage panel -->
-          <div id="slip-panel" style="display:none; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:14px; padding:14px 16px; margin-bottom:14px;">
+      <div id="slip-panel" style="display:none; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:14px; padding:14px 16px; margin-bottom:14px;">
             <p style="font-size:10px; color:#444; text-transform:uppercase; letter-spacing:0.08em; margin:0 0 10px;">Slippage tolerance</p>
             <div style="display:flex; gap:8px; align-items:center;">
               <button class="slip-opt" onclick="setSlip('0.1',this)">0.1%</button>
@@ -554,108 +516,48 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
             </div>
           </div>
 
-          <!-- You Pay -->
-          <div class="token-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <span style="font-size:11px; color:#444; text-transform:uppercase; letter-spacing:0.07em;">You pay</span>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <div style="display:flex; gap:4px;">
-                  <button onclick="setPct(25)"  style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">25%</button>
-                  <button onclick="setPct(50)"  style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">50%</button>
-                  <button onclick="setPct(100)" style="font-size:10px; color:#555; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:6px; padding:2px 7px; cursor:pointer; font-family:'Geist',sans-serif;" onmouseover="this.style.color='#aaa'" onmouseout="this.style.color='#555'">MAX</button>
-                </div>
-                <span style="font-size:11px; color:#444;">Bal: <span id="from-bal" style="color:#666;">0.00</span></span>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <input id="from-input" type="number" placeholder="0.00" oninput="onAmountChange()" style="font-size:32px;" />
-              <button class="token-selector" onclick="openModal('from')">
-                <div class="token-icon" id="from-icon" style="background:#2563eb;color:#fff;">U</div>
-                <span class="token-name" id="from-name">USDC</span>
-                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#555" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
-              </button>
-            </div>
-            <div style="margin-top:8px; font-size:12px; color:#3a3a3a;" id="from-usd">$0.00</div>
-          </div>
+      <div class="field">
+        <div class="field-label"><span>You pay</span><span class="row" style="gap:6px"><span class="mono">Bal: <span id="from-bal">0.00</span></span><button class="pill sm" onclick="setPct(25)">25%</button><button class="pill sm" onclick="setPct(50)">50%</button><button class="pill sm" onclick="setPct(100)">MAX</button></span></div>
+        <div class="amount-row">
+          <input id="from-input" class="amount-input" type="number" placeholder="0.00" oninput="onAmountChange()" inputmode="decimal" />
+          <button class="token-btn token-selector" onclick="openModal('from')"><div class="token-icon asset-badge" id="from-icon" style="background:#2563eb;color:#fff;">U</div><span class="token-name" id="from-name">USDC</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="muted small" style="margin-top:6px" id="from-usd">$0.00</div>
+      </div>
+      <button class="flip" onclick="flip()" aria-label="Flip tokens"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16m0 0l-4-4m4 4l4-4M17 20V4m0 0l-4 4m4-4l4 4"/></svg></button>
+      <div class="field">
+        <div class="field-label"><span>You receive</span><span class="mono">Bal: <span id="to-bal">0.00</span></span></div>
+        <div class="amount-row">
+          <input id="to-input" class="amount-input" type="number" placeholder="0.00" readonly />
+          <button class="token-btn token-selector" onclick="openModal('to')"><div class="token-icon asset-badge" id="to-icon" style="background:#132040;color:#5b9bd5;">α</div><span class="token-name" id="to-name">nALPHA</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="muted small" style="margin-top:6px" id="to-usd">$0.00</div>
+      </div>
 
-          <!-- Flip -->
-          <div style="display:flex; justify-content:center;">
-            <button class="flip-btn" onclick="flip()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
-            </button>
-          </div>
-
-          <!-- You Receive -->
-          <div class="token-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <span style="font-size:11px; color:#444; text-transform:uppercase; letter-spacing:0.07em;">You receive</span>
-              <span style="font-size:11px; color:#444;">Bal: <span id="to-bal" style="color:#666;">0.00</span></span>
-            </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <input id="to-input" type="number" placeholder="0.00" readonly style="font-size:32px; cursor:default; color:#aaa;" />
-              <button class="token-selector" onclick="openModal('to')">
-                <div class="token-icon" id="to-icon" style="background:#132040;color:#5b9bd5;">α</div>
-                <span class="token-name" id="to-name">nALPHA</span>
-                <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#555" stroke-width="2"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
-              </button>
-            </div>
-            <div style="margin-top:8px; font-size:12px; color:#3a3a3a;" id="to-usd">$0.00</div>
-          </div>
-
-          <!-- Details -->
-          <div id="detail-block" style="display:none; margin-top:14px; padding:14px 16px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06); border-radius:14px;">
+      <div id="detail-block" style="display:none; margin-top:14px; padding:14px 16px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06); border-radius:14px;">
             <div class="detail-row"><span>Rate</span><span class="val" id="d-rate">-</span></div>
             <div class="detail-row"><span>Fee</span><span class="val" style="display:flex;align-items:center;"><span id="d-impact" style="color:#4ade80;">-</span><span class="fee-info-wrap"><span class="fee-info-icon">i</span><div class="fee-tooltip"><div class="fee-tooltip-arrow"></div><div class="fee-tooltip-title"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Fee Discount</div><div class="fee-tooltip-body">Hold <span class="fee-tooltip-highlight">5+ CAIN</span> tokens to unlock reduced fees - as low as <span class="fee-tooltip-highlight">0.04%</span> instead of the standard rate.<div class="fee-tooltip-cain">✦ CAIN holder perk</div></div></div></span></span></div>
             <div class="detail-row"><span>Min. received</span><span class="val" id="d-min">-</span></div>
             <div class="detail-row"><span>Network fee</span><span class="val">Handled by Jupiter</span></div>
           </div>
 
-          <button id="swap-cta" class="swap-btn swap-btn-disabled" onclick="doSwap()">Enter an amount</button>
-        </div>
+      <button id="swap-cta" class="swap-btn swap-btn-disabled" onclick="doSwap()">Enter an amount</button>
+    </section>
 
-        <!-- Popular Pairs -->
-        <div class="pairs-label">Popular pairs</div>
-        <div class="pairs-grid">
-          <div class="pair-card" onclick="selectPair('USDC','nALPHA')">
-            <div class="pair-icons">
-              <div class="pair-icon" style="background:#2563eb;color:#fff;">U</div>
-              <div class="pair-icon" style="background:#132040;color:#5b9bd5;">α</div>
-            </div>
-            <div><div class="pair-name">USDC / nALPHA</div><div class="pair-apy">10.37% APY</div></div>
-          </div>
-          <div class="pair-card" onclick="selectPair('USDC','nOPAL')">
-            <div class="pair-icons">
-              <div class="pair-icon" style="background:#2563eb;color:#fff;">U</div>
-              <div class="pair-icon" style="background:#252525;color:#999;">◈</div>
-            </div>
-            <div><div class="pair-name">USDC / nOPAL</div><div class="pair-apy">12.23% APY</div></div>
-          </div>
-          <div class="pair-card" onclick="selectPair('USDC','nTBILL')">
-            <div class="pair-icons">
-              <div class="pair-icon" style="background:#2563eb;color:#fff;">U</div>
-              <div class="pair-icon" style="background:#122212;color:#4ade80;">T</div>
-            </div>
-            <div><div class="pair-name">USDC / nTBILL</div><div class="pair-apy">2.88% APY</div></div>
-          </div>
-          <div class="pair-card" onclick="selectPair('USDC','nBASIS')">
-            <div class="pair-icons">
-              <div class="pair-icon" style="background:#2563eb;color:#fff;">U</div>
-              <div class="pair-icon" style="background:#16184a;color:#818cf8;">B</div>
-            </div>
-            <div><div class="pair-name">USDC / nBASIS</div><div class="pair-apy">4.27% APY</div></div>
-          </div>
-        </div>
+  <!-- Recent transactions (filled from this browser's swap history by /js/swap-page-integration.js) -->
+  <section class="card" id="recent-drawer">
+    <div class="card-header"><div class="card-title-row"><span>Recent transactions</span></div></div>
+    <div class="dz-txns">
+      <div class="txn-row"><div><div class="white">No swaps yet</div><div class="cell-sub">Your completed swaps will appear here</div></div></div>
+    </div>
+  </section>
+    </div>
 
-        <!-- Info note -->
-        <div class="info-note">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <p style="font-size:11px; color:#444; line-height:1.7; margin:0;">Swaps route through <span style="color:#777; font-weight:500;">Jupiter</span> across all Solana DEXes for best execution. All vault tokens are backed 1:1 by their underlying real-world assets. Redemption periods may apply - check each vault's terms before swapping.</p>
-        </div>
-      </div>
-
-      <!-- Route panel -->
-      <div class="route-panel" id="route-panel">
-        <div style="font-size:11px; color:#444; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:12px; padding-left:4px;">Route</div>
+    <!-- Right column -->
+    <div class="stack">
+      <section class="card route-panel" id="route-panel">
+        <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Route</span></div><span class="muted small">Jupiter · every Solana DEX</span></div>
+        <div class="route-idle inset empty" style="padding:28px 16px">Enter an amount to see the best route.</div>
         <div id="route-loading" class="route-card" style="text-align:center; padding:28px 20px;">
           <div class="loading-dots" style="margin-bottom:14px;"><span></span><span></span><span></span></div>
           <p style="font-size:13px; font-weight:500; color:#777; margin:0 0 6px;">Finding best swap</p>
@@ -689,35 +591,25 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
+      <section class="card">
+        <div class="card-header" style="margin-bottom:8px"><div class="card-title-row"><span>Popular pairs</span></div></div>
+        <table class="tbl compact"><tbody>
+            <tr class="click" onclick="selectPair('USDC','nALPHA')"><td><div class="contract-cell"><span class="badge-stack"><span class="asset-badge"><img src="https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp" alt="" onerror="this.replaceWith('$')"></span><span class="asset-badge" style="background:#3779ed;color:#fff">α</span></span><span class="primary">USDC / nALPHA</span></div></td><td class="num primary">10.37% APY</td></tr>
+            <tr class="click" onclick="selectPair('USDC','nOPAL')"><td><div class="contract-cell"><span class="badge-stack"><span class="asset-badge"><img src="https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp" alt="" onerror="this.replaceWith('$')"></span><span class="asset-badge" style="background:#8167d9;color:#fff">◈</span></span><span class="primary">USDC / nOPAL</span></div></td><td class="num primary">12.23% APY</td></tr>
+            <tr class="click" onclick="selectPair('USDC','nTBILL')"><td><div class="contract-cell"><span class="badge-stack"><span class="asset-badge"><img src="https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp" alt="" onerror="this.replaceWith('$')"></span><span class="asset-badge" style="background:#42a5d4;color:#111">T</span></span><span class="primary">USDC / nTBILL</span></div></td><td class="num primary">2.88% APY</td></tr>
+            <tr class="click" onclick="selectPair('USDC','nBASIS')"><td><div class="contract-cell"><span class="badge-stack"><span class="asset-badge"><img src="https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp" alt="" onerror="this.replaceWith('$')"></span><span class="asset-badge" style="background:#f5b841;color:#111">B</span></span><span class="primary">USDC / nBASIS</span></div></td><td class="num primary">4.27% APY</td></tr>
+        </tbody></table>
+        <p class="note" style="margin-top:12px">Swaps route through Jupiter across all Solana DEXes for best execution. All vault tokens are backed 1:1 by their underlying real-world assets. Redemption periods may apply - check each vault's terms before swapping.</p>
+      </section>
     </div>
   </div>
+
+</div>
 </main>
 
-<!-- Recent drawer -->
-<button class="recent-btn" id="recent-btn" onclick="toggleDrawer()">
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-  Recent
-</button>
-<div class="recent-drawer" id="recent-drawer">
-  <div style="padding:20px 20px 14px; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:space-between;">
-    <h3 style="font-size:14px; font-weight:600; color:#e2e2e2; margin:0;">Recent transactions</h3>
-    <button onclick="toggleDrawer()" style="color:#555; background:none; border:none; cursor:pointer; font-size:18px; line-height:1;">✕</button>
-  </div>
-  <div style="flex:1; overflow-y:auto;">
-    <div class="txn-row"><div><div style="font-size:13px;font-weight:500;color:#666;">No swaps yet</div><div style="font-size:11px;color:#444;margin-top:2px;">Your completed swaps will appear here</div></div></div>
-  </div>
-</div>
-
-<!-- Coming soon toast -->
-<div id="coming-toast">
-  <div id="coming-toast-text">
-    <span class="pill">June</span>
-    Cross-chain swaps coming this June!
-  </div>
-  <div id="coming-toast-bar-track"><div id="coming-toast-bar"></div></div>
-</div>
+<button class="recent-btn" id="recent-btn" hidden style="display:none"></button>
 
 <!-- Token modal -->
 <div class="token-modal" id="token-modal" onclick="if(event.target===this)closeModal()">
@@ -739,8 +631,8 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 // ── Pinned tokens - always pinned at top of list regardless of search ──
 // Vault tokens (nALPHA, nOPAL, etc.) removed until real mints are available.
 const PINNED_TOKENS = [
-  { symbol:'USDC', name:'USD Coin', address:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', decimals:6, bg:'#2563eb', fg:'#fff', letter:'U' },
-  { symbol:'SOL',  name:'Solana',   address:'So11111111111111111111111111111111111111112',  decimals:9, bg:'#9945ff', fg:'#fff', letter:'◎' },
+  { symbol:'USDC', name:'USD Coin', address:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', decimals:6, bg:'#2563eb', fg:'#fff', letter:'$', logoURI:'https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp' },
+  { symbol:'SOL',  name:'Solana',   address:'So11111111111111111111111111111111111111112',  decimals:9, bg:'#9945ff', fg:'#fff', letter:'◎', logoURI:'/assets/chains/solana.png' },
 ];
 
 // ── On-demand token search via Jupiter Search API ──

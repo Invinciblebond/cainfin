@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Earn — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="earn">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <!-- Faucet banner -->
+    <a class="card banner hover" href="faucet.html">
+      <div class="row"><span class="live-dot"></span><span class="white">New to Cain?</span><span class="muted hide-sm">Claim free tokens on the faucet to try the platform.</span></div>
+      <span class="muted">Open faucet →</span>
+    </a>
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">LP yield, <em>aggregated</em></h1>
+        <p class="page-sub">Deposit USDC once. Cain routes it into Solana's deepest concentrated-liquidity pools and real-world asset vaults.</p>
+      </div>
+      <div class="pill-group" data-select>
+        <button class="pill">24h</button><button class="pill">7D</button><button class="pill">30D</button><button class="pill active">All</button>
+      </div>
+    </div>
+
+    <!-- Key figures -->
+    <section class="card kpi-grid" aria-label="Your position">
+      <div class="kpi-cell"><span class="kpi-label">Your balance</span><span class="kpi-value">$12,480<span class="dim">.22</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Current APY</span><span class="kpi-value">11<span class="dim">.42%</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Total earnings</span><span class="kpi-value">$1,204<span class="dim">.18</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Active redemptions</span><span class="kpi-value">$0<span class="dim">.00</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Available to invest</span><span class="kpi-value">$3,200<span class="dim">.00</span></span></div>
+      <div class="kpi-cell"><span class="kpi-label">Fees earnt · $CAIN</span><span class="kpi-value">4<span class="dim">.21 SOL</span></span></div>
+    </section>
+
+    <!-- Balance -->
+    <section class="card" aria-label="Balance over time">
+      <div class="card-header">
+        <div class="card-title-row"><span class="live-dot"></span><span>Your balance</span></div>
+        <div class="pill-group" data-select>
+          <button class="pill active">1M</button><button class="pill">3M</button><button class="pill">1Y</button><button class="pill">All</button>
+        </div>
+      </div>
+      <div class="live-grid">
+        <div class="live-stats">
+          <div>
+            <div class="live-stat-val">$12,480<span class="dim">.22</span></div>
+            <div class="live-stat-label"><span class="up">+$412.06 (3.41%)</span> in the last month</div>
+          </div>
+          <div>
+            <div class="live-stat-val">$3,200<span class="dim">.00</span></div>
+            <div class="live-stat-label">Stablecoins in your wallet you can invest</div>
+          </div>
+          <div class="row"><a class="btn btn-primary" href="#vaults">Start earning</a><a class="btn btn-ghost" href="swap.html">Get USDC</a></div>
+        </div>
+        <div id="balChart"></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- $CAIN -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-row"><span class="asset-badge" style="background:#e6e6e6">C</span><span class="white">$CAIN</span><span class="tag tag-neutral">pump.fun</span></div>
+          <div class="pill-group" data-select><button class="pill sm active">24h</button><button class="pill sm">7D</button></div>
+        </div>
+        <div class="row-between" style="align-items:flex-end">
+          <div>
+            <div class="big-metric" style="margin-bottom:4px">$0.0000<span class="dim">4182</span></div>
+            <div class="small"><span class="up">+18.40%</span> <span class="muted">· 24h</span></div>
+          </div>
+          <div style="width:52%" data-spark="11" data-drift="0.012" data-h="56"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="grid-3" style="gap:12px">
+          <div><div class="stat-val">$41<span class="dim">.8K</span></div><div class="stat-label">Market cap</div></div>
+          <div><div class="stat-val">1,284</div><div class="stat-label">Holders</div></div>
+          <div><div class="stat-val">4<span class="dim">.21 SOL</span></div><div class="stat-label">Fees earnt</div></div>
+        </div>
+        <div class="row" style="margin-top:18px"><a class="btn btn-primary" href="token.html">Buy $CAIN</a><a class="btn btn-ghost" href="token.html">Details</a><span class="muted small" style="margin-left:auto">Dev sells: 0 · <a class="link" href="token.html#verify">Verify</a></span></div>
+      </section>
+
+      <!-- Swap bonus -->
+      <section class="card feature">
+        <div class="card-title-row"><span>Swap to earn</span></div>
+        <h2 class="card-title" style="font-size:24px;letter-spacing:-0.6px">Swap on Cain. <em class="serif">Get paid in $CAIN.</em></h2>
+        <p class="card-desc">Every swap on the Swap page earns a bonus of roughly 0.3% of the trade size in $CAIN, paid out at the end of each day at no extra cost. Think of it as an airdrop.</p>
+        <div class="inset row-between">
+          <div><div class="stat-val">≈0<span class="dim">.3%</span></div><div class="stat-label">Bonus per swap</div></div>
+          <div><div class="stat-val">23:59</div><div class="stat-label">Daily payout (UTC)</div></div>
+          <div class="hide-sm"><div class="stat-val">$0<span class="dim">.00</span></div><div class="stat-label">Extra cost</div></div>
+        </div>
+        <div class="row"><a class="btn btn-primary" href="swap.html">Swap to earn</a><a class="link small" href="token.html">How the bonus works</a></div>
+      </section>
+    </div>
+
+    <!-- Onboarding -->
+    <section class="card">
+      <div class="card-header">
+        <div><h2 class="card-title">Get ready to start earning</h2><p class="card-desc" style="margin-top:4px">Complete these steps to unlock earning on Cain.</p></div>
+        <div class="row" style="min-width:200px"><div class="meter green grow"><i style="width:33%"></i></div><span class="muted small">1/3 completed</span></div>
+      </div>
+      <div class="grid-3" style="gap:12px">
+        <div class="inset step done" style="border-top:1px solid var(--rule-subtle)"><span class="step-n">✓</span><div><div class="white">Connect your wallet</div><div class="cell-sub">Link a supported wallet to get started.</div></div></div>
+        <a class="inset step" href="faucet.html" style="border-top:1px solid var(--rule-subtle)"><span class="step-n">2</span><div><div class="white">Claim from the faucet</div><div class="cell-sub">Grab some free tokens to try things out.</div></div></a>
+        <a class="inset step" href="#vaults" style="border-top:1px solid var(--rule-subtle)"><span class="step-n">3</span><div><div class="white">Deposit into a vault</div><div class="cell-sub">Pick a vault and start earning yield.</div></div></a>
+      </div>
+    </section>
+
+    <!-- Vaults -->
+    <section class="card" id="vaults">
+      <div class="card-header">
+        <div class="card-title-row"><span class="white" style="font-size:18px">Explore our vaults</span><span class="muted">· 10 vaults</span></div>
+        <div class="pill-group" data-select>
+          <button class="pill active">All</button><button class="pill">Stocks</button><button class="pill">Funds</button><button class="pill">Lending</button><button class="pill">Cryptocurrency</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:14px;margin-bottom:18px">
+        <a class="inset feature" href="vault.html?v=blackopal">
+          <div class="feature-top">
+            <span class="asset-badge xl" style="background:#111;color:#e6e6e6;border:1px solid #222">◈</span>
+            <div class="grow"><div class="white" style="font-size:16px">BlackOpal LiquidStone II</div><div class="cell-sub">Payment financing · SOL / USDC</div></div>
+            <span class="tag tag-blue">Featured</span>
+          </div>
+          <p class="card-desc">Investment grade short-duration payment receivables. Designed for consistent, risk-adjusted income.</p>
+          <div class="row-between"><div><div class="stat-val">13<span class="dim">.20%</span></div><div class="stat-label">APY</div></div><div><div class="stat-val">$1<span class="dim">.92M</span></div><div class="stat-label">TVL</div></div><div style="width:38%" data-spark="5" data-h="40"></div></div>
+        </a>
+        <a class="inset feature" href="vault.html">
+          <div class="feature-top">
+            <span class="asset-badge xl" style="background:#3779ed;color:#fff">α</span>
+            <div class="grow"><div class="white" style="font-size:16px">Alpha</div><div class="cell-sub">Diversified Index · SPYx / USDC</div></div>
+            <span class="tag tag-blue">Flagship</span>
+          </div>
+          <p class="card-desc">Cain's flagship real-world yield vault: passive exposure to a diversified portfolio of Cain's top yield-generating assets.</p>
+          <div class="row-between"><div><div class="stat-val">12<span class="dim">.97%</span></div><div class="stat-label">APY</div></div><div><div class="stat-val">$4<span class="dim">.18M</span></div><div class="stat-label">TVL</div></div><div style="width:38%" data-spark="21" data-h="40"></div></div>
+        </a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Vault</th><th>Token</th><th class="num">APY</th><th class="num">TVL</th><th>Assets</th><th>Networks</th><th>Supported apps</th></tr></thead>
+          <tbody id="vaultRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Private vaults -->
+    <section class="card">
+      <div class="card-header" style="margin-bottom:8px"><h2 class="card-title">Private vaults</h2><span class="tag tag-neutral">Institutional</span></div>
+      <p class="card-desc" style="max-width:560px">Private investment strategies backed by large institutions and built on Cain. Reach out on <a class="link" href="#">Discord</a> or <a class="link" href="#">X</a> to work with us on a new vault.</p>
+      <div class="empty" style="border:1px dashed #222;border-radius:12px;margin-top:16px">No private vaults yet</div>
+    </section>
+  </main>
+
+  <script>
+    Dream.area('#balChart', Dream.series(4, 60, 12000, 0.012, 0.0006), { h: 150, y: ['$12.5K', '$11.9K'], pill: '$12,480', x: ['Nov 6', 'Nov 13', 'Nov 20', 'Nov 27', 'Dec 6'] });
+
+    var vaults = [
+      ['α', '#3779ed', '#fff', 'MSTRx / USDC', 'Diversified Index', 'MSTRX / USDC', '14.82', '1.24M', 'stocks', 11],
+      ['◈', '#8167d9', '#fff', 'CRCLx / USDC', 'Payment financing', 'CRCLX / USDC', '12.10', '864K', 'stocks', 12],
+      ['B', '#f5b841', '#111', 'SUI / USDC', 'Crypto Basis', 'SUI / USDC', '18.44', '412K', 'crypto', 13],
+      ['T', '#42a5d4', '#111', 'COINx / USDC', 'US Treasuries', 'COINX / USDC', '9.73', '2.06M', 'stocks', 14],
+      ['W', '#3fd68c', '#111', 'NVDAx / USDC', 'Private Credit', 'NVDAX / USDC', '16.05', '3.31M', 'stocks', 15],
+      ['C', '#e87c82', '#111', 'AMZNx / USDC', 'Private Credit', 'AMZNX / USDC', '11.38', '978K', 'stocks', 16],
+      ['X', '#28568a', '#fff', 'SOL / USD1', 'Prime Brokerage Lending', 'SOL / USD1', '21.60', '5.42M', 'lending', 17],
+      ['A', '#eda23c', '#111', 'WLFI / USDC', 'Private Credit', 'WLFI / USDC', '24.12', '318K', 'crypto', 18]
+    ];
+    document.getElementById('vaultRows').innerHTML = vaults.map(function (v) {
+      return '<tr class="click" onclick="location.href=\'vault.html\'">' +
+        '<td><div class="contract-cell"><span class="asset-badge lg" style="background:' + v[1] + ';color:' + v[2] + '">' + v[0] + '</span><div><div class="primary">' + v[3] + '</div><div class="cell-sub">' + v[4] + '</div></div></div></td>' +
+        '<td><span class="tag tag-neutral mono">' + v[5] + '</span></td>' +
+        '<td class="num primary">' + v[6] + '%</td>' +
+        '<td class="num mono">$' + v[7] + '</td>' +
+        '<td><div class="row" style="gap:8px"><div style="width:90px" data-spark="' + v[9] + '" data-h="22"></div></div></td>' +
+        '<td><span class="badge-stack"><span class="asset-badge"><img src="../assets/chains/solana.png" alt=""></span></span></td>' +
+        '<td><span class="badge-stack"><span class="asset-badge" style="background:#3fd68c">B</span><span class="asset-badge" style="background:#eda23c">J</span></span> <span class="muted small">Byreal · Jupiter</span></td>' +
+        '</tr>';
+    }).join('');
+  </script>
+</body>
+</html>

@@ -20,269 +20,71 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/blog/blog.css">
 <!-- @solana/web3.js - for VersionedTransaction / SystemProgram.transfer (same as byreal.html) -->
 <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
 <script>window.solanaWeb3 = solanaWeb3;</script>
-<style>
-  /* ── Shop-specific styles (built on blog.css tokens) ── */
-  .shop-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; align-items:stretch;
-    max-width:1100px; margin:0 auto; }
-  .tier { position:relative; display:flex; flex-direction:column; border:1px solid var(--border);
-    border-radius:22px; background:rgba(20,20,22,0.45); padding:32px 28px 30px;
-    transition:border-color .25s, transform .25s, background .25s; }
-  .tier:hover { border-color:rgba(255,255,255,0.18); transform:translateY(-4px); background:rgba(24,24,26,0.7); }
-  .tier.featured { border-color:rgba(255,255,255,0.27);
-    background:linear-gradient(180deg, rgba(255,255,255,0.036), rgba(255,255,255,0.01)); }
-  .tier.featured::before { content:'Most popular'; position:absolute; top:-11px; left:50%;
-    transform:translateX(-50%); font-family:var(--mono); font-size:10px; letter-spacing:0.12em;
-    text-transform:uppercase; color:#0a0a0a; background:linear-gradient(135deg,var(--gold-bright),var(--gold));
-    padding:5px 14px; border-radius:100px; white-space:nowrap; }
-  .tier-name { font-size:14px; font-family:var(--mono); letter-spacing:0.06em; text-transform:uppercase;
-    color:var(--gold); margin-bottom:14px; }
-  .tier-price { display:flex; align-items:flex-end; gap:6px; margin-bottom:6px; }
-  .tier-price .amt { font-size:46px; font-weight:700; letter-spacing:-0.02em; color:var(--text); line-height:1; }
-  .tier-price .per { font-size:13px; color:var(--text-3); margin-bottom:6px; }
-  .tier-sol { font-family:var(--mono); font-size:12px; color:var(--text-2); margin-bottom:22px; min-height:16px; }
-  .tier-sol .live-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--green);
-    box-shadow:0 0 8px var(--green); margin-right:6px; vertical-align:middle; }
-  .tier-feats { list-style:none; padding:0; margin:0 0 26px; flex:1; }
-  .tier-feats li { display:flex; align-items:flex-start; gap:11px; font-size:14px; line-height:1.5;
-    color:#d9d6cf; font-weight:300; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
-  .tier-feats li:last-child { border-bottom:none; }
-  .tier-feats svg { width:17px; height:17px; flex-shrink:0; margin-top:1px; stroke:var(--gold); }
-  .tier-feats li.muted { color:var(--text-3); }
-  .tier-feats li.muted svg { stroke:var(--text-3); }
-  .buy-btn { width:100%; font-size:14px; font-weight:600; letter-spacing:0.01em; padding:14px 20px;
-    border-radius:12px; border:none; cursor:pointer; color:#0a0a0a;
-    background:linear-gradient(135deg, var(--gold-bright), var(--gold));
-    transition:transform .25s, box-shadow .25s, opacity .2s; }
-  .buy-btn:hover { transform:translateY(-1px); box-shadow:0 8px 30px rgba(255,255,255,0.21); }
-  .buy-btn:disabled { opacity:0.55; cursor:not-allowed; transform:none; box-shadow:none; }
-  .tier:not(.featured) .buy-btn { background:transparent; color:var(--gold);
-    border:1px solid rgba(255,255,255,0.24); }
-  .tier:not(.featured) .buy-btn:hover { background:var(--gold-dim); border-color:var(--gold);
-    box-shadow:none; }
-  .shop-note { max-width:1100px; margin:30px auto 0; font-size:12.5px; color:var(--text-3);
-    line-height:1.7; text-align:center; }
-  .shop-note a { color:var(--gold); text-decoration:none; border-bottom:1px solid rgba(255,255,255,0.18); }
-  .wallet-pill { display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:12px;
-    color:var(--text-2); background:var(--bg-pill); border:1px solid var(--border);
-    padding:8px 16px; border-radius:100px; margin:0 auto 4px; }
-  .wallet-pill .dot { width:7px; height:7px; border-radius:50%; background:var(--text-3); }
-  .wallet-pill.connected .dot { background:var(--green); box-shadow:0 0 8px var(--green); }
-
-  /* ── Status / success modal ── */
-  .modal-overlay { position:fixed; inset:0; z-index:9000; display:none; align-items:center;
-    justify-content:center; padding:24px; background:rgba(4,4,4,0.78); backdrop-filter:blur(8px); }
-  .modal-overlay.open { display:flex; }
-  .modal { position:relative; max-width:440px; width:100%; border:1px solid var(--border);
-    border-radius:22px; background:#0c0c0c; padding:38px 34px 34px; text-align:center;
-    box-shadow:0 30px 80px rgba(0,0,0,0.7); }
-  .modal-icon { width:60px; height:60px; border-radius:50%; margin:0 auto 20px; display:flex;
-    align-items:center; justify-content:center; }
-  .modal-icon.success { background:rgba(0,255,163,0.12); border:1px solid rgba(0,255,163,0.3); }
-  .modal-icon.success svg { width:30px; height:30px; stroke:var(--green); }
-  .modal-icon.working { background:var(--gold-dim); border:1px solid rgba(255,255,255,0.18); }
-  .modal-icon.working svg { width:28px; height:28px; stroke:var(--gold); animation:loaderSpin .8s linear infinite; }
-  .modal-icon.error { background:rgba(255,85,85,0.12); border:1px solid rgba(255,85,85,0.3); }
-  .modal-icon.error svg { width:28px; height:28px; stroke:#ff5555; }
-  @keyframes loaderSpin { to { transform:rotate(360deg); } }
-  .modal h3 { font-size:23px; font-weight:700; letter-spacing:-0.01em; color:var(--text); margin-bottom:10px; }
-  .modal p { font-size:14px; line-height:1.6; color:var(--text-2); margin-bottom:8px; font-weight:300; }
-  .modal .tx-link { font-family:var(--mono); font-size:11.5px; color:var(--text-3); word-break:break-all;
-    display:inline-block; margin:6px 0 18px; }
-  .modal .tx-link a { color:var(--gold); text-decoration:none; }
-  .modal-cta { display:inline-flex; align-items:center; justify-content:center; gap:10px; width:100%;
-    font-size:15px; font-weight:600; padding:14px 20px; border-radius:12px; text-decoration:none;
-    color:#fff; background:#5865F2; transition:transform .2s, box-shadow .2s; margin-top:8px; }
-  .modal-cta:hover { transform:translateY(-1px); box-shadow:0 8px 26px rgba(88,101,242,0.45); }
-  .modal-cta svg { width:20px; height:20px; fill:#fff; }
-  .modal-close { position:absolute; top:16px; right:16px; width:30px; height:30px; border:none;
-    background:transparent; color:var(--text-3); cursor:pointer; border-radius:8px; display:flex;
-    align-items:center; justify-content:center; transition:color .2s, background .2s; }
-  .modal-close:hover { color:var(--text); background:rgba(255,255,255,0.05); }
-  .modal-close svg { width:16px; height:16px; }
-  .modal-sub { font-size:12px; color:var(--text-3); margin-top:16px; }
-
-  @media (max-width:860px) {
-    .shop-grid { grid-template-columns:1fr; max-width:420px; }
-    .tier.featured { order:-1; }
-  }
-</style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-site">
-<div class="spotlight"></div>
+<!-- Site navigation: shared top bar lives in /js/sidebar.js -->
+<script src="/js/sidebar.js"></script>
 
-<!-- NAV -->
-<nav id="nav">
-  <a href="/" class="nav-logo">
-    <div class="nav-logo-icon">
-      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="#0a0a0a"/></svg>
+<!-- Moved into the top bar by /js/sidebar.js -->
+<button id="connect-btn" onclick="connectWallet()">Connect Wallet</button>
+
+<main class="dz workspace" id="shop-page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Support Cain</div>
+      <h1 class="hero-title">Back the protocol. <em class="serif">Unlock perks.</em></h1>
+      <p class="page-sub">A one-time contribution unlocks free swaps, Discord roles and supporter status. Paid on-chain, straight from your wallet.</p>
     </div>
-    cain<span class="nav-sub">finance</span>
-  </a>
-  <div class="nav-center">
-    <a href="/" class="nav-link">Earn</a>
-    <a href="/solusdcvault" class="nav-link">Vaults</a>
-    <a href="/Swap" class="nav-link">Swap</a>
-    <a href="/faucet" class="nav-link">Faucet</a>
-    <a href="/Tokenomics" class="nav-link">Tokenomics</a>
-    <a href="/blog" class="nav-link">Blog</a>
-    <a href="/shop" class="nav-link active">Shop</a>
+    <span class="tag tag-neutral" id="wallet-pill"><span id="wallet-pill-text">Wallet not connected</span></span>
   </div>
-  <div class="nav-right">
-    <div class="nav-dd">
-      <button class="icon-btn" aria-label="Community">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-      </button>
-      <div class="nav-dd-menu">
-        <a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12a12 12 0 008.21 11.39c.6.11.82-.26.82-.58v-2c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>GitHub</a>
-        <a href="https://x.com/CainFinance" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>X</a>
-        <a href="https://discord.gg/vMMXpMHeZz" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0015.45 3c-.2.36-.44.85-.6 1.23a18.3 18.3 0 00-5.7 0C8.98 3.85 8.73 3.36 8.53 3a19.7 19.7 0 00-4.87 1.37C.55 9 .04 13.51.3 17.96a19.9 19.9 0 006.07 3.06c.49-.67.93-1.38 1.3-2.13-.71-.27-1.39-.6-2.04-.99.17-.13.34-.26.5-.4a14.2 14.2 0 0012.1 0c.16.14.33.27.5.4-.65.39-1.33.72-2.04.99.37.75.81 1.46 1.3 2.13a19.8 19.8 0 006.07-3.06c.3-5.15-.51-9.62-2.84-13.59z"/></svg>Discord</a>
-        <a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 11.78a2.6 2.6 0 00-2.6-2.6c-.68 0-1.3.27-1.76.7a12.7 12.7 0 00-6.85-2.16l1.17-5.48 3.83.82a1.86 1.86 0 103.66-.5 1.86 1.86 0 00-3.5-.86l-4.27-.9a.43.43 0 00-.51.34l-1.3 6.1a12.8 12.8 0 00-6.96 2.15A2.6 2.6 0 002.6 9.18 2.6 2.6 0 001 13.95c0 4.05 4.71 7.32 10.52 7.32 5.81 0 10.52-3.27 10.52-7.32.62-.42 1.08-1.13 1.08-2.17z"/></svg>Reddit</a>
-        <a href="mailto:cain@cain.finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/><polyline points="22,6 12,13 2,6"/></svg>Contact</a>
-      </div>
-    </div>
-    <button id="connect-btn" class="nav-cta" onclick="connectWallet()">Connect Wallet</button>
+  <div class="grid-3">
+    <section class="card feature" data-tier="supporter">
+      <div class="row-between"><span class="white" style="font-size:16px">Swapper</span><span class="tag tag-neutral">Tier I</span></div>
+      <div><span class="big-metric" style="margin:0">$4<span class="dim">.99</span></span> <span class="muted small">one-time</span></div>
+      <div class="mono muted small" id="sol-supporter">Calculating SOL…</div>
+      <div class="divider" style="margin:4px 0"></div>
+      <div class="grow"><div class="dz-perk"><span>✓</span>Free swaps on Cain</div><div class="dz-perk off"><span>–</span>Discord tag + moderator powers</div><div class="dz-perk off"><span>–</span>Special supporter tag</div></div>
+      <button class="btn btn-ghost btn-block buy-btn" data-tier="supporter" data-usd="4.99" onclick="buyTier('supporter')">Get Swapper</button>
+    </section>
+    <section class="card feature dz-pick" data-tier="mod">
+      <div class="row-between"><span class="white" style="font-size:16px">Moderator</span><span class="tag tag-blue">Tier II</span></div>
+      <div><span class="big-metric" style="margin:0">$9<span class="dim">.99</span></span> <span class="muted small">one-time</span></div>
+      <div class="mono muted small" id="sol-mod">Calculating SOL…</div>
+      <div class="divider" style="margin:4px 0"></div>
+      <div class="grow"><div class="dz-perk"><span>✓</span>Free swaps on Cain</div><div class="dz-perk"><span>✓</span>Discord tag + moderator powers</div><div class="dz-perk off"><span>–</span>Special supporter tag</div></div>
+      <button class="btn btn-primary btn-block buy-btn" data-tier="mod" data-usd="9.99" onclick="buyTier('mod')">Get Moderator</button>
+    </section>
+    <section class="card feature" data-tier="patron">
+      <div class="row-between"><span class="white" style="font-size:16px">Supporter</span><span class="tag tag-orange">Tier III</span></div>
+      <div><span class="big-metric" style="margin:0">$14<span class="dim">.99</span></span> <span class="muted small">one-time</span></div>
+      <div class="mono muted small" id="sol-patron">Calculating SOL…</div>
+      <div class="divider" style="margin:4px 0"></div>
+      <div class="grow"><div class="dz-perk"><span>✓</span>Free swaps on Cain</div><div class="dz-perk"><span>✓</span>Discord tag + moderator powers</div><div class="dz-perk"><span>✓</span>Special supporter tag</div></div>
+      <button class="btn btn-ghost btn-block buy-btn" data-tier="patron" data-usd="14.99" onclick="buyTier('patron')">Get Supporter</button>
+    </section>
   </div>
-</nav>
+  <p class="note">Payments are made in SOL on Solana, converted from the USD price at the live rate. After a confirmed payment you'll be prompted to join our <a class="link" href="https://discord.gg/vMMXpMHeZz" target="_blank" rel="noopener">Discord</a>, where roles and tags are assigned. Need a wallet? Install <a class="link" href="https://phantom.app" target="_blank" rel="noopener">Phantom</a> or <a class="link" href="https://solflare.com" target="_blank" rel="noopener">Solflare</a>.</p>
+</main>
 
-<!-- HERO -->
-<header class="hero-wrap" style="text-align:center;">
-  <span class="eyebrow" style="margin-left:auto;margin-right:auto;"><span class="eyebrow-dot"></span>Support Cain</span>
-  <h1 class="hero-title">Back the protocol. <em>Unlock perks.</em></h1>
-  <p class="hero-sub" style="margin-left:auto;margin-right:auto;">Support Cain Finance with a one-time contribution and unlock free swaps, Discord roles, and supporter status. Paid on-chain - straight from your wallet.</p>
-</header>
-
-<!-- TIERS -->
-<section class="section">
-  <div style="text-align:center; margin-bottom:18px;">
-    <span class="wallet-pill" id="wallet-pill"><span class="dot"></span><span id="wallet-pill-text">Wallet not connected</span></span>
+<!-- Payment status -->
+<div class="dz"><div class="modal" id="modal-overlay"><div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="row-between" style="margin-bottom:14px;min-height:34px">
+    <div class="row"><span class="modal-icon working" id="modal-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" id="modal-icon-svg"><path d="M21 12a9 9 0 11-6.219-8.56" stroke-linecap="round"/></svg></span><div class="card-title" id="modal-title">Processing…</div></div>
+    <button class="icon-btn" id="modal-close" onclick="closeModal()" style="display:none" aria-label="Close">✕</button>
   </div>
-  <div class="shop-grid">
-
-    <!-- Tier 1 -->
-    <div class="tier" data-tier="supporter">
-      <div class="tier-name">Swapper</div>
-      <div class="tier-price"><span class="amt">$4.99</span><span class="per">one-time</span></div>
-      <div class="tier-sol" id="sol-supporter"><span class="live-dot"></span>Calculating SOL…</div>
-      <ul class="tier-feats">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Free swaps on Cain</li>
-        <li class="muted"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>Discord tag + moderator powers</li>
-        <li class="muted"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>Special supporter tag</li>
-      </ul>
-      <button class="buy-btn" data-tier="supporter" data-usd="4.99" onclick="buyTier('supporter')">Get Swapper</button>
-    </div>
-
-    <!-- Tier 2 (featured) -->
-    <div class="tier featured" data-tier="mod">
-      <div class="tier-name">Moderator</div>
-      <div class="tier-price"><span class="amt">$9.99</span><span class="per">one-time</span></div>
-      <div class="tier-sol" id="sol-mod"><span class="live-dot"></span>Calculating SOL…</div>
-      <ul class="tier-feats">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Free swaps on Cain</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Discord tag + moderator powers</li>
-        <li class="muted"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>Special supporter tag</li>
-      </ul>
-      <button class="buy-btn" data-tier="mod" data-usd="9.99" onclick="buyTier('mod')">Get Moderator</button>
-    </div>
-
-    <!-- Tier 3 -->
-    <div class="tier" data-tier="patron">
-      <div class="tier-name">Supporter</div>
-      <div class="tier-price"><span class="amt">$14.99</span><span class="per">one-time</span></div>
-      <div class="tier-sol" id="sol-patron"><span class="live-dot"></span>Calculating SOL…</div>
-      <ul class="tier-feats">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Free swaps on Cain</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Discord tag + moderator powers</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Special supporter tag</li>
-      </ul>
-      <button class="buy-btn" data-tier="patron" data-usd="14.99" onclick="buyTier('patron')">Get Supporter</button>
-    </div>
-
-  </div>
-  <p class="shop-note">
-    Payments are made in SOL on Solana, converted from the USD price at the live rate.
-    After a confirmed payment you'll be prompted to join our <a href="https://discord.gg/vMMXpMHeZz" target="_blank" rel="noopener">Discord</a>,
-    where roles and tags are assigned. Need a wallet? Install <a href="https://phantom.app" target="_blank" rel="noopener">Phantom</a> or <a href="https://solflare.com" target="_blank" rel="noopener">Solflare</a>.
-  </p>
-</section>
-
-<!-- STATUS / SUCCESS MODAL -->
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal">
-    <button class="modal-close" id="modal-close" onclick="closeModal()" style="display:none;" aria-label="Close">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <div class="modal-icon working" id="modal-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="modal-icon-svg"><path d="M21 12a9 9 0 11-6.219-8.56" stroke-linecap="round"/></svg>
-    </div>
-    <h3 id="modal-title">Processing…</h3>
-    <p id="modal-message">Confirm the transaction in your wallet.</p>
-    <span class="tx-link" id="modal-tx" style="display:none;"></span>
-    <div id="modal-action" style="display:none;">
-      <a class="modal-cta" href="https://discord.gg/vMMXpMHeZz" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M20.32 4.37A19.8 19.8 0 0015.45 3c-.2.36-.44.85-.6 1.23a18.3 18.3 0 00-5.7 0C8.98 3.85 8.73 3.36 8.53 3a19.7 19.7 0 00-4.87 1.37C.55 9 .04 13.51.3 17.96a19.9 19.9 0 006.07 3.06c.49-.67.93-1.38 1.3-2.13-.71-.27-1.39-.6-2.04-.99.17-.13.34-.26.5-.4a14.2 14.2 0 0012.1 0c.16.14.33.27.5.4-.65.39-1.33.72-2.04.99.37.75.81 1.46 1.3 2.13a19.8 19.8 0 006.07-3.06c.3-5.15-.51-9.62-2.84-13.59z"/></svg>
-        Join the Discord
-      </a>
-      <p class="modal-sub">Open a ticket or check #roles to claim your perks.</p>
-    </div>
-  </div>
-</div>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-grid">
-    <div class="footer-brand">
-      <a href="/" class="nav-logo">
-        <div class="nav-logo-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2L14 5.5V10.5L8 14L2 10.5V5.5L8 2Z" fill="#0a0a0a"/></svg></div>
-        cain<span class="nav-sub">finance</span>
-      </a>
-      <p>A yield aggregation protocol routing capital into real-world assets and Solana's deepest liquidity. Built for those who play the long game.</p>
-      <div class="footer-socials">
-        <a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12a12 12 0 008.21 11.39c.6.11.82-.26.82-.58v-2c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></a>
-        <a href="https://x.com/CainFinance" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-        <a href="https://discord.gg/vMMXpMHeZz" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0015.45 3c-.2.36-.44.85-.6 1.23a18.3 18.3 0 00-5.7 0C8.98 3.85 8.73 3.36 8.53 3a19.7 19.7 0 00-4.87 1.37C.55 9 .04 13.51.3 17.96a19.9 19.9 0 006.07 3.06c.49-.67.93-1.38 1.3-2.13-.71-.27-1.39-.6-2.04-.99.17-.13.34-.26.5-.4a14.2 14.2 0 0012.1 0c.16.14.33.27.5.4-.65.39-1.33.72-2.04.99.37.75.81 1.46 1.3 2.13a19.8 19.8 0 006.07-3.06c.3-5.15-.51-9.62-2.84-13.59z"/></svg></a>
-        <a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener" aria-label="Reddit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 11.78a2.6 2.6 0 00-2.6-2.6c-.68 0-1.3.27-1.76.7a12.7 12.7 0 00-6.85-2.16l1.17-5.48 3.83.82a1.86 1.86 0 103.66-.5 1.86 1.86 0 00-3.5-.86l-4.27-.9a.43.43 0 00-.51.34l-1.3 6.1a12.8 12.8 0 00-6.96 2.15A2.6 2.6 0 002.6 9.18 2.6 2.6 0 001 13.95c0 4.05 4.71 7.32 10.52 7.32 5.81 0 10.52-3.27 10.52-7.32.62-.42 1.08-1.13 1.08-2.17z"/></svg></a>
-      </div>
-    </div>
-    <div class="footer-col"><h4>Product</h4><ul>
-      <li><a href="/">Earn</a></li>
-      <li><a href="/solusdcvault">Vaults</a></li>
-      <li><a href="/Swap">Swap</a></li>
-      <li><a href="/faucet">Faucet</a></li>
-      <li><a href="/Tokenomics">Cain Token</a></li>
-    </ul></div>
-    <div class="footer-col"><h4>Legal</h4><ul>
-      <li><a href="/termsofservice">Terms of Service</a></li>
-      <li><a href="/termsandconditions">Terms &amp; Conditions</a></li>
-      <li><a href="/Riskdisclosurestatement">Risk Disclosure</a></li>
-      <li><a href="/BorrowTerms">Borrow Terms</a></li>
-      <li><a href="/Earnterms">Earn Terms</a></li>
-    </ul></div>
-    <div class="footer-col"><h4>Community</h4><ul>
-      <li><a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="https://x.com/CainFinance" target="_blank" rel="noopener">X</a></li>
-      <li><a href="https://discord.gg/vMMXpMHeZz" target="_blank" rel="noopener">Discord</a></li>
-      <li><a href="https://www.reddit.com/r/CainFinance/" target="_blank" rel="noopener">Reddit</a></li>
-      <li><a href="mailto:cain@cain.finance">Contact</a></li>
-    </ul></div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2025 Cain Finance. All rights reserved.</span>
-    <div class="solana-badge"><div class="solana-dot"></div>Built on Solana</div>
-    <span><a href="/termsofservice">Privacy</a> · <a href="/termsandconditions">Terms</a></span>
-  </div>
-</footer>
-
-<script>
-addEventListener('scroll', () => {
-  document.getElementById('nav').classList.toggle('scrolled', scrollY > 10);
-});
-</script>
+  <p class="card-desc" id="modal-message">Confirm the transaction in your wallet.</p>
+  <span class="mono muted small" id="modal-tx" style="display:none;margin-top:12px"></span>
+  <div id="modal-action" style="display:none"><div class="divider"></div>
+    <div class="row-between"><div><div class="white">Then join the Discord</div><div class="cell-sub">Open a ticket or check #roles to claim your perks.</div></div><a class="btn btn-primary" href="https://discord.gg/vMMXpMHeZz" target="_blank" rel="noopener">Discord</a></div></div>
+</div></div></div>
 
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
@@ -389,9 +191,9 @@ addEventListener('scroll', () => {
     Object.keys(TIERS).forEach(key => {
       const el = document.getElementById('sol-' + key);
       if (!el) return;
-      if (!solUsd) { el.innerHTML = '<span class="live-dot"></span>SOL price unavailable'; return; }
+      if (!solUsd) { el.innerHTML = 'SOL price unavailable'; return; }
       const sol = TIERS[key].usd / solUsd;
-      el.innerHTML = '<span class="live-dot"></span>≈ ' + sol.toFixed(4) + ' SOL';
+      el.innerHTML = '≈ ' + sol.toFixed(4) + ' SOL';
     });
   }
 

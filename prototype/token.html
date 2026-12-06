@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>$CAIN — Cain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/dream.css" />
+</head>
+<body data-page="token">
+  <script src="assets/shell.js"></script>
+
+  <main class="workspace">
+    <div class="page-head">
+      <div class="row" style="gap:16px;align-items:center">
+        <span class="asset-badge xl" style="background:#e6e6e6">C</span>
+        <div>
+          <h1 class="page-title">$CAIN</h1>
+          <div class="row wrap" style="gap:8px;margin-top:4px"><span class="muted">Cain Token on Solana</span><span class="tag tag-neutral">pump.fun</span><span class="addr copy" data-copy>B2E46L…z2Jpump ⧉</span></div>
+        </div>
+      </div>
+      <div class="row"><a class="btn btn-ghost" href="#">View on pump.fun ↗</a><a class="btn btn-primary" href="swap.html">Buy $CAIN</a></div>
+    </div>
+
+    <section class="card kpi-grid" aria-label="$CAIN figures">
+      <div class="kpi-cell"><span class="kpi-label">Price</span><span class="kpi-value">$0.0000<span class="dim">4182</span></span><span class="kpi-sub up">+18.40% · 24h</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Market cap</span><span class="kpi-value">$41<span class="dim">.8K</span></span><span class="kpi-sub">ATH $58.2K</span></div>
+      <div class="kpi-cell"><span class="kpi-label">24h volume</span><span class="kpi-value">$18<span class="dim">.4K</span></span><span class="kpi-sub">612 trades</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Holders</span><span class="kpi-value">1,284</span><span class="kpi-sub">via Jupiter</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Curve progress</span><span class="kpi-value">38<span class="dim">.2%</span></span><span class="kpi-sub">to PumpSwap</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Fees earnt</span><span class="kpi-value">4<span class="dim">.21 SOL</span></span><span class="kpi-sub">0.30% of every trade</span></div>
+    </section>
+
+    <!-- Live trading -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-row"><span class="live-dot"></span><span>Trading right now</span></div>
+        <div class="pill-group" data-select><button class="pill active">1m</button><button class="pill">5m</button><button class="pill">1h</button></div>
+      </div>
+      <div class="live-grid">
+        <div class="live-stats">
+          <div><div class="live-stat-val">$18<span class="dim">.4K</span></div><div class="live-stat-label">Volume in the last day</div></div>
+          <div><div class="live-stat-val">612</div><div class="live-stat-label">Trades in the last day · last trade 14s ago</div></div>
+        </div>
+        <div id="priceChart"></div>
+      </div>
+    </section>
+
+    <!-- Fees earnt -->
+    <section class="card">
+      <div class="chart-controls row-between wrap" style="margin-bottom:18px">
+        <div class="pill-group" data-select><button class="pill">6h</button><button class="pill">24h</button><button class="pill">7d</button><button class="pill active">All time</button></div>
+        <div class="pill-group" data-select><button class="pill active">SOL</button><button class="pill">USD</button></div>
+      </div>
+      <div class="big-metric">4<span class="dim">.21 SOL</span> <span class="muted" style="font-size:14px;letter-spacing:0">Fees earnt · claimed 3.10 · in vault 1.11</span></div>
+      <div id="feesChart"></div>
+      <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span><span>Fees per period (est. from volume)</span></div><div class="legend-item"><span class="legend-dash"></span><span>Total fees earnt</span></div></div>
+    </section>
+
+    <!-- Stats grid -->
+    <section class="card kpi-grid c4">
+      <div class="kpi-cell"><span class="kpi-label">Dev holding</span><span class="kpi-value">4<span class="dim">.10%</span></span><span class="kpi-sub">41.0M CAIN</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Top 10 holders</span><span class="kpi-value">22<span class="dim">.6%</span></span><span class="kpi-sub">share of supply</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Fees earnt · 24h</span><span class="kpi-value">0<span class="dim">.26 SOL</span></span><span class="kpi-sub">0.30% of curve trades</span></div>
+      <div class="kpi-cell"><span class="kpi-label">Dev sells since launch</span><span class="kpi-value up">0</span><span class="kpi-sub">watched live</span></div>
+    </section>
+
+    <div>
+      <h2 class="card-title" style="font-size:24px;letter-spacing:-0.6px;margin:12px 0 16px">Where the <em class="serif">money goes</em></h2>
+      <div class="grid-3">
+        <section class="card feature">
+          <div class="stat-val" style="font-size:34px;line-height:38px">100<span class="dim">%</span></div>
+          <div class="white">Launched on pump.fun</div>
+          <p class="card-desc">No presale, no team allocation, no private round. The full 1,000,000,000 supply started on pump.fun's bonding curve, open to everyone at the same price.</p>
+        </section>
+        <section class="card feature">
+          <div class="stat-val" style="font-size:34px;line-height:38px">≈0<span class="dim">.3%</span></div>
+          <div class="white">A $CAIN bonus on every swap</div>
+          <p class="card-desc">Every swap on Cain's Swap page earns about 0.3% of its size back in $CAIN, paid at the end of each day at no extra cost.</p>
+          <a class="link small" href="swap.html">Go to Swap →</a>
+        </section>
+        <section class="card feature">
+          <div class="stat-val" style="font-size:34px;line-height:38px">0</div>
+          <div class="white">Cain will never sell its stake</div>
+          <p class="card-desc">The developer wallet is public. Its balance and sell count update live on this page, so you don't have to take our word for it.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Developer position</span></div><span class="tag tag-buy">Watched live</span></div>
+        <div class="row" style="margin-bottom:16px"><span class="asset-badge lg" style="background:#e6e6e6">C</span><div><div class="white">Cain Finance</div><div class="cell-sub mono">4rN3sv…hUcCLc · @CainFinance ↗</div></div></div>
+        <div class="kv"><span>Holding now</span><b class="mono">41,000,000 CAIN</b></div>
+        <div class="kv"><span>Share of supply</span><b class="mono">4.10%</b></div>
+        <div class="kv"><span>Bought since launch</span><b class="mono">41,000,000</b></div>
+        <div class="kv"><span>Sold since launch</span><b class="mono up">0</b></div>
+        <p class="note" style="margin-top:12px">If this wallet ever sells or moves $CAIN, this card shows it within minutes.</p>
+      </section>
+
+      <section class="card" id="verify">
+        <div class="card-header"><div class="card-title-row"><span>Verify it yourself</span></div><span class="tag tag-neutral">On-chain</span></div>
+        <table class="tbl compact"><tbody>
+          <tr><td class="muted">Token mint</td><td class="mono primary">B2E46L…z2Jpump</td><td class="num"><a class="link small" href="#">Solscan ↗</a></td></tr>
+          <tr><td class="muted">Developer wallet</td><td class="mono primary">4rN3sv…hUcCLc</td><td class="num"><a class="link small" href="#">Solscan ↗</a></td></tr>
+          <tr><td class="muted">Creator fee vault</td><td class="mono primary">9Sp2qa…Yot9cD3A</td><td class="num"><a class="link small" href="#">Solscan ↗</a></td></tr>
+          <tr><td class="muted">Bonding curve</td><td class="mono primary">GFwKK6…Qj8hhnZ</td><td class="num"><a class="link small" href="#">Solscan ↗</a></td></tr>
+        </tbody></table>
+        <p class="note" style="margin-top:12px">Sources: Solana mainnet (price, fees earnt, dev wallet), Jupiter (holders, 24h stats), CoinGecko (SOL/USD), GeckoTerminal (chart history). Crypto prices move fast. Read the <a href="legal.html#risk">Risk Disclosure</a> before buying.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    Dream.area('#priceChart', Dream.series(11, 80, 3.2, 0.05, 0.003), { h: 130, y: ['$0.000045', '$0.000031'], pill: '$0.0000418', x: ['12:00', '15:00', '18:00', '21:00', '00:00', 'Now'] });
+    var fees = Dream.rand(5, 24, 0.02, 0.35).map(function (v, i) { return v * (0.4 + i / 24); });
+    Dream.bars('#feesChart', fees, { h: 220, line: true, y: ['0.4 SOL', '0'], x: ['Nov 12', 'Nov 18', 'Nov 24', 'Nov 30', 'Dec 6'] });
+  </script>
+</body>
+</html>

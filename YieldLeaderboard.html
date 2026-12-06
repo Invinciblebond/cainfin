@@ -50,6 +50,9 @@
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/dream-ui.css">
 </head>
 <body class="cx cx-app h-full font-sans">
 <div class="app-shell">
@@ -57,159 +60,56 @@
 <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 
-<main class="cain-main dot-grid">
+<main class="cain-main" style="overflow-y:auto">
+<div class="dz workspace" id="leaderboard-page">
 
-  <header class="cain-topbar">
-    <div class="cain-search-wrap">
-      <div class="cain-field" id="search-field">
-        <span class="cain-field-icon">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-        </span>
-        <input class="cain-field-input" id="pool-search" type="text" autocomplete="off" spellcheck="false"
-               placeholder="Search project or token" aria-label="Search pools">
-        <span class="cain-field-tail">
-          <span class="cain-field-count" id="search-count"></span>
-          <button class="cain-field-btn" id="search-clear" type="button" aria-label="Clear search">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" stroke-width="2.5"/></svg>
-          </button>
-          <span class="cain-field-kbd"><kbd id="kbd-mod">⌘</kbd><kbd>K</kbd></span>
-        </span>
-      </div>
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div><div id="cain-wallet-root"></div></div>
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Solana yield <em>leaderboard</em></h1>
+      <p class="page-sub">Live APY and TVL for every tracked Solana pool from DefiLlama, benchmarked against Cain's Byreal pools.</p>
     </div>
-    <div class="cain-topbar-actions">
-      <button class="btn" id="refresh-btn" style="padding:7px 14px;font-size:12px;">Refresh</button>
-      <div class="cain-divider"></div>
-      <div style="position:relative;"><div id="cain-wallet-root"></div></div>
-    </div>
-  </header>
-
-  <div class="cain-scroll">
-    <div class="cain-content">
-
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">Solana Yield Leaderboard</h2>
-          <p class="page-sub">Live APY and TVL for every tracked Solana pool - <span style="color:#888;">DefiLlama</span>, benchmarked against Cain's <span style="color:#888;">Byreal</span> pools.</p>
-        </div>
-      </div>
-
-      <!-- Summary tiles -->
-      <div class="card-grid grid-4" style="margin-bottom:8px;">
-        <div class="card">
-          <div class="stat-label">Pools tracked</div>
-          <div class="stat-value num" id="s-count">-</div>
-          <div class="stat-sub">Solana chain</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Total TVL</div>
-          <div class="stat-value num" id="s-tvl">-</div>
-          <div class="stat-sub">Across tracked pools</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Median APY</div>
-          <div class="stat-value num" id="s-median">-</div>
-          <div class="stat-sub">Pools over $1M TVL</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Cain pools</div>
-          <div class="stat-value num" id="s-cain">-</div>
-          <div class="stat-sub">Byreal CLMM</div>
-        </div>
-      </div>
-
-      <!-- Cain benchmark -->
-      <div class="section-label">Cain pools vs the field</div>
-      <div id="cain-bench" class="card-grid grid-3">
-        <div class="card"><div class="skel" style="width:60%;"></div><div class="skel" style="width:40%;margin-top:12px;height:22px;"></div></div>
-        <div class="card"><div class="skel" style="width:60%;"></div><div class="skel" style="width:40%;margin-top:12px;height:22px;"></div></div>
-        <div class="card"><div class="skel" style="width:60%;"></div><div class="skel" style="width:40%;margin-top:12px;height:22px;"></div></div>
-      </div>
-
-      <!-- Leaderboard -->
-      <div class="section-label">All Solana pools</div>
-      <div class="filters">
-        <select id="f-tvl">
-          <option value="0">Any TVL</option>
-          <option value="100000">TVL over $100K</option>
-          <option value="1000000" selected>TVL over $1M</option>
-          <option value="10000000">TVL over $10M</option>
-        </select>
-        <select id="f-limit">
-          <option value="50">Top 50</option>
-          <option value="100" selected>Top 100</option>
-          <option value="250">Top 250</option>
-          <option value="99999">All</option>
-        </select>
-        <span class="src-tag" id="row-count"></span>
-      </div>
-
-      <div class="table-wrap">
-        <div class="table-scroll">
-          <table class="cain-table">
-            <thead>
-              <tr>
-                <th style="width:44px;">#</th>
-                <th class="sortable" data-sort="project">Project <span class="sort-arrow"></span></th>
-                <th class="sortable" data-sort="symbol">Pool <span class="sort-arrow"></span></th>
-                <th class="sortable t-right" data-sort="tvlUsd">TVL <span class="sort-arrow">▼</span></th>
-                <th class="sortable t-right" data-sort="apyBase">Base APY <span class="sort-arrow"></span></th>
-                <th class="sortable t-right" data-sort="apyReward">Reward APY <span class="sort-arrow"></span></th>
-                <th class="sortable t-right" data-sort="apy">Total APY <span class="sort-arrow"></span></th>
-              </tr>
-            </thead>
-            <tbody id="pool-body">
-              <tr><td colspan="7" class="state"><span class="spinner"></span>Loading Solana pools…</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="info-note">
-        <span>APY figures are reported by DefiLlama and refresh roughly hourly; Cain pool APR comes from Byreal pool fees over the trailing window. Yield is not guaranteed and past performance does not predict future returns. See the <a href="/Riskdisclosurestatement">risk disclosure</a>.</span>
-      </div>
-
-
-      <!-- Static nav: real links in the served HTML so crawlers can follow them
-           without executing /js/sidebar.js. -->
-      <footer class="site-footer">
-        <div class="site-footer-cols">
-          <div>
-            <h4>Product</h4>
-            <a href="/">Earn</a>
-            <a href="/Swap">Swap</a>
-            <a href="/Lending">Lending</a>
-            <a href="/Portfolio">Portfolio</a>
-          </div>
-          <div>
-            <h4>Vaults</h4>
-            <a href="/sp500lp">S&amp;P 500 LP</a>
-            <a href="/solusdcvault">SOL / USDC</a>
-            <a href="/YieldLeaderboard">Yield Leaderboard</a>
-            <a href="/MarketInfo">Market Info</a>
-          </div>
-          <div>
-            <h4>Explore</h4>
-            <a href="/WalletSearch">Wallet Search</a>
-            <a href="/Tokenomics">CAIN Token</a>
-            <a href="/blog">Blog</a>
-            <a href="/shop">Shop</a>
-          </div>
-          <div>
-            <h4>Legal</h4>
-            <a href="/termsofservice">Terms of Service</a>
-            <a href="/Riskdisclosurestatement">Risk Disclosure</a>
-            <a href="/Earnterms">Earn Terms</a>
-            <a href="/BorrowTerms">Borrow Terms</a>
-          </div>
-        </div>
-        <div class="site-footer-base">
-          <span>Cain Finance - LP yield aggregator on Solana.</span>
-          <a href="/faucet" style="display:inline;">Faucet</a>
-        </div>
-      </footer>
-
-    </div>
+    <button class="pill" id="refresh-btn">↻ Refresh</button>
   </div>
+
+  <section class="card kpi-grid c4">
+    <div class="kpi-cell"><span class="kpi-label">Pools tracked</span><span class="kpi-value" id="s-count">-</span><span class="kpi-sub">Solana chain</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Total TVL</span><span class="kpi-value" id="s-tvl">-</span><span class="kpi-sub">Across tracked pools</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Median APY</span><span class="kpi-value" id="s-median">-</span><span class="kpi-sub">Pools over $1M TVL</span></div>
+    <div class="kpi-cell"><span class="kpi-label">Cain pools</span><span class="kpi-value" id="s-cain">-</span><span class="kpi-sub">Byreal CLMM</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><div class="card-title-row"><span>Cain pools vs the field</span></div><div class="pill-group" id="bench-metric"><button class="pill sm active" data-m="apr">APY</button><button class="pill sm" data-m="tvl">TVL</button></div></div>
+    <div id="cain-bench"><div class="dz-load" style="position:static;min-height:230px"><span class="spinner"></span>Loading Cain pools…</div></div>
+    <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span>Cain pool</div><div class="legend-item"><span class="legend-dash"></span><span id="bench-note">Median of Solana pools over $100K TVL</span></div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-header wrap" style="gap:12px">
+      <div class="pill-group" data-for="f-tvl"><button class="pill" data-v="0">Any TVL</button><button class="pill" data-v="100000">&gt; $100K</button><button class="pill active" data-v="1000000">&gt; $1M</button><button class="pill" data-v="10000000">&gt; $10M</button></div>
+      <div class="dz-field" id="search-field"><svg class="dz-fi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pool-search" type="text" autocomplete="off" spellcheck="false" placeholder="Search project or token" aria-label="Search pools"><span class="muted small" id="search-count"></span><button id="search-clear" type="button" aria-label="Clear search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="dz-kbd"><kbd id="kbd-mod">⌘</kbd><kbd>K</kbd></span></div>
+      <div class="pill-group" data-for="f-limit"><button class="pill sm" data-v="50">Top 50</button><button class="pill sm active" data-v="100">Top 100</button><button class="pill sm" data-v="250">Top 250</button><button class="pill sm" data-v="99999">All</button></div>
+      <select id="f-tvl" hidden aria-hidden="true"><option value="0"></option><option value="100000"></option><option value="1000000" selected></option><option value="10000000"></option></select>
+      <select id="f-limit" hidden aria-hidden="true"><option value="50"></option><option value="100" selected></option><option value="250"></option><option value="99999"></option></select>
+    </div>
+    <div class="table-wrap"><table class="tbl">
+      <thead><tr>
+        <th style="width:44px">#</th>
+        <th class="sort sortable" data-sort="project">Project <span class="sort-arrow"></span></th>
+        <th class="sort sortable" data-sort="symbol">Pool <span class="sort-arrow"></span></th>
+        <th class="num sort sortable" data-sort="tvlUsd">TVL <span class="sort-arrow">▼</span></th>
+        <th class="num sort sortable" data-sort="apyBase">Base APY <span class="sort-arrow"></span></th>
+        <th class="num sort sortable" data-sort="apyReward">Reward APY <span class="sort-arrow"></span></th>
+        <th class="num sort sortable" data-sort="apy">Total APY <span class="sort-arrow"></span></th>
+      </tr></thead>
+      <tbody id="pool-body"><tr><td colspan="7" class="state"><span class="spinner"></span>Loading Solana pools…</td></tr></tbody>
+    </table></div>
+    <div class="row-between wrap" style="margin-top:14px;gap:12px;align-items:flex-start"><p class="note" style="max-width:760px">APY figures are reported by DefiLlama and refresh roughly hourly; Cain pool APR comes from Byreal pool fees over the trailing window. Yield is not guaranteed and past performance does not predict future returns. See the <a class="link" href="/Riskdisclosurestatement">risk disclosure</a>.</p><span class="note" id="row-count"></span></div>
+  </section>
+</div>
 </main>
 </div>
 
@@ -222,6 +122,7 @@
   var pools = [];      /* DefiLlama Solana pools */
   var cain  = [];      /* Cain's own Byreal pools */
   var sortKey = 'tvlUsd', sortDir = -1;
+  var benchMetric = 'apr';
 
   /* ── Formatting ───────────────────────────────────────────────────────── */
   function usd(n) {
@@ -261,31 +162,29 @@
   function renderBench() {
     var host = document.getElementById('cain-bench');
     if (!cain.length) {
-      host.innerHTML = '<div class="card state" style="grid-column:1/-1;">Cain pool data unavailable right now.</div>';
+      host.innerHTML = '<div class="empty">Cain pool data unavailable right now.</div>';
       return;
     }
     var field = pools.filter(function (p) { return (p.tvlUsd || 0) >= 1e5; });
+    var key = benchMetric === 'tvl' ? 'tvlUsd' : 'apy';
+    var sorted = field.map(function (p) { return p[key] || 0; }).sort(function (a, b) { return a - b; });
+    var median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
+    var fmt = benchMetric === 'tvl' ? usd : pct;
+    document.getElementById('bench-note').textContent = 'Median of Solana pools over $100K TVL' + (median == null ? '' : ' · ' + fmt(median));
 
-    host.innerHTML = cain.slice(0, 6).map(function (p) {
+    DZ.bars(host, cain.slice(0, 12).map(function (p) {
+      var apr = Number(p.apr), rank = percentile(apr, field);
       var name = (p.tokenASymbol || '?') + ' / ' + (p.tokenBSymbol || '?');
-      var apr  = Number(p.apr);
-      var rank = percentile(apr, field);
-      var tvl  = Number(p.tvl);
-      return '' +
-        '<div class="card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
-            '<div>' +
-              '<div class="stat-label">' + esc(name) + '</div>' +
-              '<div class="stat-value num ' + (apr >= 0 ? 'up' : '') + '">' + pct(apr) + '</div>' +
-            '</div>' +
-            '<span class="pill pill-gold">Cain</span>' +
-          '</div>' +
-          '<div class="stat-sub">TVL ' + usd(tvl) + ' · 24h vol ' + usd(Number(p.volume24h)) + '</div>' +
-          (rank == null ? '' :
-            '<div class="stat-sub" style="margin-top:11px;color:#888;">Beats <strong style="color:#c9b87a;">' + rank + '%</strong> of Solana pools over $100K TVL</div>' +
-            '<div class="rank-bar"><span style="width:' + rank + '%;"></span></div>') +
-        '</div>';
-    }).join('');
+      return { v: Number(benchMetric === 'tvl' ? p.tvl : p.apr) || 0, label: p.tokenASymbol || '?', sub: p.tokenBSymbol || '',
+        title: name + '\nAPR ' + pct(apr) + ' · TVL ' + usd(Number(p.tvl)) + ' · 24h vol ' + usd(Number(p.volume24h)) +
+          (rank == null ? '' : '\nBeats ' + rank + '% of Solana pools over $100K TVL') };
+    }), { h: 200, fmt: fmt, line: median });
+  }
+
+  /* DefiLlama serves an icon per protocol; the letter shows if one is missing. */
+  function projectBadge(name) {
+    var l = esc(String(name || '?').charAt(0).toUpperCase());
+    return '<span class="asset-badge" data-l="' + l + '"><img src="https://icons.llamao.fi/icons/protocols/' + encodeURIComponent(name || '') + '?w=48&h=48" alt="" loading="lazy" onerror="this.replaceWith(this.parentNode.dataset.l)"></span>';
   }
 
   /* ── Render: main table ───────────────────────────────────────────────── */
@@ -325,13 +224,13 @@
 
     body.innerHTML = shown.map(function (p, i) {
       return '<tr>' +
-        '<td class="num" style="color:#555;">' + (i + 1) + '</td>' +
-        '<td style="color:#fff;font-weight:500;">' + esc(p.project) + '</td>' +
+        '<td class="mono muted">' + (i + 1) + '</td>' +
+        '<td><div class="contract-cell">' + projectBadge(p.project) + '<span class="primary">' + esc(p.project) + '</span></div></td>' +
         '<td>' + esc(p.symbol) + '</td>' +
-        '<td class="t-right num">' + usd(p.tvlUsd) + '</td>' +
-        '<td class="t-right num" style="color:#999;">' + pct(p.apyBase) + '</td>' +
-        '<td class="t-right num" style="color:#999;">' + pct(p.apyReward) + '</td>' +
-        '<td class="t-right num ' + ((p.apy || 0) > 0 ? 'up' : '') + '" style="font-weight:600;">' + pct(p.apy) + '</td>' +
+        '<td class="num mono">' + usd(p.tvlUsd) + '</td>' +
+        '<td class="num">' + pct(p.apyBase) + '</td>' +
+        '<td class="num muted">' + pct(p.apyReward) + '</td>' +
+        '<td class="num primary">' + pct(p.apy) + '</td>' +
       '</tr>';
     }).join('');
   }
@@ -407,6 +306,19 @@
       e.preventDefault();
       input.focus(); input.select();
     }
+  });
+  /* Pills drive the (hidden) selects the table reads from. */
+  document.querySelectorAll('[data-for]').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]'); if (!b) return;
+      g.querySelectorAll('.pill').forEach(function (x) { x.classList.toggle('active', x === b); });
+      var sel = document.getElementById(g.dataset.for); sel.value = b.dataset.v; sel.dispatchEvent(new Event('change'));
+    });
+  });
+  document.getElementById('bench-metric').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]'); if (!b) return;
+    benchMetric = b.dataset.m; this.querySelectorAll('.pill').forEach(function (x) { x.classList.toggle('active', x === b); });
+    if (cain.length) renderBench();
   });
   document.getElementById('f-tvl').addEventListener('change', renderTable);
   document.getElementById('f-limit').addEventListener('change', renderTable);

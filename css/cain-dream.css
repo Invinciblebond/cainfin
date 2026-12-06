@@ -1,0 +1,545 @@
+/* ============================================================================
+ * css/cain-dream.css - Cain Finance "Dream" design layer
+ * ----------------------------------------------------------------------------
+ * The site-wide look, taken 1:1 from the Juice "Dream - Analytics Terminal"
+ * design (see /prototype for the reference pages). Loaded LAST on every page.
+ *
+ * Restyles existing markup only. No id, handler, endpoint or flow on any page
+ * is touched; the only DOM change is in /js/sidebar.js, which draws the top bar
+ * in place of the old sidebar and moves the wallet button into it.
+ * ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap');
+
+:root {
+  --dz-bg: #000000;
+  --dz-card: #121113;
+  --dz-card-hover: #18171a;
+  --dz-inset: #0a0a0b;
+  --dz-pill: rgba(34, 34, 34, 0.6);
+  --dz-pill-hover: rgba(50, 50, 54, 0.8);
+  --dz-ink: #e6e6e6;
+  --dz-white: #ffffff;
+  --dz-ink-2: #aaaaaa;
+  --dz-muted: #888888;
+  --dz-dim: #666666;
+  --dz-rule: #202020;
+  --dz-row: #222222;
+  --dz-blue: #3779ed;
+  --dz-blue-2: #28568a;
+  --dz-green-bg: #22a35f;
+  --dz-green-ink: #c1ebd0;
+  --dz-green: #3fd68c;
+  --dz-red-bg: #331719;
+  --dz-red-border: #6c282b;
+  --dz-red: #e87c82;
+  --dz-orange: #eda23c;
+  --dz-r-card: 16px;
+  --dz-r-box: 12px;
+  --dz-r-pill: 8px;
+  --dz-r-tag: 6px;
+  --dz-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --dz-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --dz-serif: 'Instrument Serif', Georgia, serif;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   1. Base: page colour, type, every theme family mapped to Dream tokens
+   ═════════════════════════════════════════════════════════════════════════ */
+html { background: var(--dz-bg) !important; }
+html:has(body.cx), html:has(body.qx) { background: var(--dz-bg) !important; }
+body.cx, body.qx {
+  background: var(--dz-bg) !important;
+  color: var(--dz-ink);
+  font-family: var(--dz-sans) !important;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+body.cx :is(input, button, select, textarea), body.qx :is(input, button, select, textarea) { font-family: inherit; }
+body.cx ::selection, body.qx ::selection { background: var(--dz-blue-2); color: #fff; }
+
+/* landing page (cx, no family class) */
+body.cx:not(.cx-app,.cx-site,.cx-doc) {
+  --bg: #000; --mod: var(--dz-card); --line: var(--dz-rule); --dim: var(--dz-muted); --faint: var(--dz-dim);
+  --mono: var(--dz-mono); --serif: var(--dz-serif);
+}
+/* app / site / legal pages */
+body.cx-app, body.cx-site, body.cx-doc {
+  --cx-bg: #000; --cx-mod: var(--dz-card); --cx-in: var(--dz-inset); --cx-line: var(--dz-rule);
+  --cx-dim: var(--dz-muted); --cx-faint: var(--dz-dim); --cx-mono: var(--dz-mono); --cx-serif: var(--dz-serif);
+}
+body.cx-site, body.cx-doc {
+  --bg: #000; --bg-2: #000; --bg-card: var(--dz-card); --bg-card2: var(--dz-card); --bg-pill: var(--dz-pill); --card: var(--dz-card);
+  --border: var(--dz-rule); --border-bright: #2a2a2c; --text: var(--dz-white); --text-primary: var(--dz-white);
+  --text-2: var(--dz-ink-2); --text-secondary: var(--dz-ink-2); --text-3: var(--dz-muted); --text-muted: var(--dz-muted);
+  --muted: var(--dz-ink-2); --label: var(--dz-muted); --font: var(--dz-sans); --mono: var(--dz-mono);
+}
+/* Pump.fun Quant has its own token set: same names, Dream values */
+body.qx {
+  --bg: #000; --side: #000; --mod: var(--dz-card); --panel: var(--dz-card); --panel2: var(--dz-pill); --tile: var(--dz-card);
+  --line: var(--dz-rule); --line2: var(--dz-row); --text: var(--dz-white); --text2: var(--dz-ink); --dim: var(--dz-muted); --faint: var(--dz-dim);
+  --green: var(--dz-green); --green-bg: rgba(34, 163, 95, .16); --red: var(--dz-red); --red-bg: var(--dz-red-bg);
+  --amber: var(--dz-orange); --amber-bg: rgba(237, 162, 60, .14); --accent: var(--dz-blue); --accent-bg: rgba(55, 121, 237, .16);
+  --mono: var(--dz-mono); --serif: var(--dz-serif);
+}
+
+/* dot grids and glass go; the design is flat black with #121113 modules */
+body.cx :is(main, .cain-main, .cain-scroll, .dot-grid, .bg-dot-grid, main.dot-grid),
+body.qx main.main { background-color: var(--dz-bg) !important; background-image: none !important; }
+body.cx :is(.liquidGlass-effect, .liquidGlass-tint, .liquidGlass-shine, .refraction) { display: none !important; }
+body.cx-site::after, body.cx-doc::after, body.cx-site::before, body.cx-doc::before { opacity: 0 !important; }
+
+/* numbers: Roboto Mono where the page asked for mono */
+body.cx :is(.mono, .mono-val, .font-mono, code, kbd, .ct-vaddr, .ct-addr, .addr), body.qx :is(.mono, code) { font-family: var(--dz-mono) !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   2. Shell: the old sidebar row becomes a column under the top bar
+   ═════════════════════════════════════════════════════════════════════════ */
+:not(body):has(> #cain-topnav) { display: flex !important; flex-direction: column !important; }
+:not(body):has(> #cain-topnav) > main { flex: 1 1 0 !important; min-height: 0 !important; height: auto !important; width: 100% !important; min-width: 0 !important; }
+.app-shell:has(> #cain-topnav), .shell:has(> #cain-topnav), .flex.h-full:has(> #cain-topnav) { height: 100vh !important; height: 100dvh !important; overflow: hidden !important; }
+.dz-hidden, #sidebar.dz-stub { display: none !important; }
+/* site + legal pages: their own top nav gives way to the bar from the first paint */
+body.cx-site:has(> #cain-topnav) > nav, body.cx-site:has(> #cain-topnav) nav#nav, body.cx-doc:has(> #cain-topnav) > .top-bar { display: none !important; }
+/* the page-level menus the top bar replaces */
+.cx-menu, .cx-nav-btn, .cx-scrim, .cx-sheet, #qxMenu { display: none !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   3. Top bar  (#cain-topnav, drawn by /js/sidebar.js)
+   ═════════════════════════════════════════════════════════════════════════ */
+#cain-topnav {
+  height: 64px; flex: none; width: 100%;
+  border-bottom: 1px solid #151515;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 32px;
+  font: 14px/1.4 var(--dz-sans); color: var(--dz-ink);
+  -webkit-font-smoothing: antialiased;
+}
+#cain-topnav *, .dz-layer * { box-sizing: border-box; }
+#cain-topnav a, .dz-layer a { color: inherit; text-decoration: none; }
+#cain-topnav button, .dz-layer button { font: inherit; margin: 0; }
+.dz-left { display: flex; align-items: center; gap: 32px; min-width: 0; }
+.dz-brand { display: flex; align-items: center; gap: 8px; color: var(--dz-white) !important; font-size: 18px; font-weight: 400; letter-spacing: -0.3px; flex: none; }
+.dz-brand img { width: 22px; height: 22px; object-fit: contain; display: block; }
+.dz-tabs { display: flex; align-items: center; gap: 4px; }
+.dz-tab {
+  background: transparent; border: none; color: var(--dz-muted) !important;
+  font-size: 14px; padding: 7px 14px; border-radius: var(--dz-r-pill); cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; line-height: 1.4;
+}
+.dz-tab:hover { color: var(--dz-ink) !important; background: var(--dz-pill); }
+.dz-tab.active { background: var(--dz-card); color: var(--dz-white) !important; }
+.dz-right { display: flex; align-items: center; gap: 10px; flex: none; }
+.dz-actions { display: flex; align-items: center; gap: 8px; }
+.dz-actions > * { margin: 0 !important; }
+.dz-icon {
+  width: 34px; height: 34px; border-radius: 50%; border: none; flex: none;
+  background: var(--dz-pill); color: var(--dz-ink-2);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.dz-icon:hover { background: var(--dz-pill-hover); color: var(--dz-white); }
+.dz-icon.dz-menu-btn { display: none; }
+
+/* dropdowns */
+.dz-dd { position: relative; }
+.dz-menu {
+  position: absolute; top: calc(100% + 8px); left: 0; min-width: 230px;
+  background: #0e0d0f; border: 1px solid #1d1c1f; border-radius: 12px; padding: 6px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.6); display: none; z-index: 95;
+  max-height: calc(100vh - 90px); overflow-y: auto;
+}
+.dz-menu.cols { display: none; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 0 6px; min-width: 420px; }
+.dz-dd.open .dz-menu { display: block; }
+.dz-dd.open .dz-menu.cols { display: grid; }
+.dz-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: none; background: transparent;
+  color: var(--dz-ink-2) !important; font-size: 13px; border-radius: 8px; cursor: pointer; text-align: left; white-space: nowrap;
+}
+.dz-item:hover { background: var(--dz-pill); color: var(--dz-white) !important; }
+.dz-item.active { color: var(--dz-white) !important; background: var(--dz-card); }
+.dz-head { font-size: 11px; color: var(--dz-dim); padding: 8px 10px 4px; text-transform: uppercase; letter-spacing: .6px; }
+.dz-sep { height: 1px; background: #1d1c1f; margin: 6px 4px; }
+
+/* page palette + phone sheet */
+.dz-layer { position: fixed; inset: 0; z-index: 400; display: none; font: 14px/1.4 var(--dz-sans); color: var(--dz-ink); }
+.dz-layer.open { display: block; }
+.dz-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.dz-box {
+  position: relative; width: calc(100% - 32px); max-width: 460px; margin: 10vh auto 0;
+  background: var(--dz-card); border: 1px solid #1d1c1f; border-radius: var(--dz-r-card); padding: 18px; max-height: 76vh; overflow: auto;
+}
+.dz-find { width: 100%; background: transparent !important; border: none !important; outline: none !important; box-shadow: none !important; color: var(--dz-white); font-size: 16px; padding: 4px 4px 14px !important; border-bottom: 1px solid var(--dz-row) !important; border-radius: 0 !important; margin-bottom: 8px; }
+.dz-sheet { position: absolute; top: 0; right: 0; bottom: 0; width: min(320px, 86vw); background: #0b0b0c; border-left: 1px solid #1a1a1a; padding: 16px; overflow-y: auto; }
+.dz-sheet .dz-item { font-size: 14px; padding: 11px 12px; }
+.dz-sheet-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+/* wallet button inside the top bar: white "Connect" pill like the design */
+#cain-topnav #wallet-btn {
+  height: 34px !important; padding: 0 14px !important; border-radius: var(--dz-r-pill) !important;
+  background: var(--dz-white) !important; color: #000 !important; border: none !important; box-shadow: none !important;
+  font: 500 13px/1 var(--dz-sans) !important; display: inline-flex !important; align-items: center; gap: 8px; white-space: nowrap;
+}
+#cain-topnav #wallet-btn:hover { background: #d8d8d8 !important; }
+#cain-topnav #wallet-dropdown {
+  background: #0e0d0f !important; border: 1px solid #1d1c1f !important; border-radius: 12px !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,.6) !important; right: 0; z-index: 96 !important;
+}
+#cain-topnav #wallet-dropdown a, #cain-topnav #wallet-dropdown button { border-radius: 8px !important; color: var(--dz-ink-2) !important; }
+#cain-topnav #wallet-dropdown a:hover, #cain-topnav #wallet-dropdown button:hover { background: var(--dz-pill) !important; color: #fff !important; }
+/* shop's own Connect Wallet button, moved into the bar */
+#cain-topnav #connect-btn {
+  height: 34px !important; padding: 0 14px !important; border-radius: var(--dz-r-pill) !important; border: none !important;
+  background: var(--dz-white) !important; color: #000 !important; font: 500 13px/1 var(--dz-sans) !important; box-shadow: none !important; cursor: pointer;
+}
+/* wallet-adapter modal */
+body .wallet-adapter-modal-overlay { background: rgba(0,0,0,.7) !important; backdrop-filter: blur(6px); }
+body .wallet-adapter-modal-wrapper { background: var(--dz-card) !important; border: 1px solid #1d1c1f !important; border-radius: var(--dz-r-card) !important; box-shadow: 0 30px 80px rgba(0,0,0,.7) !important; font-family: var(--dz-sans) !important; }
+body .wallet-adapter-modal-list .wallet-adapter-button { border-radius: 8px !important; font-family: var(--dz-sans) !important; }
+body .wallet-adapter-modal-list .wallet-adapter-button:hover { background: var(--dz-pill) !important; }
+
+@media (max-width: 1180px) {
+  #cain-topnav { padding: 0 20px; }
+  .dz-left { gap: 20px; }
+  .dz-tab { padding: 7px 10px; }
+}
+@media (max-width: 960px) {
+  .dz-tabs { display: none; }
+  .dz-icon.dz-menu-btn { display: inline-flex; }
+}
+@media (max-width: 768px) {
+  #cain-topnav { height: 58px; padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); }
+  .dz-right { gap: 8px; }
+  #cain-topnav #wallet-btn { padding: 0 11px !important; font-size: 12.5px !important; }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   4. Page toolbars (the per-page header that stays: search, refresh, status)
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx :is(main > header, .cain-topbar, main header.sticky),
+body.qx header.topbar {
+  background: rgba(0,0,0,.85) !important; border-bottom: 1px solid #151515 !important;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  height: auto !important; min-height: 56px; box-shadow: none !important;
+}
+body.cx :is(main > header, .cain-topbar, main header.sticky) input,
+body.qx header.topbar input,
+body.cx .cain-field {
+  background: var(--dz-inset) !important; border: 1px solid var(--dz-rule) !important; border-radius: 10px !important; color: var(--dz-ink) !important; box-shadow: none !important;
+}
+body.cx .cain-field input { background: transparent !important; border: none !important; }
+body.cx .cain-field.is-focused, body.cx :is(main > header, .cain-topbar) input:focus { border-color: #3a3a3c !important; }
+body.cx kbd { background: transparent !important; border: 1px solid #2a2a2c !important; border-radius: 4px !important; color: var(--dz-dim) !important; font: 11px var(--dz-mono) !important; }
+body.cx :is(.cain-icon-btn, .refresh-btn, #refresh-btn) { border-radius: var(--dz-r-pill) !important; background: var(--dz-pill) !important; border: none !important; color: var(--dz-ink-2) !important; }
+body.cx :is(.cain-icon-btn, .refresh-btn, #refresh-btn):hover { background: var(--dz-pill-hover) !important; color: #fff !important; }
+body.cx .cain-divider { background: var(--dz-rule) !important; }
+body.cx .src-tag { background: var(--dz-pill) !important; color: var(--dz-ink-2) !important; border: none !important; border-radius: var(--dz-r-tag) !important; font-family: var(--dz-mono) !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   5. Typography: titles, labels, numbers
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx :is(.page-title, main h1, .hero-title, .section-title, .article-title, .doc-title),
+body.qx :is(.page-title, h1.title, .hero h1) {
+  font-family: var(--dz-sans) !important; font-weight: 400 !important; letter-spacing: -1px !important; color: var(--dz-white) !important;
+}
+body.cx :is(em.cx-em, .hero-title em, .section-title em, .article-title em),
+body.qx em.cx-em {
+  font-family: var(--dz-serif) !important; font-style: italic !important; font-weight: 400 !important; letter-spacing: -0.4px !important;
+  color: inherit !important; -webkit-text-fill-color: currentColor !important; background: none !important;
+}
+body.cx :is(.page-sub, .page-header p, .hero-desc, .hero-sub, .section-desc, .doc-meta) { color: var(--dz-muted) !important; }
+body.cx :is(.section-label, .stat-label, .ct-label, .ct-mini-label, .summary-label, .tl-stat-label, .kpi-label, .label),
+body.qx :is(.lbl, .label, .stat .k) {
+  text-transform: none !important; letter-spacing: 0 !important; color: var(--dz-muted) !important; font-weight: 400 !important; font-size: 13px !important;
+}
+body.cx :is(.stat-value, .summary-val, .tl-stat-val, .ct-big, .vs-val, .kpi-value, .big-num, #balance-amount) {
+  font-family: var(--dz-sans) !important; font-weight: 400 !important; letter-spacing: -0.7px !important; color: var(--dz-ink) !important;
+}
+body.cx :is(.stat-sub, .ct-s, .rv-cat) { color: var(--dz-dim) !important; }
+body.cx .up, body.cx .text-green-400, body.cx .text-emerald-400, body.cx .pos { color: var(--dz-green) !important; }
+body.cx .down, body.cx .text-red-400, body.cx .neg { color: var(--dz-red) !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   6. Modules (cards) and boxes inside them
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx :is(.card, .glass, .glass-card, .ct-panel, .ct-glass, .ct-banner, .ct-card, .ct-widget, .table-wrap, .swap-card, .route-card, .info-note,
+  .featured-card, .summary-bar, .position-item, .tokens-held-panel, .recent-drawer, .nf-card, .tier, .faucet-card, .post-card, .vault-card, .pool-card,
+  .lend-modal-inner, .token-modal-inner, .tl-detail-inner, .modal-content, .modal-box),
+body.qx :is(.card, .panel, .mod, .box, .tile, section.panel) {
+  background: var(--dz-card) !important; border-color: transparent !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background-image: none !important;
+}
+body.cx :is(.card, .glass, .glass-card, .ct-panel, .ct-glass, .ct-card, .ct-widget, .table-wrap, .swap-card, .featured-card, .summary-bar,
+  .tier, .faucet-card, .post-card, .vault-card, .pool-card, .lend-modal-inner, .token-modal-inner, .tl-detail-inner, .modal-content, .modal-box),
+body.qx :is(.card, .panel, .mod) { border-radius: var(--dz-r-card) !important; }
+body.cx :is(.route-card, .info-note, .ct-banner, .position-item, .nf-card, .card-tight) { border-radius: var(--dz-r-box) !important; }
+body.cx :is(.card, .glass-card, .featured-card, .nf-card, .pair-card, .post-card, .vault-card):is(a, [onclick]):hover,
+body.cx a:is(.card, .nf-card, .post-card):hover { background: var(--dz-card-hover) !important; }
+body.cx :is(.card, .glass-card, .ct-panel, .table-wrap)::before { display: none !important; }
+
+/* boxes inside a module: inset black with a hairline */
+body.cx :is(.token-box, .amount-box, .token-input-wrap, .ct-tile, .price-tile, .dtab-wrap, .lend-tabs, .ct-seg, .ct-pricebox, .card .card, .glass-card .glass-card) {
+  background: var(--dz-inset) !important; border: 1px solid var(--dz-rule) !important; box-shadow: none !important;
+}
+body.cx :is(.token-box, .amount-box, .token-input-wrap, .ct-tile, .price-tile, .ct-pricebox, .card .card, .glass-card .glass-card) { border-radius: var(--dz-r-box) !important; }
+body.cx .pair-card { background: var(--dz-card) !important; border: none !important; border-radius: var(--dz-r-box) !important; }
+body.cx .pair-card:hover { background: var(--dz-card-hover) !important; }
+
+/* Tailwind-built pages (Earn, vault pages): panels and hairlines */
+body.cx main :is(.rounded-2xl, .rounded-3xl, [class*="rounded-[28px]"]):is(.border, .bg-white\/5, [class*="bg-white/[0.0"], [class*="bg-[#1"]) {
+  background-color: var(--dz-card) !important; border-color: transparent !important; border-radius: var(--dz-r-card) !important; box-shadow: none !important;
+}
+body.cx main :is(.rounded-xl, .rounded-lg):is(.bg-white\/5, .bg-white\/10, [class*="bg-[#1"]) { background-color: var(--dz-pill) !important; border-color: transparent !important; }
+body.cx main :is(.border-white\/5, .border-white\/10, .border-white\/20) { border-color: var(--dz-rule) !important; }
+body.cx :is([class*="bg-[#060606]"], [class*="bg-[#0a0a0a]"], [class*="bg-[#0d0d0f]"]) { background-color: var(--dz-bg) !important; }
+body.cx main :is(.shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: none !important; }
+body.cx :is(.text-cain-gray-text, .text-zinc-400, .text-zinc-500, .text-gray-400, .text-gray-500) { color: var(--dz-muted) !important; }
+
+/* landing page: hero stat grid becomes the KPI strip */
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 { background: var(--dz-card) !important; border-radius: var(--dz-r-card) !important; gap: 0 !important; padding: 18px 0 !important; }
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > * { background: transparent !important; box-shadow: none !important; padding: 0 22px !important; border-right: 1px solid var(--dz-rule) !important; }
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > *:last-child { border-right: none !important; }
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > * > :first-child { font-size: 13px !important; color: var(--dz-muted) !important; }
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > * > :last-child { font-size: 26px !important; line-height: 30px !important; letter-spacing: -0.7px !important; font-weight: 400 !important; color: var(--dz-ink) !important; }
+body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .mb-6 > div:nth-child(2), body.cx #balance-amount { font-weight: 400 !important; letter-spacing: -1.2px !important; }
+body.cx:not(.cx-app,.cx-site,.cx-doc) h2:is(.text-4xl, .text-3xl) { font-weight: 400 !important; letter-spacing: -1px !important; }
+body.cx:not(.cx-app,.cx-site,.cx-doc) .link-strip { background: var(--dz-card) !important; border-radius: var(--dz-r-card) !important; }
+body.cx :is(.ct-chip, .ct-tag, .chip) { background: var(--dz-pill) !important; color: var(--dz-ink-2) !important; border: none !important; border-radius: var(--dz-r-tag) !important; text-transform: none !important; letter-spacing: 0 !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   7. Actions: pills, buttons, tabs, tags
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx :is(.btn-primary, .ct-btn-white, .connect-big-btn, .action-btn-gradient, .nav-cta, .launch-btn, .btn-gold, .cta-btn, .swap-btn, .deposit-btn, .submit-btn, .tier-btn, .claim-btn),
+body.qx :is(.btn.primary, .btn-primary, button.primary) {
+  background: var(--dz-white) !important; color: #000 !important; border: none !important; box-shadow: none !important;
+  border-radius: var(--dz-r-pill) !important; background-image: none !important; font-weight: 500 !important; -webkit-text-fill-color: #000 !important;
+}
+body.cx :is(.btn-primary, .ct-btn-white, .connect-big-btn, .action-btn-gradient, .nav-cta, .swap-btn, .deposit-btn, .submit-btn, .tier-btn, .claim-btn):hover:not(:disabled),
+body.qx :is(.btn.primary, .btn-primary):hover { background: #d8d8d8 !important; }
+body.cx :is(.btn-primary, .swap-btn, .deposit-btn, .submit-btn):disabled { opacity: .4 !important; }
+body.cx :is(.btn:not(.btn-primary), .ct-btn:not(.ct-btn-white), .ct-btn-ghost, .act-btn, .range-btn, .slip-opt, .lp-pill, .spread-pill, .sim-amt-btn, .tab, .lend-tab, .dtab, .filter-btn, .chip-btn),
+body.qx :is(.btn:not(.primary), .seg button, .chip) {
+  background: var(--dz-pill) !important; color: var(--dz-ink-2) !important; border: none !important; box-shadow: none !important; border-radius: var(--dz-r-pill) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+body.cx :is(.btn:not(.btn-primary), .ct-btn:not(.ct-btn-white), .ct-btn-ghost, .act-btn, .range-btn, .slip-opt, .lp-pill, .spread-pill, .sim-amt-btn, .tab, .lend-tab, .dtab, .filter-btn, .chip-btn):hover,
+body.qx :is(.btn:not(.primary), .seg button):hover { background: var(--dz-pill-hover) !important; color: var(--dz-ink) !important; }
+body.cx :is(.tab.active, .lend-tab.active, .dtab.active, .slip-opt.active, .lp-pill.active, .spread-pill.active, .sim-amt-btn.active, .range-btn.active, .filter-btn.active,
+  .ct-seg .on, .ct-seg button.active, .ct-seg [aria-pressed="true"]),
+body.qx :is(.seg .on, .seg button.active, .seg [aria-pressed="true"]) {
+  background: var(--dz-card) !important; color: var(--dz-white) !important; box-shadow: inset 0 0 0 1px #242426 !important; border: none !important;
+}
+body.cx :is(.lend-tabs, .dtab-wrap, .ct-seg, .tabs), body.qx .seg { border-radius: 10px !important; background: transparent !important; border: none !important; gap: 6px; padding: 0 !important; }
+body.cx .ct-btn-green { background: var(--dz-green-bg) !important; color: var(--dz-green-ink) !important; border: none !important; border-radius: var(--dz-r-pill) !important; box-shadow: none !important; }
+body.cx .tab-active { border-bottom-color: var(--dz-white) !important; color: var(--dz-white) !important; }
+
+/* tags */
+body.cx :is(.pill-green, .badge-green, .tag-green) , body.qx :is(.tag.ok, .tag.buy, .b-buy) { background: var(--dz-green-bg) !important; color: var(--dz-green-ink) !important; border: none !important; border-radius: var(--dz-r-tag) !important; }
+body.cx :is(.pill-red, .badge-red, .tag-red), body.qx :is(.tag.bad, .tag.sell, .b-sell) { background: var(--dz-red-bg) !important; color: var(--dz-red) !important; border: 1px solid var(--dz-red-border) !important; border-radius: var(--dz-r-tag) !important; }
+body.cx :is(.pill-gray, .badge-gray, .pill-gold, .ct-addr) { background: var(--dz-pill) !important; color: var(--dz-ink-2) !important; border: none !important; border-radius: var(--dz-r-tag) !important; }
+body.cx .pill:not(button) { border-radius: var(--dz-r-tag) !important; }
+
+/* inputs */
+body.cx main :is(input[type="text"], input[type="number"], input[type="search"], input:not([type]), select, textarea):not(.amount-input):not([class*="amount"]):not(.dz-find) {
+  border-radius: 10px;
+}
+body.cx :is(.amount-input, input[class*="amount"]) { font-family: var(--dz-sans) !important; letter-spacing: -0.8px; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   8. Tables: the trade-tape look
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx :is(.cain-table, .table-wrap table, main table) th,
+body.qx table th {
+  text-align: inherit; font-weight: 400 !important; font-size: 12px !important; color: var(--dz-muted) !important;
+  text-transform: none !important; letter-spacing: 0 !important; border-bottom: 1px solid var(--dz-row) !important; background: transparent !important;
+}
+body.cx :is(.cain-table, .table-wrap table, main table) td,
+body.qx table td { border-color: var(--dz-row) !important; }
+body.cx :is(.cain-table, .table-wrap table, main table) tbody tr,
+body.qx table tbody tr { border-color: var(--dz-row) !important; transition: background-color 140ms ease; }
+body.cx :is(.cain-table, .table-wrap table, main table) tbody tr:hover,
+body.qx table tbody tr:hover { background: rgba(34, 34, 34, 0.25) !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   9. Menus, popups and modals the pages already have
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx :is(.popup-menu, .dropdown-menu, .nav-dd-menu, #legal-dropdown, #community-dropdown, .wallet-menu, .token-list, .ct-menu) {
+  background: #0e0d0f !important; border: 1px solid #1d1c1f !important; border-radius: 12px !important; box-shadow: 0 20px 50px rgba(0,0,0,.6) !important; backdrop-filter: none !important;
+}
+body.cx :is(.popup-menu, .dropdown-menu, .nav-dd-menu) a { border-radius: 8px !important; color: var(--dz-ink-2) !important; }
+body.cx :is(.popup-menu, .dropdown-menu, .nav-dd-menu) a:hover { background: var(--dz-pill) !important; color: #fff !important; }
+body.cx :is(.lend-modal, .token-modal, .tl-detail, .modal, .modal-overlay, .modal-backdrop)[class] { backdrop-filter: blur(6px); }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   10. Footers
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx :is(.site-footer, footer) { border-top: 1px solid #151515 !important; background: transparent !important; }
+body.cx :is(.site-footer, footer) :is(h4, h5) { color: var(--dz-dim) !important; font-weight: 400 !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; }
+body.cx :is(.site-footer, footer) a { color: var(--dz-muted) !important; }
+body.cx :is(.site-footer, footer) a:hover { color: var(--dz-white) !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   11. Site + legal pages: the gold accent goes, content gets the Dream frame
+   ═════════════════════════════════════════════════════════════════════════ */
+body.cx-site, body.cx-doc { --gold: var(--dz-white); --gold-bright: var(--dz-white); --gold-dim: var(--dz-pill); --gold-glow: transparent; --accent: var(--dz-blue); --accent-dim: rgba(55,121,237,.16); }
+body.cx-site .tier.featured { box-shadow: inset 0 0 0 1px var(--dz-blue-2) !important; }
+body.cx-doc :is(.doc-section h2, .doc-wrap h2) { font-family: var(--dz-sans) !important; font-weight: 400 !important; letter-spacing: -0.4px !important; color: var(--dz-white) !important; }
+body.cx-doc :is(.doc-wrap p, .doc-wrap li, .doc-intro) { color: var(--dz-ink-2) !important; }
+body.cx-doc .doc-category { color: var(--dz-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   12. Quant: its own sidebar/drawer is gone; content frame matches
+   ═════════════════════════════════════════════════════════════════════════ */
+body.qx { font-family: var(--dz-sans) !important; }
+body.qx .shell:has(> #cain-topnav) > main.main { height: auto !important; }
+body.qx :is(.tag, .pill) { border-radius: var(--dz-r-tag) !important; }
+body.qx :is(input, select, textarea):not(.dz-find) { border-radius: 10px; }
+
+/* Quant bar: 1:1 with prototype/quant.html .qbar */
+body.qx header.topbar.qbar { position: sticky !important; top: 0 !important; z-index: 40 !important; min-height: 0 !important; background: rgba(0,0,0,.85) !important; border-bottom: 1px solid #151515 !important; }
+body.qx .qbar .qbar-in { max-width: 1240px !important; margin: 0 auto; height: auto !important; padding: 10px 32px !important; display: flex !important; align-items: center !important; gap: 16px !important; }
+body.qx .qbar .qx-tabs { flex: 1 1 auto; min-width: 0; display: flex !important; flex-wrap: nowrap !important; gap: 4px !important; overflow-x: auto; padding: 0 0 2px !important; margin: 0 !important; scrollbar-width: none; }
+body.qx .qx-pill { height: 26px !important; padding: 0 10px !important; border-radius: 8px !important; background: var(--dz-pill) !important; color: #aaa !important; font-size: 12px !important; font-weight: 400 !important; display: inline-flex !important; align-items: center; white-space: nowrap; flex: 0 0 auto; text-decoration: none; transition: background-color 120ms ease, color 120ms ease; }
+body.qx .qx-pill:hover { background: var(--dz-pill-hover) !important; color: var(--dz-ink) !important; }
+body.qx .qx-pill.active { background: var(--dz-card) !important; color: #fff !important; box-shadow: inset 0 0 0 1px #242426 !important; }
+body.qx .qx-sep { width: 1px; background: #222; margin: 6px 6px; flex: 0 0 1px; align-self: stretch; }
+body.qx .qstatus { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--dz-muted); flex-shrink: 0; }
+body.qx .qs-live { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+body.qx .qs-live .dot { width: 6px !important; height: 6px !important; border-radius: 50%; background: var(--dz-dim) !important; box-shadow: none !important; flex-shrink: 0; }
+body.qx .qs-live .dot.live, body.qx .qs-live .dot.on, body.qx .qs-live .dot.ok { background: var(--dz-green-bg) !important; box-shadow: 0 0 8px var(--dz-green-bg) !important; }
+body.qx .qs-live .dot.warn, body.qx .qs-live .dot.connecting { background: var(--dz-orange) !important; box-shadow: 0 0 8px var(--dz-orange) !important; }
+body.qx .qs-live .dot.err { background: var(--dz-red) !important; box-shadow: 0 0 8px var(--dz-red) !important; }
+body.qx .qs-sol { font-family: var(--dz-mono) !important; font-size: 12px !important; color: var(--dz-muted); white-space: nowrap; background: none !important; border: 0 !important; padding: 0 !important; }
+body.qx .qs-icon { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--dz-pill); color: #aaa; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; padding: 0; flex-shrink: 0; transition: background-color 120ms ease, color 120ms ease; }
+body.qx .qs-icon:hover { background: var(--dz-pill-hover); color: #fff; }
+body.qx .qs-icon svg { width: 14px; height: 14px; }
+body.qx .qbar .search { display: none !important; }
+body.qx.qx-srch .qbar .search { display: block !important; position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%,-50%); width: min(560px, calc(100% - 28px)) !important; max-width: none !important; z-index: 5; }
+body.qx.qx-srch .qbar .search input { height: 40px !important; background: #0a0a0b !important; }
+body.qx .qbar .qbar-in { position: relative; }
+body.qx .qbar .chainsel .chainbtn { height: 28px !important; border-radius: 8px !important; font-size: 12px !important; padding: 0 10px 0 6px !important; background: var(--dz-pill) !important; }
+body.qx .qbar .qx-brand, body.qx .qx-dock { display: none !important; }
+body.qx .page { padding-bottom: 64px !important; }
+/* Quant scanner head + KPI strip (prototype .page-head / .hero-title / .kpi-grid) */
+body.qx .content:has(> #p-scanner.active) > .qx-head { display: none !important; }
+body.qx .dz-phead { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 28px 0 4px; flex-wrap: wrap; margin-bottom: 20px; }
+body.qx .dz-eyebrow { font-size: 12px; color: var(--dz-muted); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+body.qx .dz-live { width: 6px; height: 6px; border-radius: 50%; background: var(--dz-green-bg); box-shadow: 0 0 8px var(--dz-green-bg); flex-shrink: 0; }
+body.qx .dz-hero { font-size: 52px !important; line-height: 56px !important; letter-spacing: -1.8px !important; font-weight: 400 !important; color: #fff !important; margin: 0 !important; }
+body.qx .dz-hero em { font-family: var(--dz-serif) !important; font-style: italic; font-weight: 400; letter-spacing: -0.4px; }
+body.qx .dz-psub { font-size: 14px; color: var(--dz-muted); margin: 6px 0 0; max-width: 620px; line-height: 1.4; }
+body.qx .dz-acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+body.qx .dz-kpis { display: grid; grid-template-columns: repeat(6, 1fr); padding: 18px 0; background: var(--dz-card); border-radius: 16px; margin-bottom: 20px; }
+body.qx .dz-kpi { padding: 0 22px; border-right: 1px solid var(--dz-rule); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+body.qx .dz-kpi:last-child { border-right: none; }
+body.qx .dz-kpi .k { font-size: 13px; color: var(--dz-muted); }
+body.qx .dz-kpi .v { font-size: 26px; line-height: 30px; letter-spacing: -0.7px; color: var(--dz-ink); font-family: var(--dz-sans) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.qx .dz-kpi .s { font-size: 12px; color: var(--dz-dim); background: none !important; border: 0 !important; padding: 0 !important; }
+@media (max-width: 1024px) { body.qx .dz-kpis { grid-template-columns: repeat(3, 1fr); gap: 16px 0; } body.qx .dz-kpi:nth-child(3n) { border-right: none; } }
+@media (max-width: 768px) {
+  body.qx .dz-phead { padding-top: 16px; }
+  body.qx .dz-hero { font-size: 36px !important; line-height: 40px !important; letter-spacing: -1.2px !important; }
+  body.qx .dz-kpis { grid-template-columns: repeat(2, 1fr); gap: 18px 0; padding: 16px 0; }
+  body.qx .dz-kpi { border-right: 1px solid var(--dz-rule) !important; padding: 0 16px; }
+  body.qx .dz-kpi:nth-child(2n) { border-right: none !important; }
+  body.qx .dz-kpi .v { font-size: 22px; line-height: 26px; }
+}
+body.qx .dz-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; align-items: start; }
+body.qx .dz-grid2 > .card { margin: 0 !important; }
+@media (max-width: 1024px) { body.qx .dz-grid2 { grid-template-columns: 1fr; gap: 14px; } }
+/* Quant body width = prototype workspace */
+body.qx main .content:not(.qbar-in) { max-width: 1240px !important; padding-left: 32px !important; padding-right: 32px !important; }
+@media (max-width: 768px) {
+  body.qx .qbar .qbar-in { padding: 8px 14px !important; }
+  body.qx .qstatus .qs-live, body.qx .qstatus .qs-sol { display: none !important; }
+  body.qx main .content:not(.qbar-in) { padding-left: 14px !important; padding-right: 14px !important; }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   13. Phones
+   ═════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > * { padding: 0 16px !important; }
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > *:nth-child(2n) { border-right: none !important; }
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 { row-gap: 18px !important; }
+  body.cx:not(.cx-app,.cx-site,.cx-doc) .ct-hero-main .grid.grid-cols-4 > * > :last-child { font-size: 22px !important; line-height: 26px !important; }
+  body.cx :is(.card, .glass-card, .ct-panel, .table-wrap, .swap-card) { border-radius: 14px !important; }
+}
+
+/* ── Finish pass: top bar ────────────────────────────────────────────────── */
+#dz-net { display: flex; align-items: center; }
+#dz-net .dz-chip, body.qx #dz-net .chainbtn {
+  height: 34px !important; padding: 0 14px 0 12px !important; border-radius: var(--dz-r-pill) !important; border: none !important;
+  background: var(--dz-pill) !important; color: var(--dz-ink-2) !important; font: 400 13px/1 var(--dz-sans) !important;
+  display: inline-flex !important; align-items: center; gap: 8px !important; white-space: nowrap;
+}
+#dz-net .dz-chip img { width: 16px; height: 16px; object-fit: contain; }
+body.qx #dz-net .chainbtn:hover { background: var(--dz-pill-hover) !important; color: #fff !important; }
+body.qx #dz-net .chainsel { position: relative; }
+/* The wallet widget draws a cropped fox before connecting: swap it for a wallet glyph */
+#cain-topnav #wallet-btn > svg[viewBox="0 0 35 33"] { display: none !important; }
+#cain-topnav #wallet-btn:has(> svg[viewBox="0 0 35 33"])::before {
+  content: ''; width: 15px; height: 15px; background: currentColor; flex: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M17 14h.01'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M17 14h.01'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media (max-width: 768px) { #dz-net .dz-chip { display: none !important; } }
+
+/* Quant: all 18 features visible on one row at desktop width, wrapping below it */
+body.qx .qbar .qbar-in { max-width: none !important; padding: 10px 24px !important; }
+body.qx .qbar .qx-tabs { flex-wrap: wrap !important; overflow: visible; row-gap: 6px !important; padding: 0 !important; }
+body.qx .qx-pill { padding: 0 9px !important; }
+@media (max-width: 1024px) { body.qx .qbar .qx-tabs { flex-wrap: nowrap !important; overflow-x: auto; } }
+@media (max-width: 768px) { body.qx .qbar .qbar-in { padding: 8px 14px !important; } }
+body.qx .dz-kpi .v .dim { color: var(--dz-dim); }
+body.qx .dz-pulse { padding: 22px 24px !important; margin-bottom: 20px !important; background: var(--dz-card) !important; border: 0 !important; border-radius: 16px !important; }
+body.qx .dz-pulse-h { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--dz-ink-2); margin-bottom: 18px; }
+body.qx .dz-pulse-h .seg { margin-left: auto; }
+body.qx .dz-live.off { background: #55555a; box-shadow: none; }
+body.qx .dz-pulse-g { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 32px; align-items: center; }
+body.qx .dz-pulse-s { display: flex; flex-direction: column; gap: 18px; }
+body.qx .dz-pulse-s .dz-kpi { padding: 0; border: 0 !important; gap: 4px; }
+@media (max-width: 1024px) { body.qx .dz-pulse-g { grid-template-columns: minmax(0,1fr); } }
+
+/* Charts drawn by window.DZ (js/sidebar.js), shared by every page */
+.dz-area { position: relative; min-width: 0; }
+.dz-area .dz-plot { position: relative; }
+.dz-area.has-axis .dz-plot { margin-right: 92px; }
+.dz-area.has-axis .chart-x { padding-right: 92px; }
+.dz-area svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.dz-area .dz-end { position: absolute; right: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #3fd68c; box-shadow: 0 0 0 3px rgba(63,214,140,.16); }
+.dz-area .dz-y { position: absolute; left: calc(100% + 12px); font: 11px/1 'Roboto Mono', monospace; color: #77777a; white-space: nowrap; }
+.dz-area .price-pill { position: absolute; right: auto; left: calc(100% + 10px); transform: translateY(-50%); background: #0a9353; color: #e6fff1; font: 11px/1.45 'Roboto Mono', monospace; padding: 2px 7px; border-radius: 6px; white-space: nowrap; z-index: 1; }
+.dz-area .chart-x { display: flex; justify-content: space-between; margin-top: 10px; font: 11px/1 'Roboto Mono', monospace; color: #77777a; }
+.dz-ghost .dz-plot { margin-right: 0 !important; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #28568a;
+  background: linear-gradient(#1a191c, #1a191c) 0 0/100% 1px no-repeat, linear-gradient(#1a191c, #1a191c) 0 33.3%/100% 1px no-repeat, linear-gradient(#1a191c, #1a191c) 0 66.6%/100% 1px no-repeat, linear-gradient(to top, rgba(55,121,237,.10), transparent 45%); }
+.dz-ghost .chart-x { padding-right: 0 !important; }
+.dz-ghost p { margin: 0; padding: 4px 12px; font-size: 13px; line-height: 1.45; color: #88888b; text-align: center; background: #111113; border-radius: 8px; max-width: 360px; }
+
+@media (max-width: 768px) { .dz-area .chart-x span:nth-child(even) { display: none; } }
+body.qx .qx-pill { padding: 0 8px !important; }
+body.qx .qbar .qx-tabs { column-gap: 3px !important; }
+body.qx .qx-sep { margin: 6px 3px !important; }
+@media (min-width: 769px) and (max-width: 1720px) { body.qx .qs-live #status { display: none; } }
+body.qx .qs-icon svg { display: block; }
+body .dz-area .price-pill { right: auto !important; }
+body.qx .btn.primary:disabled { background: #1a191c !important; color: #88888b !important; opacity: 1 !important; }
+
+.dz-cross { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid #39383d; pointer-events: none; z-index: 2; }
+.dz-cross[hidden] { display: none !important; }
+.dz-cross i { position: absolute; left: -5px; width: 9px; height: 9px; margin-top: -4px; border-radius: 50%; background: #3779ed; box-shadow: 0 0 0 3px #111113; }
+.dz-cross span { position: absolute; top: -4px; left: 10px; padding: 5px 9px; border-radius: 8px; background: #1c1b1e; border: 1px solid #2a292d; color: #88888b; font: 11px/1.4 'Roboto Mono', monospace; white-space: nowrap; }
+.dz-cross b { color: #fff; font-weight: 400; } .dz-cross.flip span { left: auto; right: 10px; }
+.dz-bplot { position: relative; display: flex; align-items: stretch; gap: 10px; border-bottom: 1px solid #28272b; }
+.dz-bar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
+.dz-bar i { width: 100%; max-width: 72px; background: #3779ed; border-radius: 4px 4px 0 0; transition: background-color 120ms ease; } .dz-bar:hover i { background: #5b93f2; }
+.dz-bar span { position: relative; z-index: 1; padding: 2px 4px; border-radius: 4px; background: #111113; font: 11px/1 'Roboto Mono', monospace; color: #b5b5b8; white-space: nowrap; }
+.dz-bline { position: absolute; left: 0; right: 0; border-top: 1.5px dashed #eda23c; pointer-events: none; }
+.dz-blab { display: flex; gap: 10px; margin-top: 10px; } .dz-blab span { flex: 1 1 0; min-width: 0; text-align: center; font-size: 12px; color: #b5b5b8; overflow: hidden; text-overflow: ellipsis; }
+.dz-blab em { display: block; font-style: normal; font-size: 11px; color: #66666a; }
+@media (max-width: 768px) { .dz-bars { overflow-x: auto; scrollbar-width: none; } .dz-bplot, .dz-blab { min-width: 620px; } }
+/* The bar carries its own reset: site and legal pages no longer ship one */
+#cain-topnav, #cain-topnav *, [id^="dz-"], [id^="dz-"] * { box-sizing: border-box; }
