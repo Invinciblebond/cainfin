@@ -276,6 +276,9 @@
   <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
   <div><div id="cain-wallet-root"></div></div>
 
+  <nav class="pill-group page-tabs" aria-label="Sections"><a class="pill active" href="#live" data-tab="live" data-title="$CAIN - Cain Token">Live token</a><a class="pill" href="#tokenomics" data-tab="tokenomics" data-title="Tokenomics - Cain Finance">Tokenomics</a></nav>
+
+  <div class="page-panel" data-panel="live">
   <div class="page-head">
     <div class="row" style="gap:16px;align-items:center">
       <span class="asset-badge xl" style="background:#e6e6e6">C</span>
@@ -339,9 +342,9 @@
           <div class="ct-chart-yaxis"></div>
           <div class="ct-chart-yaxis" style="pointer-events:none;"><span class="ct-chart-lasttag" hidden></span></div>
           <div class="ct-chart-xaxis"></div>
-          <div class="ct-chart-empty" hidden>The Fees Earnt chart appears once $CAIN has trading history on GeckoTerminal.</div>
+          <div class="ct-chart-empty" hidden>No pump.fun trades to chart right now.</div>
         </div>
-    <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span><span>Fees per period (est. from volume)</span></div><div class="legend-item"><span class="legend-dash"></span><span>Total fees earnt</span></div></div>
+    <div class="chart-legend"><div class="legend-item"><span class="legend-sq"></span><span>Fees per period</span></div><div class="legend-item"><span class="legend-dash"></span><span>Total fees earnt</span></div></div>
   </section>
 
   <section class="card kpi-grid c4" aria-label="Token stats">
@@ -392,15 +395,129 @@
         <tr><td class="muted">Creator fee vault</td><td class="mono primary dz-trunc"><span data-ct="vault">9Sp2qa5ofEqrex5hkqGZk6oV51FEBzWohFpnYot9cD3A</span></td><td class="num"><a class="link small" data-ct-href="solscanVault" href="https://solscan.io/account/9Sp2qa5ofEqrex5hkqGZk6oV51FEBzWohFpnYot9cD3A" target="_blank" rel="noopener">Solscan ↗</a></td></tr>
         <tr><td class="muted">Bonding curve</td><td class="mono primary dz-trunc"><span data-ct="curveAddr">6SH2RekSB1PG3Jke3vosLxpYvwaWb22fLHgVD5WC1ub9</span></td><td class="num"><a class="link small" data-ct-href="solscanCurve" href="https://solscan.io/account/6SH2RekSB1PG3Jke3vosLxpYvwaWb22fLHgVD5WC1ub9" target="_blank" rel="noopener">Solscan ↗</a></td></tr>
       </tbody></table>
-      <p class="note" style="margin-top:12px">Sources: Solana mainnet (price, Fees Earnt, dev wallet), Jupiter (holders, 24h stats), CoinGecko (SOL/USD), GeckoTerminal (chart history). The Fees Earnt total is exact; earlier chart points are estimated from trading volume × 0.30%. Crypto prices move fast. Read the <a href="/Riskdisclosurestatement">Risk Disclosure</a> before buying.</p>
+      <p class="note" style="margin-top:12px">Sources: Solana mainnet (price, pump.fun trades, Fees Earnt, dev wallet), Jupiter (holders, 24h stats), CoinGecko (SOL/USD). Charts and Fees Earnt come from every pump.fun trade of $CAIN. Crypto prices move fast. Read the <a href="/Riskdisclosurestatement">Risk Disclosure</a> before buying.</p>
       <p class="note" style="margin-top:6px" data-ct="updatedLine">Connecting to live data…</p>
     </section>
+  </div>
+  </div>
+
+  <div class="page-panel" data-panel="tokenomics" hidden>
+  <div class="page-head">
+    <div><div class="eyebrow">Tokenomics</div><h1 class="hero-title">The token <em class="serif">plan</em></h1><p class="page-sub" style="max-width:760px">Cain's token architecture, allocation, and release schedule - designed to reward early believers, fund aggressive expansion, and give the community <strong>real ownership</strong> over the protocol's future. Early beta participants will receive exclusive on-site benefits, priority vault access, and boosted rewards when the token launches.</p></div>
+    <a class="btn btn-primary" href="#live">Live $CAIN figures</a>
+  </div>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Live &amp; Projected</div><h2 class="dz-h2">Growth <em class="serif">Stats</em></h2></div><p class="card-desc">Real numbers and projections for Cain Finance's reach across platforms. Charts show expected trajectories based on current growth - updated as milestones are hit. <strong>Early development - projections are estimates, not guarantees.</strong></p></div>
+    <div class="card dz-acclist">
+      <div class="stats-item" id="si-web"><button class="dz-acc" onclick="toggleStats('si-web')" aria-expanded="false"><span class="dz-plat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg></span><span class="grow"><b>Website Page Views</b><small>~5–10 daily visits · projected 16-week growth</small></span><span class="tag tag-buy">Live</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="row-between wrap" style="margin-bottom:16px"><span class="white">Daily page hits - weeks 1–16</span><span class="muted small">Cumulative - visits compound as organic search, social, and word-of-mouth kick in.</span></div><div class="dz-two n1" id="chart-web"><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#3779ed"></i>Daily page views</div><div data-plot></div></div></div><p class="note" style="margin-top:14px">Under development - projections are illustrative estimates based on early traction data and may not reflect actual results.</p></div></div></div>
+      <div class="stats-item" id="si-ig"><button class="dz-acc" onclick="toggleStats('si-ig')" aria-expanded="false"><span class="dz-plat fill"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></span><span class="grow"><b>Instagram</b><small>Not available yet · launching soon</small></span><span class="tag tag-neutral">Coming soon</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="white" style="margin-bottom:4px">No Instagram Available at the Moment</div><p class="card-desc">Cain Finance's official Instagram account is not yet live. Expected release within the next two weeks. Projections and live follower / view tracking will be added here once the account is active.</p></div></div></div>
+      <div class="stats-item" id="si-discord"><button class="dz-acc" onclick="toggleStats('si-discord')" aria-expanded="false"><span class="dz-plat fill"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></span><span class="grow"><b>Discord</b><small>2 active members · +5 members/week projected</small></span><span class="tag tag-buy">Live</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="row-between wrap" style="margin-bottom:16px"><span class="white">Active members - weeks 1–16</span><span class="muted small">Cumulative - member count only grows over time.</span></div><div class="dz-two n1" id="chart-discord"><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#8167d9"></i>Members</div><div data-plot></div></div></div></div></div></div>
+      <div class="stats-item" id="si-twitter"><button class="dz-acc" onclick="toggleStats('si-twitter')" aria-expanded="false"><span class="dz-plat fill"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span><span class="grow"><b>Twitter / X</b><small>28 followers · ~15,000 views/week</small></span><span class="tag tag-blue">API soon</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="row-between wrap" style="margin-bottom:16px"><span class="white">Followers &amp; weekly views - weeks 1–16</span><span class="muted small">Followers are cumulative (grow over time) · Views reset each week (independent weekly totals)</span></div><div class="dz-two n2" id="chart-twitter"><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#3779ed"></i>Followers</div><div data-plot></div></div><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#3fd68c"></i>Weekly views</div><div data-plot></div></div></div><p class="note" style="margin-top:14px">Currently hardcoded static values. Planned: live Twitter/X API endpoint for real-time follower + view tracking.</p></div></div></div>
+      <div class="stats-item" id="si-reddit"><button class="dz-acc" onclick="toggleStats('si-reddit')" aria-expanded="false"><span class="dz-plat fill"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg></span><span class="grow"><b>Reddit</b><small>1 member · ~100 views/week · projected growth</small></span><span class="tag tag-buy">Live</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="row-between wrap" style="margin-bottom:16px"><span class="white">Members &amp; weekly views - weeks 1–16</span><span class="muted small">Members are cumulative · Views reset each week</span></div><div class="dz-two n2" id="chart-reddit"><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#eda23c"></i>Members</div><div data-plot></div></div><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#3779ed"></i>Weekly views</div><div data-plot></div></div></div></div></div></div>
+      <div class="stats-item" id="si-youtube"><button class="dz-acc" onclick="toggleStats('si-youtube')" aria-expanded="false"><span class="dz-plat fill"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span><span class="grow"><b>YouTube</b><small>180 subscribers · ~1,000 views/week</small></span><span class="tag tag-buy">Live</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="row-between wrap" style="margin-bottom:16px"><span class="white">Subscribers &amp; weekly views - weeks 1–16</span><span class="muted small">Subscribers are cumulative · Views reset each week</span></div><div class="dz-two n2" id="chart-youtube"><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#e87c82"></i>Subscribers</div><div data-plot></div></div><div><div class="row small muted" style="margin-bottom:10px"><i class="dz-dot" style="background:#3779ed"></i>Weekly views</div><div data-plot></div></div></div></div></div></div>
+      <div class="stats-item" id="si-telegram"><button class="dz-acc" onclick="toggleStats('si-telegram')" aria-expanded="false"><span class="dz-plat fill"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></span><span class="grow"><b>Telegram</b><small>Not available yet</small></span><span class="tag tag-neutral">Coming soon</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="white" style="margin-bottom:4px">No Telegram Available at the Moment</div><p class="card-desc">Cain Finance's Telegram community has not launched yet. Tracking will be enabled here once the channel goes live.</p></div></div></div>
+      <div class="stats-item" id="si-threads"><button class="dz-acc" onclick="toggleStats('si-threads')" aria-expanded="false"><span class="dz-plat"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M15.5 8.5c-1-1.5-4.5-2-5.5 1s1 4.5 3 4.5c1.5 0 2.5-.8 3-2" stroke-linecap="round"/><path d="M9 15c1 1.5 4 1.5 5.5 0" stroke-linecap="round"/></svg></span><span class="grow"><b>Threads (Meta)</b><small>Not available yet</small></span><span class="tag tag-neutral">Coming soon</span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="white" style="margin-bottom:4px">No Threads Account Available at the Moment</div><p class="card-desc">Cain Finance is not yet active on Threads (Meta's text-based platform). Tracking will be added once the account launches.</p></div></div></div>
+      <div class="stats-item" id="si-other"><button class="dz-acc" onclick="toggleStats('si-other')" aria-expanded="false"><span class="dz-plat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg></span><span class="grow"><b>Other Platforms &amp; Growth Recommendations</b><small>Platforms finance brands use · where Cain should expand next</small></span><svg class="dz-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dz-accbody"><div><div class="grid-3" style="gap:12px"><div class="inset"><div class="white" style="margin-bottom:6px">LinkedIn</div><p class="card-desc">Essential for credibility with institutional and professional investors. Finance brands that publish thought-leadership content here see measurable conversion to sign-ups. High-trust, low-noise channel.</p></div><div class="inset"><div class="white" style="margin-bottom:6px">TikTok</div><p class="card-desc">Fastest organic reach in 2025 for retail finance content. Short-form explainers and "what is DeFi" style videos perform extremely well. Pairs directly with your YouTube long-form strategy - repurpose clips.</p></div><div class="inset"><div class="white" style="margin-bottom:6px">Medium / Substack</div><p class="card-desc">Long-form articles build SEO backlinks and establish domain authority. Every major DeFi protocol publishes weekly or biweekly deep-dives. Gets indexed by Google and drives cold organic traffic.</p></div><div class="inset"><div class="white" style="margin-bottom:6px">Farcaster (Warpcast)</div><p class="card-desc">Decentralized Twitter alternative with a dense crypto-native audience. Builders and early adopters are highly concentrated here. High signal-to-noise, low competition from mainstream finance brands.</p></div><div class="inset"><div class="white" style="margin-bottom:6px">Podcast (Spotify / Apple)</div><p class="card-desc">Finance podcasts build deep loyalty - listeners convert to users at a higher rate than social. Even a biweekly 15-minute show covering DeFi, vaults, and Solana market conditions would compound audience fast.</p></div><div class="inset"><div class="white" style="margin-bottom:6px">YouTube Shorts &amp; Live Streams</div><p class="card-desc">You already plan to livestream - this is smart. Live market analysis and vault strategy sessions build real-time community trust. Shorts from long-form content extend reach with zero extra production cost.</p></div></div><p class="note" style="margin-top:14px"><span class="white">Priority order recommendation:</span>LinkedIn → TikTok → Medium → Farcaster → Podcast. Each builds on the last - LinkedIn creates credibility, TikTok generates volume, Medium builds SEO, Farcaster reaches builders, and a podcast locks in retention.</p></div></div></div>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Developer Log</div><h2 class="dz-h2">Development <em class="serif">Timeline</em></h2></div><p class="card-desc">Full transparency on what we've shipped, what we're building right now, and what's coming next. Every milestone is public - we build in the open.</p></div>
+    <div class="card dz-log">
+      <div class="dz-logrow completed"><i></i><div class="dz-logwhen"><span class="tag tag-buy">Completed</span><span class="muted small">May 2025</span></div><div><div class="white">Informatics Section Released</div><p class="card-desc">Full informatics dashboard shipped - users can view their own positions, track liquidity pool statistics, and browse pool data across Solana. The first version of historical fee tracking for Solana pools is also live.</p></div></div>
+      <div class="dz-logrow completed"><i></i><div class="dz-logwhen"><span class="tag tag-buy">Completed</span><span class="muted small">May 2025</span></div><div><div class="white">Faucet Launch</div><p class="card-desc">Faucet is live and fully functional. Users can redeem $0.01 daily as a thank-you for using the platform. Serves as the primary onboarding channel redirecting users to the main site.</p></div></div>
+      <div class="dz-logrow completed"><i></i><div class="dz-logwhen"><span class="tag tag-buy">Completed</span><span class="muted small">May 2025</span></div><div><div class="white">Flagship Vaults Deployed</div><p class="card-desc">Several liquidity pool vaults are live on-site. Users can view positions and track performance. SOL/USDC and USDC stable vaults operational with auto-compounding.</p></div></div>
+      <div class="dz-logrow completed"><i></i><div class="dz-logwhen"><span class="tag tag-buy">Completed</span><span class="muted small">May 2025</span></div><div><div class="white">Twitter/X &amp; Community Launch</div><p class="card-desc">Official Cain Finance Twitter/X account launched. Discord and Reddit communities established. Basic growth initiatives underway - building the foundation for a community worth having a token around.</p></div></div>
+      <div class="dz-logrow completed"><i></i><div class="dz-logwhen"><span class="tag tag-buy">Completed</span><span class="muted small">June 2025</span></div><div><div class="white">Open Source Backend</div><p class="card-desc">Major portions of the backend are now publicly available on GitHub - including routing logic, vault strategies, and analytics infrastructure. Streamlined for developers to build on top of Cain.</p></div></div>
+      <div class="dz-logrow active"><i></i><div class="dz-logwhen"><span class="tag tag-blue">In Development</span><span class="muted small">June 6 – June 10, 2025</span></div><div><div class="white">Beta v1.0 - Full Platform Release</div><p class="card-desc">Building toward a fully functional website by June 10th. All main liquidity pools go live with position creation and LP returns. Swap terminal routing through 50+ DEXs and thousands of pools for near-zero spread. Complete informatics section with historical fee tracking for all Solana pools - a feature that currently doesn't exist anywhere else on the network. Beta participants who use the platform during this phase will receive exclusive benefits: boosted staking multipliers, priority access to flagship vaults, and early allocation eligibility when the CAIN token launches.</p></div></div>
+      <div class="dz-logrow pending"><i></i><div class="dz-logwhen"><span class="tag tag-neutral">Pending</span><span class="muted small">After June 10, 2025</span></div><div><div class="white">Beta v1.1 - Community Features</div><p class="card-desc">On-site chatrooms for every vault, NFT collection with on-site benefits, moderator teams, Discord and Reddit community integration, and the CAIN token tipping system across all three platforms.</p></div></div>
+      <div class="dz-logrow pending"><i></i><div class="dz-logwhen"><span class="tag tag-neutral">Pending</span><span class="muted small">At 250 Discord Users</span></div><div><div class="white">YouTube Devlog Livestreams</div><p class="card-desc">Regular livestreams walking through development progress, new feature rollouts, and community Q&A sessions. Building in public and keeping the community in the loop.</p></div></div>
+      <div class="dz-logrow pending"><i></i><div class="dz-logwhen"><span class="tag tag-neutral">Pending</span><span class="muted small">At 500 Discord Users</span></div><div><div class="white">CAIN Token Launch &amp; Presale</div><p class="card-desc">Token generation event with locked liquidity supplied by the team. Fundraising presale round selling 10–25% of supply - the exact amount and pricing decided by DAO vote (liquidity-based pricing is also on the table). Funds raised go directly toward building a community and platform worth having a token around. Staking vault available at launch: 8% base APY with no lock, up to 12–20% for those who lock their tokens. Treasury vaults open to the public where protocol-managed strategies deliver hard-percentage returns to depositors.</p></div></div>
+      <div class="dz-logrow pending"><i></i><div class="dz-logwhen"><span class="tag tag-neutral">Pending</span><span class="muted small">2026+</span></div><div><div class="white">Situation Room &amp; Custom RPC</div><p class="card-desc">Algorithm-assisted decision-making dashboard analyzing live global news, commodity prices, geopolitical events, and their impact on crypto and equities. Custom RPC planned further down the line.</p></div></div>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Roadmap</div><h2 class="dz-h2">Where We're <em class="serif">Headed</em></h2></div><p class="card-desc">From a working beta to a full-fledged DeFi platform with Web3 partnerships, CEX listings, and a token that gives the community real ownership. Each phase builds on the last - and early participants benefit the most.</p></div>
+    <div class="grid-3">
+      <section class="card feature dz-pick"><div class="row-between"><span class="tag tag-blue">Beta</span><span class="muted small">June 6 – June 10, 2025</span></div><div class="white" style="font-size:17px">Platform Beta</div><p class="card-desc">The full beta launches throughout June - a fully functional DeFi platform on Solana. Beta participants get exclusive benefits that carry over to the token launch, including boosted staking multipliers and early vault access.</p><ul class="dz-list"><li>Faucet live - $0.01 daily claim per address</li><li>Flagship auto-compounding vaults operational</li><li>Swap terminal routing through 50+ DEXs &amp; thousands of pools</li><li>Users can create LP positions &amp; start earning returns</li><li>Historical fee tracking across all Solana pools (first on the network)</li><li>Full informatics dashboard - position tracking, pool stats</li><li>Phantom wallet &amp; domain verification in progress</li><li>Beta participants receive exclusive rewards at token launch</li></ul></section>
+      <section class="card feature"><div class="row-between"><span class="tag tag-neutral">Beta v1.1</span><span class="muted small">After June 10, 2025</span></div><div class="white" style="font-size:17px">Community &amp; Social</div><p class="card-desc">On-site community layer with chatrooms, NFTs, and cross-platform tipping.</p><ul class="dz-list"><li>Chatrooms for every vault</li><li>NFT collection - 8–20% return for holders</li><li>Moderator teams &amp; community roles</li><li>Special badges &amp; troll-mute permissions</li><li>Discord &amp; Reddit bot integration</li><li>CAIN token tipping on-site, Discord &amp; Reddit</li></ul></section>
+      <section class="card feature"><div class="row-between"><span class="tag tag-neutral">Growth</span><span class="muted small">Q3 2025</span></div><div class="white" style="font-size:17px">Growth &amp; Partnerships</div><p class="card-desc">Aggressive expansion through strategic partnerships, paid acquisition, and community-driven growth. The goal: build a platform worth having a token around.</p><ul class="dz-list"><li>Phantom &amp; platform verifications finalized</li><li>Partnerships with Web3 games &amp; decentralized exchanges</li><li>CEX listing applications - targeting listings within months</li><li>YouTube devlog livestreams &amp; building in public</li><li>Sponsorships, paid ads &amp; DeFi influencer campaigns</li><li>Decentralized anonymous DAO voting system live</li><li>Revenue-funded growth - reinvesting fees into expansion</li></ul></section>
+      <section class="card feature"><div class="row-between"><span class="tag tag-neutral">250 Users</span><span class="muted small">At 250 Discord Members</span></div><div class="white" style="font-size:17px">Community Milestone</div><p class="card-desc">First major community threshold - unlocking social features.</p><ul class="dz-list"><li>On-site chatrooms go live</li><li>NFT collection release with on-site benefits</li><li>Special badges, mute permissions &amp; roles</li><li>Discord &amp; Reddit tipping bot live</li><li>Community fostering &amp; engagement focus</li></ul></section>
+      <section class="card feature"><div class="row-between"><span class="tag tag-neutral">500 Users</span><span class="muted small">At 500 Discord Members</span></div><div class="white" style="font-size:17px">Token Launch &amp; Fundraise</div><p class="card-desc">The CAIN token goes live - backed by locked liquidity supplied by the team. A fundraising presale gives the community a chance to own a piece of the protocol from day one.</p><ul class="dz-list"><li>Token generation event - 100% locked liquidity</li><li>Fundraising presale: 10–25% of supply sold (DAO vote decides)</li><li>Presale pricing set by DAO vote or liquidity-based metric</li><li>Staking vault: 8% base APY, up to 20% with lock</li><li>Fee income rewards - holders earn from protocol revenue</li><li>Treasury vaults open with hard-percentage returns</li><li>CEX listing applications &amp; market-making partnerships</li><li>Web3 game &amp; DEX partnership integrations</li></ul></section>
+      <section class="card feature"><div class="row-between"><span class="tag tag-neutral">2026+</span><span class="muted small">2026 - Planned</span></div><div class="white" style="font-size:17px">Advanced Infrastructure</div><p class="card-desc">Long-term vision - Cain becomes a full-stack DeFi platform rivaling Revert Finance and Helios RPC, but built for Solana.</p><ul class="dz-list"><li>Situation Room - algorithm-assisted decision-making dashboard</li><li>Full historical pool &amp; fee tracking for every Solana pool</li><li>Custom Cain RPC for developers &amp; power users</li><li>Lending protocol via Kamino integration</li><li>Free API access for developers building on Cain</li><li>Multi-chain expansion (ETH, Polygon &amp; beyond)</li><li>Institutional API tiers &amp; reporting</li></ul></section>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Token Architecture</div><h2 class="dz-h2">Token <em class="serif">Allocation</em></h2></div><p class="card-desc">The CAIN token isn't just a governance token - it's your stake in the protocol's revenue, your key to exclusive vaults, and your ticket to shape Cain's future through DAO votes. Half the supply goes directly back to the community.</p></div>
+    <div class="card">
+      <div class="dz-share big" aria-hidden="true"><i style="width:50%;background:#3779ed"></i><i style="width:15%;background:#8167d9"></i><i style="width:15%;background:#3fd68c"></i><i style="width:10%;background:#eda23c"></i><i style="width:10%;background:#42a5d4"></i></div>
+      <div class="dz-alloc"><span class="stat-val">50<span class="dim">%</span></span><div class="contract-cell"><i class="dz-dot" style="background:#3779ed"></i><span class="primary">Community Rewards</span></div><div><p class="card-desc">Liquidity mining incentives, yield farming rewards, referral bonuses, NFT holder returns, and tipping rewards distributed to active protocol participants.</p><ul class="dz-list" style="margin-top:12px"><li>NFT holders receive 8–20% annual return as a thank-you for funding development</li><li>Staking rewards: 8–20% APY depending on whether tokens are locked or liquid</li><li>Fee income distribution - a percentage of all protocol fees go to token holders</li><li>Tipping rewards across on-site chatrooms, Discord, and Reddit via the CAIN tipping bot</li><li>Referral bonuses for users who onboard new participants to the platform</li><li>Liquidity mining incentives for active LP depositors across all vault strategies</li></ul></div></div>
+      <div class="dz-alloc"><span class="stat-val">15<span class="dim">%</span></span><div class="contract-cell"><i class="dz-dot" style="background:#8167d9"></i><span class="primary">Team &amp; Advisors</span></div><div><p class="card-desc">4-year vesting schedule with 1-year cliff. Aligned long-term with the success of the protocol and community interests.</p></div></div>
+      <div class="dz-alloc"><span class="stat-val">15<span class="dim">%</span></span><div class="contract-cell"><i class="dz-dot" style="background:#3fd68c"></i><span class="primary">Public Sale &amp; Fundraise</span></div><div><p class="card-desc">Fair launch distribution with a community-first fundraising round at 500 Discord members. 10–25% of supply sold at presale - exact allocation and pricing decided by DAO vote, with liquidity-based pricing also on the table. All proceeds fund platform development, partnerships, and community growth. Locked liquidity supplied by the team from day one.</p></div></div>
+      <div class="dz-alloc"><span class="stat-val">10<span class="dim">%</span></span><div class="contract-cell"><i class="dz-dot" style="background:#eda23c"></i><span class="primary">Ecosystem Treasury</span></div><div><p class="card-desc">Funds grants, developer partnerships, integrations, bug bounties, and strategic growth initiatives for the Cain ecosystem.</p></div></div>
+      <div class="dz-alloc"><span class="stat-val">10<span class="dim">%</span></span><div class="contract-cell"><i class="dz-dot" style="background:#42a5d4"></i><span class="primary">Liquidity Bootstrap</span></div><div><p class="card-desc">Initial liquidity provisioning for CEX listings, DEX pools, and market-making to ensure healthy token markets at launch.</p></div></div>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Token Utility</div><h2 class="dz-h2">What You Can <em class="serif">Do</em> With the Token</h2></div><p class="card-desc">The Cain token powers the entire platform - from governance to fee discounts, staking rewards to exclusive access.</p></div>
+    <div class="grid-4">
+      <section class="card feature" style="gap:10px"><span class="mono muted small">01</span><div class="white" style="font-size:16px">Fee Income Rewards</div><p class="card-desc">Token holders receive a percentage of all protocol fee income - making long-term holders true stakeholders in Cain's revenue.</p></section>
+      <section class="card feature" style="gap:10px"><span class="mono muted small">02</span><div class="white" style="font-size:16px">Swap Fee Discounts</div><p class="card-desc">Hold Cain tokens to unlock reduced spread on all swaps routed through the Cain aggregator - the more you hold, the less you pay.</p></section>
+      <section class="card feature" style="gap:10px"><span class="mono muted small">03</span><div class="white" style="font-size:16px">Vault Access Tiers</div><p class="card-desc">Exclusive access to higher-tier vaults and strategies. Premium tiers unlocked at token thresholds - better APY for loyal participants.</p></section>
+      <section class="card feature" style="gap:10px"><span class="mono muted small">04</span><div class="white" style="font-size:16px">Governance &amp; DAO Voting</div><p class="card-desc">Participate in decentralized anonymous voting - vote on vault parameters, fee structures, presale allocation, and ecosystem grants. Requires at least one NFT or an active LP position to participate.</p></section>
+      <section class="card feature" style="gap:10px"><span class="mono muted small">05</span><div class="white" style="font-size:16px">Cross-Platform Tipping</div><p class="card-desc">Tip CAIN tokens to other users on-site, on Discord, and on Reddit. Deposit and withdraw tokens via bots on both platforms - a prime utility tool for fostering community engagement.</p></section>
+      <section class="card feature" style="gap:10px"><span class="mono muted small">06</span><div class="white" style="font-size:16px">Staking Returns</div><p class="card-desc">Stake CAIN tokens for 8–20% annual returns depending on lock duration. Flexible staking earns the base rate; longer locks earn higher yields.</p></section>
+      <section class="card feature" style="gap:10px"><span class="mono muted small">07</span><div class="white" style="font-size:16px">Copy Trading</div><p class="card-desc">Follow and copy trade desired on-chain addresses. Token holders get priority access to the copy trading feature and reduced performance fees.</p></section>
+      <section class="card feature" style="gap:10px"><span class="mono muted small">08</span><div class="white" style="font-size:16px">API Access</div><p class="card-desc">Free developer API access for token holders - enabling builders to integrate Cain's routing engine, analytics, and vault data into their own products.</p></section>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Vault Releases</div><h2 class="dz-h2">cain.finance <em class="serif">Vault Timeline</em></h2></div><p class="card-desc">Cain's vault ecosystem is expanding rapidly - new strategies and asset classes rolling out on a structured schedule.</p></div>
+    <div class="card"><div class="table-wrap"><table class="tbl dz-wraptbl"><thead><tr><th>Vault</th><th>Strategy</th><th class="num">Status</th></tr></thead><tbody>
+      <tr><td class="primary">SOL / USDC Vault</td><td class="muted">Auto-compounding concentrated liquidity position via Kamino. Live now - delivering up to 18%+ APY on SOL/USDC pairs.</td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+      <tr><td class="primary">USDC Stable Vault</td><td class="muted">Low-risk lending strategy optimized for stablecoin depositors. Target: 8–12% APY via Kamino lending and RWA treasuries.</td><td class="num"><span class="tag tag-buy">Live</span></td></tr>
+      <tr><td class="primary">S&amp;P 500 LP Vault</td><td class="muted">First-of-its-kind auto-compounding LP with traditional equities exposure. Stock returns + LP fees combined. Approaching release.</td><td class="num"><span class="tag tag-neutral">Coming Q3</span></td></tr>
+      <tr><td class="primary">Private Credit Vault</td><td class="muted">Institutional-grade private credit exposure on-chain. Target: 12–16% APY. Higher minimum, longer lock periods for enhanced returns.</td><td class="num"><span class="tag tag-neutral">Coming Q3</span></td></tr>
+      <tr><td class="primary">Diversified Index Vault</td><td class="muted">Multi-strategy basket - crypto, RWA, and private credit combined. Auto-balanced portfolio with institutional-grade rebalancing.</td><td class="num"><span class="tag tag-neutral">Coming Q4</span></td></tr>
+      <tr><td class="primary">ETH / Multi-Chain Vaults</td><td class="muted">Ethereum and multi-chain vault expansions. Cross-chain LP strategies with unified Cain interface - one dashboard, every chain.</td><td class="num"><span class="tag tag-neutral">Coming 2026</span></td></tr>
+    </tbody></table></div></div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Treasury</div><h2 class="dz-h2">Treasury <em class="serif">Release</em></h2></div><p class="card-desc">Cain's treasury is funded and growing - with a clear schedule for deployment across protocol development, growth, and reserve maintenance.</p></div>
+    <div class="card kpi-grid c3">
+      <div class="kpi-cell"><span class="kpi-label">Initial Treasury</span><span class="kpi-value">$2M<span class="dim">+</span></span><p class="card-desc" style="margin-top:6px">Funded by founding team. Allocated to infrastructure, security audits, and initial vault deployments.</p></div>
+      <div class="kpi-cell"><span class="kpi-label">Vault Fees → Treasury</span><span class="kpi-value">50<span class="dim">%</span></span><p class="card-desc" style="margin-top:6px">A portion of all vault management fees flow directly into the treasury - building a war chest that grows with protocol usage.</p></div>
+      <div class="kpi-cell"><span class="kpi-label">Treasury → Ecosystem</span><span class="kpi-value">90<span class="dim">%</span></span><p class="card-desc" style="margin-top:6px">90% of treasury deployed to growth: grants, partnerships, liquidity, and community initiatives. 10% held as protocol reserve.</p></div>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">NFT Collection</div><h2 class="dz-h2">NFT <em class="serif">Release</em></h2></div><p class="card-desc">Cain's NFT collection is a functional membership system - holders receive returns, exclusive access, and governance power.</p></div>
+    <div class="grid-2">
+      <section class="card feature"><div class="row-between"><span class="white" style="font-size:17px">Cain OG Pass</span><span class="tag tag-neutral">At 250 Discord Members</span></div><p class="card-desc">The founding NFT collection. Holders receive 8–20% annual return as a thank-you for purchasing and funding the platform's development. Also unlocks lifetime access to premium features and governance multipliers.</p><ul class="dz-list"><li>8–20% annual return for NFT holders</li><li>Premium chat room access (all rooms)</li><li>Special badge &amp; mute permissions (troll mode)</li><li>2× governance voting weight in DAO</li><li>Priority vault access for new strategies</li><li>Eligibility for DAO voting &amp; presale participation</li></ul></section>
+      <section class="card feature"><div class="row-between"><span class="white" style="font-size:17px">Vault NFT Tier</span><span class="tag tag-neutral">At 250 Discord Members</span></div><p class="card-desc">Earned by depositing into Cain vaults. A dynamic NFT that tracks your vault performance and upgrades based on tenure and size. Grants DAO voting eligibility.</p><ul class="dz-list"><li>Vault performance NFT - live data</li><li>Access to higher APY vault tiers</li><li>Reduced fees for NFT holders</li><li>Fee income reward multiplier</li><li>DAO voting eligibility (any active LP position)</li><li>Invitation to private vault strategies</li></ul></section>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Community</div><h2 class="dz-h2">Chatroom <em class="serif">System</em></h2></div><p class="card-desc">On-site chatrooms for every vault and community space - token and NFT holders get exclusive access. Tip CAIN tokens directly in chat, on Discord, and on Reddit.</p></div>
+    <div class="grid-3">
+      <section class="card feature" style="gap:10px"><div class="row-between"><span class="white" style="font-size:16px">Vault Chatrooms</span><span class="tag tag-neutral">Beta v1.1</span></div><p class="card-desc">Every vault gets its own chatroom. Discuss strategy, share alpha, and tip other users CAIN tokens - all without leaving the platform.</p></section>
+      <section class="card feature" style="gap:10px"><div class="row-between"><span class="white" style="font-size:16px">General &amp; Strategy</span><span class="tag tag-neutral">Beta v1.1</span></div><p class="card-desc">Open discussion for all protocol participants - market talk, vault strategies, and community updates. Token or NFT required for access.</p></section>
+      <section class="card feature" style="gap:10px"><div class="row-between"><span class="white" style="font-size:16px">Discord &amp; Reddit</span><span class="tag tag-neutral">Beta v1.1</span></div><p class="card-desc">CAIN tipping bots for Discord and Reddit. Deposit, withdraw, and tip tokens across platforms. A Reddit bot lets you tip any user in supported subreddits.</p></section>
+      <section class="card feature" style="gap:10px"><div class="row-between"><span class="white" style="font-size:16px">Whale Lounge</span><span class="tag tag-neutral">Growth Phase</span></div><p class="card-desc">For large vault depositors. Exclusive alpha, priority support, and direct access to Cain's team for bespoke strategy consultation.</p></section>
+      <section class="card feature" style="gap:10px"><div class="row-between"><span class="white" style="font-size:16px">Dev Hub</span><span class="tag tag-neutral">Growth Phase</span></div><p class="card-desc">Direct line to the development team. Feature requests, bug reports, and open-source collaboration space for builders.</p></section>
+      <section class="card feature" style="gap:10px"><div class="row-between"><span class="white" style="font-size:16px">Copy Trading Signals</span><span class="tag tag-neutral">Growth Phase</span></div><p class="card-desc">Live copy trading discussion - share strategies, follow top performers, and discuss on-chain position movements in real time.</p></section>
+    </div>
+  </section>
+  <section class="dz-sec">
+    <div class="dz-sechead"><div><div class="eyebrow">Utilities</div><h2 class="dz-h2">Situation <em class="serif">Room</em></h2></div><p class="card-desc">An algorithm-assisted decision-making dashboard - helping you draw conclusions from live global data, not guesses.</p></div>
+    <section class="card feature"><div class="row-between"><span class="white" style="font-size:17px">Algorithm-assisted analysis</span><span class="tag tag-neutral">2026 - Planned</span></div><p class="card-desc" style="max-width:860px">A deeply detailed dashboard that aggregates live news, commodity prices (oil, gold, metals), geopolitical developments (e.g. Strait of Hormuz tensions), macroeconomic indicators, and crypto-specific signals into a single view. The algorithm surfaces correlations and patterns - for example, how rising oil prices historically affect Solana or when S&P 500 dips create crypto buying opportunities. It's not a trading bot. It's a tool to help you form your own conclusions faster, backed by real data instead of headlines. Think of it as your personal research terminal for deciding whether to buy the S&P 500 or Solana today.</p></section>
+  </section>
   </div>
 </div>
 </main>
 </div>
 
 <script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
+<script src="/js/cain-history.js"></script>
 <script id="cain-token-js">
 /* ============================================================================
  * $CAIN live data - runs entirely in the browser, no backend and no API keys.
@@ -411,7 +528,8 @@
  *                       overrides it, like everywhere else)
  *   • token stats    → Jupiter lite-api tokens/v2 (holders, top-10, 24h stats)
  *   • SOL/USD        → CoinGecko, Binance as fallback
- *   • price history  → GeckoTerminal public API (sparkline, ATH, Fees chart)
+ *   • price history  → every pump.fun trade of $CAIN, from Solana
+ *                       (js/cain-history.js + the scan below)
  *
  * What is read where
  *   price / mcap / curve progress  pump.fun bonding-curve account (exact)
@@ -454,9 +572,8 @@
     jup: null,         /* Jupiter token record */
     solUsd: null,
     scan: null,        /* claims + dev buys/sells */
-    hist24: null,      /* GeckoTerminal 24h candles */
+    hist24: null,      /* last 24h of trades, in USD */
     athUsd: null, athAt: null,
-    pool: null,
     lastOkAt: 0, failed: false, prelaunch: false
   };
   var charts = [];
@@ -685,14 +802,14 @@
     dev: '4wrkKgtX5eMxX1egRBPJA2c3khdjr6RSpWrZgph7avcrZga99yybvoiEtrLMeCp42SdMo3RYRhjkxVabVgTMgacY', bought: 5272727232064, sold: 0, sells: 0
   };
   var TRADE_EVENT = [189, 219, 127, 211, 78, 230, 97, 238];
-  function scanKey() { return 'cain_ct_scan_v2:' + CFG.mint; }
+  function scanKey() { return 'cain_ct_scan_v3:' + CFG.mint; }
   function freshScan() {
-    return { start: START.trade, trade: START.trade, dev: START.dev, fees: START.fees, open: [], claimSlot: START.claimSlot,
+    return { start: START.trade, trade: START.trade, dev: START.dev, fees: START.fees, open: [], k: [], claimSlot: START.claimSlot,
       bought: START.bought, sold: START.sold, sells: START.sells };
   }
   function loadScan() {
     var st = lsGet(scanKey());
-    return st && st.start === START.trade && Array.isArray(st.open) ? st : freshScan();
+    return st && st.start === START.trade && Array.isArray(st.open) && Array.isArray(st.k) ? st : freshScan();
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function again(fn, tries) {      /* fn resolves to null when this node couldn't answer */
@@ -732,18 +849,20 @@
     for (var j = 0; j < h.length; j += 2) out.push(parseInt(h.substr(j, 2), 16));
     return new Uint8Array(out);
   }
-  /* Creator fee (lamports) of the $CAIN trades inside one transaction. */
-  function creatorFee(tx) {
-    var sum = 0;
+  /* The $CAIN trades inside one transaction: { t, price (SOL after the trade), sol, fee (creator fee, lamports) }. */
+  function tradesIn(tx) {
+    var out = [];
     ((tx.meta && tx.meta.innerInstructions) || []).forEach(function (g) {
       g.instructions.forEach(function (ix) {
         if (ix.programId !== PUMP || !ix.data || ix.data.length < 250) return;
         var b = b58bytes(ix.data);
         if (b.length < 233 || TRADE_EVENT.some(function (v, i) { return b[8 + i] !== v; })) return;
-        if (b58encode(b.slice(16, 48)) === CFG.mint) sum += Number(u64(b, 225));
+        if (b58encode(b.slice(16, 48)) !== CFG.mint) return;
+        out.push({ t: Number(u64(b, 97)) * 1000, sol: Number(u64(b, 48)) / LAMPORTS, fee: Number(u64(b, 225)),
+          price: (Number(u64(b, 105)) / LAMPORTS) / (Number(u64(b, 113)) / Math.pow(10, DECIMALS)) });
       });
     });
-    return sum;
+    return out;
   }
   function follow(st, field, addr, add) {
     return sigsSince(addr, st[field]).then(function (sigs) {
@@ -761,7 +880,8 @@
     if (!S.addr || !S.addr.vault) return Promise.resolve();
     var st = loadScan();
     return follow(st, 'trade', S.addr.curve, function (tx) {
-      var f = creatorFee(tx);
+      var f = 0;
+      tradesIn(tx).forEach(function (e) { f += e.fee; addTrade(st.k, e); });
       if (f) { st.fees += f; st.open.push([tx.slot, f]); }
     }).then(function () {
       return follow(st, 'dev', CFG.dev, function (tx) {
@@ -779,41 +899,40 @@
     });
   }
 
-  /* GeckoTerminal: one pool lookup, then candles on demand. */
-  function gtPool() {
-    if (S.pool) return Promise.resolve(S.pool);
-    return getJSON('https://api.geckoterminal.com/api/v2/networks/solana/tokens/' + CFG.mint + '/pools?page=1').then(function (r) {
-      var p = r && r.data && r.data[0] && r.data[0].attributes && r.data[0].attributes.address;
-      if (!p) throw new Error('no pool');
-      S.pool = p;
-      return p;
-    });
+  /* ── Trade history ────────────────────────────────────────────────────
+     Every $CAIN trade on pump.fun, in 5-minute steps: js/cain-history.js up to
+     START, then the trades scanWallets() reads from Solana. Nothing is asked
+     from a chart service. */
+  var STEP = 300000, HOUR = 3600000;
+  var RANGES = { '6h': [6 * HOUR, STEP], '24h': [24 * HOUR, 3 * STEP], '7d': [168 * HOUR, HOUR], 'all': [0, 4 * HOUR] };
+  function addTrade(list, e) {
+    var t = Math.floor(e.t / STEP) * STEP / 1000, k = list[list.length - 1];
+    if (!k || k[0] !== t) list.push([t, e.price, e.price, e.price, e.price, e.sol, S.solUsd]);
+    else { k[2] = Math.max(k[2], e.price); k[3] = Math.min(k[3], e.price); k[4] = e.price; k[5] += e.sol; }
   }
-  var GT_RANGES = {
-    '6h':  { tf: 'minute', agg: 5,  limit: 72 },
-    '24h': { tf: 'minute', agg: 15, limit: 96 },
-    '7d':  { tf: 'hour',   agg: 1,  limit: 168 },
-    'all': { tf: 'hour',   agg: 4,  limit: 1000 }
-  };
+  function history() { return (window.CAIN_HISTORY || []).concat((S.scan && S.scan.k) || []); }
+  /* Steps of one range, oldest first: { t, o, h, l, c (SOL), s (SOL volume) }. A quiet
+     range still starts with the price it opened at. */
   function candles(range) {
-    var g = GT_RANGES[range] || GT_RANGES['24h'];
-    return gtPool().then(function (pool) {
-      return getJSON('https://api.geckoterminal.com/api/v2/networks/solana/pools/' + pool + '/ohlcv/' + g.tf +
-        '?aggregate=' + g.agg + '&limit=' + g.limit + '&currency=usd&token=base');
-    }).then(function (r) {
-      var list = (r && r.data && r.data.attributes && r.data.attributes.ohlcv_list) || [];
-      /* [ts, open, high, low, close, volumeUsd], newest first → oldest first */
-      return list.map(function (c) { return { t: c[0] * 1000, o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +c[5] }; })
-        .sort(function (a, b) { return a.t - b.t; });
+    var r = RANGES[range] || RANGES['24h'], from = r[0] ? Date.now() - r[0] : 0, out = [], before = null;
+    history().forEach(function (k) {
+      var at = k[0] * 1000;
+      if (at < from) { before = k; return; }
+      var t = Math.max(from, Math.floor(at / r[1]) * r[1]), last = out[out.length - 1];
+      if (last && last.t === t) { last.h = Math.max(last.h, k[2]); last.l = Math.min(last.l, k[3]); last.c = k[4]; last.s += k[5]; }
+      else out.push({ t: t, o: k[1], h: k[2], l: k[3], c: k[4], s: k[5] });
     });
+    if (before) out.unshift({ t: from, o: before[4], h: before[4], l: before[4], c: before[4], s: 0 });
+    return out;
   }
   function loadHistory() {
-    return candles('24h').then(function (c) { S.hist24 = c; }).catch(function () {})
-      .then(function () { return candles('all'); })
-      .then(function (c) {
-        var supply = S.chain ? S.chain.curve.supply : 1e9;
-        c.forEach(function (k) { if (!isNum(S.athUsd) || k.h * supply > S.athUsd) { S.athUsd = k.h * supply; S.athAt = k.t; } });
-      }).catch(function () {});
+    var usd = S.solUsd, supply = S.chain ? S.chain.curve.supply : 1e9;
+    /* the last day is drawn at the current SOL price, like the live price beside it */
+    if (isNum(usd)) S.hist24 = candles('24h').map(function (k) { return { t: k.t, o: k.o * usd, h: k.h * usd, l: k.l * usd, c: k.c * usd, v: k.s * usd }; });
+    history().forEach(function (k) {
+      var cap = k[2] * (k[6] || usd) * supply;
+      if (isNum(cap) && (!isNum(S.athUsd) || cap > S.athUsd)) { S.athUsd = cap; S.athAt = k[0] * 1000; }
+    });
   }
 
   /* ── Derived numbers ────────────────────────────────────────────────── */
@@ -839,7 +958,7 @@
     /* Jupiter omits 24h stats for quiet tokens: add up the candles instead */
     if (vol24 == null && S.hist24) vol24 = S.hist24.reduce(function (v, k) { return k.t >= Date.now() - 864e5 && isNum(k.v) ? v + k.v : v; }, 0);
     var change = st24 && isNum(st24.priceChange) ? st24.priceChange : null;
-    if (change == null && S.hist24 && S.hist24.length > 1 && isNum(priceUsd)) change = (priceUsd / S.hist24[0].o - 1) * 100;
+    if (change == null && S.hist24 && S.hist24.length && isNum(priceUsd)) { change = (priceUsd / S.hist24[0].o - 1) * 100; if (Math.abs(change) < 0.05) change = 0; }
     var mcapUsd = isNum(priceUsd) ? priceUsd * supply : null;
     var ath = isNum(S.athUsd) ? Math.max(S.athUsd, mcapUsd || 0) : mcapUsd;
     var devBal = S.chain && S.chain.devRaw != null ? S.chain.devRaw / Math.pow(10, DECIMALS) : null;
@@ -933,9 +1052,9 @@
 
       priceUsd: tiny(n.priceUsd, '$'),
       priceSol: isNum(n.priceSol) ? tiny(n.priceSol) + ' SOL' : ' - ',
-      change24h: isNum(n.change) ? (n.change >= 0 ? '▲ ' : '▼ ') + fx(Math.abs(n.change), 1) + '%' : '',
-      change24hLong: isNum(n.change) ? (n.change >= 0 ? '▲ ' : '▼ ') + fx(Math.abs(n.change), 1) + '% · 24h' : '',
-      changeTone: isNum(n.change) ? (n.change >= 0 ? 'up' : 'down') : '',
+      change24h: isNum(n.change) ? (n.change > 0 ? '▲ ' : n.change < 0 ? '▼ ' : '') + fx(Math.abs(n.change), 1) + '%' : '',
+      change24hLong: isNum(n.change) ? (n.change > 0 ? '▲ ' : n.change < 0 ? '▼ ' : '') + fx(Math.abs(n.change), 1) + '% · 24h' : '',
+      changeTone: isNum(n.change) ? (n.change > 0 ? 'up' : n.change < 0 ? 'down' : '') : '',
       hasChange: isNum(n.change),
 
       mcapUsd: isNum(n.mcapUsd) ? usd(n.mcapUsd, 0) : ' - ',
@@ -1014,13 +1133,14 @@
   /* ── Sparkline (24h price) ──────────────────────────────────────────── */
   function drawSparks() {
     var pts = (S.hist24 || []).filter(function (k) { return isNum(k.c); });
+    if (pts.length === 1) pts = [pts[0], { t: Date.now(), c: pts[0].c }];      /* no trades today: a level line */
     each('[data-ct-area]', function (el) {
       if (!window.DZ) return;
       var big = el.hasAttribute('data-axis');
-      if (pts.length < 2) { if (big) DZ.ghost(el, 'The 24h price line appears after a few trades.', 1); else el.innerHTML = ''; return; }
+      if (!pts.length) { if (big) DZ.ghost(el, 'The 24h price line appears after a few trades.', 1); else el.innerHTML = ''; return; }
       /* Trades are sparse, so the price holds level until the next one (step line). */
       el.classList.remove('dz-ghost');
-      var line = pts.map(function (k) { return { t: k.t, v: k.c }; }), cur = numbers().priceUsd;
+      var cur = numbers().priceUsd, line = pts.map(function (k) { return { t: k.t, v: Math.abs(k.c / cur - 1) < 0.0005 ? cur : k.c }; });   /* rounding isn't a price move */
       if (isNum(cur)) line.push({ t: Date.now(), v: cur });   /* ends on the live price shown beside it */
       DZ.area(el, line, { h: +el.getAttribute('data-h') || 56, step: pts.length < 40, axis: big, to: Date.now(), fmt: function (v) { return tiny(v, '$'); } });
     });
@@ -1041,16 +1161,17 @@
   }
 
   /* ── Fees Earnt chart (token page) ──────────────────────────────────────
-     The end point is the exact on-chain total. Earlier points step back
-     through each period's trading volume × 0.30%, so they are estimates. */
+     Ends on the on-chain total and steps back through every pump.fun trade:
+     each one paid the creator 0.30% of its SOL amount. */
   function FeesChart(root) {
     var self = this;
-    this.root = root; this.range = '24h'; this.unit = 'sol'; this.candles = null; this.points = []; this.hover = null;
+    this.root = root; this.range = candles('24h').length > 1 ? '24h' : 'all';      /* a quiet day opens on the full history */
+    this.unit = 'sol'; this.candles = null; this.points = []; this.hover = null;
     ['plot', 'svg', 'bars', 'yaxis', 'xaxis', 'info', 'empty', 'cross', 'dot', 'last', 'lasttag'].forEach(function (k) {
       self[k] = root.querySelector('.ct-chart-' + k);
     });
     Array.prototype.forEach.call(root.querySelectorAll('[data-range]'), function (b) {
-      b.addEventListener('click', function () { self.range = b.getAttribute('data-range'); self.sync(); self.load(); });
+      b.addEventListener('click', function () { self.range = b.getAttribute('data-range'); self.sync(); self.liveUpdate(true); });
     });
     Array.prototype.forEach.call(root.querySelectorAll('[data-unit]'), function (b) {
       b.addEventListener('click', function () { self.unit = b.getAttribute('data-unit'); self.sync(); self.draw(); });
@@ -1058,40 +1179,33 @@
     this.plot.addEventListener('mousemove', function (e) {
       if (self.points.length < 2) return;
       var r = self.plot.getBoundingClientRect();
-      self.hover = Math.max(0, Math.min(self.points.length - 1, Math.round(((e.clientX - r.left) / r.width) * (self.points.length - 1))));
+      var x = ((e.clientX - r.left) / r.width) * 100, best = 0;
+      self.points.forEach(function (p, i) { if (Math.abs(self.xp(p.t) - x) < Math.abs(self.xp(self.points[best].t) - x)) best = i; });
+      self.hover = best;
       self.drawHover();
     });
     this.plot.addEventListener('mouseleave', function () { self.hover = null; self.drawHover(); });
     this.sync();
-    this.load();
-    setInterval(function () { self.load(); }, 5 * 60000);
   }
   FeesChart.prototype.sync = function () {
     var self = this;
     Array.prototype.forEach.call(this.root.querySelectorAll('[data-range]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === self.range)); });
     Array.prototype.forEach.call(this.root.querySelectorAll('[data-unit]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-unit') === self.unit)); });
   };
-  FeesChart.prototype.load = function () {
-    var self = this, range = this.range;
-    candles(range).then(function (c) { if (self.range === range) { self.candles = c; self.liveUpdate(true); } },
-      function () { if (self.range === range) { self.candles = []; self.liveUpdate(true); } });
-  };
   FeesChart.prototype.liveUpdate = function (force) {
-    if (!this.candles) return;
-    var n = numbers();
-    var total = n.feesSol, solUsd = S.solUsd;
-    var key = [total, solUsd, this.candles.length].join('|');
+    var total = numbers().feesSol, list = history(), key = [total, S.solUsd, list.length, Math.floor(Date.now() / 60000)].join('|');
     if (!force && key === this.key) return;
     this.key = key;
-    var pts = [];
-    if (this.candles.length && isNum(total) && isNum(solUsd) && solUsd > 0) {
+    var pts = [], ks = candles(this.range);
+    if (isNum(total) && ks.length) {
       var cum = total;
-      for (var i = this.candles.length - 1; i >= 0; i--) {
-        var fee = (this.candles[i].v * FEE_RATE) / solUsd;
-        pts.unshift({ t: this.candles[i].t, fees: Math.max(0, cum), per: fee });
+      pts.push({ t: Date.now(), fees: total, per: 0 });
+      for (var i = ks.length - 1; i >= 0; i--) {
+        var fee = ks[i].s * FEE_RATE;
+        pts.unshift({ t: ks[i].t, fees: Math.max(0, cum), per: fee });
         cum -= fee;
       }
-      pts.push({ t: Date.now(), fees: total, per: 0, exact: true });
+      if (this.range === 'all') pts.unshift({ t: ks[0].t, fees: 0, per: 0 });
     }
     this.points = pts;
     this.draw();
@@ -1111,28 +1225,33 @@
     var hiV = Math.max.apply(null, vals), loV = Math.min.apply(null, vals);
     var lo = this.range === 'all' ? 0 : Math.max(0, loV - (hiV - loV) * 0.08);
     var hi = hiV + (hiV - lo) * 0.06;
-    if (!(hi > lo)) hi = lo + 1;
+    if (!(hiV > loV)) { lo = hiV * 0.5; hi = hiV * 1.5 || 1; }      /* no trades in this range: a level line in the middle */
     var yp = function (v) { return ((hi - v) / (hi - lo)) * 76 + 2; };
     var t0 = pts[0].t, span = Math.max(1, pts[n - 1].t - t0);
     var xp = function (t) { return ((t - t0) / span) * 100; };
     this.xp = xp; this.yp = yp;
 
-    var line = pts.map(function (p) { return (xp(p.t) * 10).toFixed(1) + ',' + (yp(p.fees) * 10).toFixed(1); }).join(' ');
+    /* the total holds level until the next trade */
+    var line = pts.map(function (p, i) {
+      var x = (xp(p.t) * 10).toFixed(1) + ',';
+      return (i ? x + (yp(pts[i - 1].fees) * 10).toFixed(1) + ' ' : '') + x + (yp(p.fees) * 10).toFixed(1);
+    }).join(' ');
     this.svg.innerHTML = '<polygon class="ct-chart-area" points="' + line + ' 1000,780 0,780"></polygon><polyline class="ct-chart-line" points="' + line + '"></polyline>';
 
     var maxD = Math.max.apply(null, pts.map(function (p) { return p.per; })) || 1;
-    var barW = Math.max(0.3, (100 / n) * 0.6), html = '';
+    var barW = Math.max(0.3, (RANGES[this.range][1] / span) * 80), html = '';
     pts.forEach(function (p) {
       var h = (p.per / maxD) * 14;
-      if (h > 0) html += '<span style="left:' + (xp(p.t) - barW / 2).toFixed(3) + '%;width:' + barW.toFixed(3) + '%;top:' + (99 - h).toFixed(2) + '%;height:' + h.toFixed(2) + '%"></span>';
+      if (h > 0) html += '<span style="left:' + Math.min(100 - barW, xp(p.t)).toFixed(3) + '%;width:' + barW.toFixed(3) + '%;top:' + (99 - h).toFixed(2) + '%;height:' + h.toFixed(2) + '%"></span>';
     });
     this.bars.innerHTML = html;
 
-    var lastY = yp(vals[n - 1]), yh = '';
+    /* enough decimals to tell the axis labels apart */
+    var lastY = yp(vals[n - 1]), yh = '', rate = this.unit === 'usd' ? S.solUsd || 1 : 1, dp = Math.min(8, Math.max(this.unit === 'usd' ? 2 : 3, Math.ceil(-Math.log10((hi - lo) * rate / 5)) + 1));
     for (var k = 0; k < 5; k++) {
       var v = lo + ((hi - lo) * (k + 0.5)) / 5;
       if (Math.abs(yp(v) - lastY) < 7) continue;
-      yh += '<span style="top:' + yp(v).toFixed(2) + '%">' + this.fmt(v) + '</span>';
+      yh += '<span style="top:' + yp(v).toFixed(2) + '%">' + (this.unit === 'usd' ? usd(v * S.solUsd, dp) : sol(v, dp)) + '</span>';
     }
     this.yaxis.innerHTML = yh;
     var ticks = this.plot.clientWidth < 420 ? 3 : 6, longSpan = span > 36 * 3600e3, xh = '';
@@ -1153,8 +1272,8 @@
     this.cross.hidden = this.dot.hidden = this.hover == null;
     this.cross.style.left = x; this.dot.style.left = x; this.dot.style.top = this.yp(p.fees).toFixed(2) + '%';
     this.info.innerHTML = '<b>' + (this.hover == null ? 'Now' : 'Point') + '</b> · ' + day(p.t) + ' ' + clock(p.t) +
-      ' · Total <em>' + (p.exact ? '' : '≈ ') + this.fmt(p.fees) + '</em>' +
-      (p.per > 0 ? ' · This period <em>≈ +' + this.fmt(p.per) + '</em>' : '');
+      ' · Total <em>' + this.fmt(p.fees) + '</em>' +
+      (p.per > 0 ? ' · This period <em>+' + this.fmt(p.per) + '</em>' : '');
   };
 
   /* ── Copy buttons ───────────────────────────────────────────────────── */
@@ -1178,15 +1297,15 @@
   function slow() {
     if (document.hidden) return Promise.resolve();
     slowAt = Date.now();
-    return Promise.all([loadJupiter(), loadSolUsd(), loadHistory()])
-      .then(scanWallets).then(render, render);
+    return Promise.all([loadJupiter(), loadSolUsd()])
+      .then(function () { loadHistory(); render(); return scanWallets(); }).then(loadHistory, loadHistory).then(render, render);
   }
 
   function boot() {
     if (!document.querySelector('[data-ct],[data-ct-status],[data-ct-feeschart]')) return;
     if (!window.crypto || !crypto.subtle || typeof BigInt === 'undefined') return;   /* very old browsers: leave the dashes */
     S.scan = loadScan();
-    try { localStorage.removeItem('cain_ct_scan_v1:' + CFG.mint); } catch (e) { /* private mode */ }
+    try { localStorage.removeItem('cain_ct_scan_v1:' + CFG.mint); localStorage.removeItem('cain_ct_scan_v2:' + CFG.mint); } catch (e) { /* private mode */ }
     wireCopy();
     each('[data-ct-feeschart]', function (el) { charts.push(new FeesChart(el)); });
     render();
@@ -1201,10 +1320,44 @@
 
   window.CainToken = { config: CFG, view: view, refresh: function () { return fast().then(slow); } };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  /* Live figures load when their tab is first opened. */
+  function start() { PageTabs.first('live', boot); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 
+</script>
+<script src="/js/page-tabs.js"></script>
+<script>
+// ─── Growth stats accordion: one open at a time, chart drawn on first open ───
+const drawn = {};
+function toggleStats(id) {
+  const item = document.getElementById(id);
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.stats-item.open').forEach(el => { el.classList.remove('open'); el.firstElementChild.setAttribute('aria-expanded', 'false'); });
+  if (isOpen) return;
+  item.classList.add('open'); item.firstElementChild.setAttribute('aria-expanded', 'true');
+  const key = id.replace('si-', '');
+  if (!drawn[key] && SERIES[key]) { drawn[key] = true; drawSeries(key); }
+}
+
+// Illustrative 16-week projections
+const WEEKS = Array.from({ length: 16 }, (_, i) => i);
+const SERIES = {
+  web:     [['#3779ed', [7,8,9,10,12,14,17,20,24,29,35,42,51,61,72,85]]],
+  discord: [['#8167d9', WEEKS.map(i => 2 + i * 5)]],
+  // TODO: Replace with live Twitter/X API endpoint for real-time follower + weekly view tracking
+  twitter: [['#3779ed', WEEKS.map(i => 28 + i * 4)], ['#3fd68c', WEEKS.map(i => Math.round(15000 + i * 2000 + (Math.random() * 500 - 250)))]],
+  reddit:  [['#eda23c', WEEKS.map(i => 1 + i * 5)], ['#3779ed', WEEKS.map(i => 100 + i * 500)]],
+  youtube: [['#e87c82', WEEKS.map(i => 180 + i * 10)], ['#3779ed', WEEKS.map(i => Math.round(1000 + i * 50 + (i * i * 1.5)))]],
+};
+function drawSeries(key) {
+  const wk = t => 'Wk ' + Math.round(t);
+  document.querySelectorAll('#chart-' + key + ' [data-plot]').forEach((el, k) => {
+    const [color, data] = SERIES[key][k];
+    DZ.area(el, data.map((v, i) => ({ t: i + 1, v })), { h: 170, color, x: 4, xfmt: wk, tip: wk, fmt: v => Math.round(v).toLocaleString('en-US') });
+  });
+}
 </script>
 <script src="/js/visit-beacon.js" defer></script>
 <script src="/js/cain-theme.js"></script>

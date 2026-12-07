@@ -408,8 +408,11 @@
 
   /* Cain's own Byreal pools. */
   function cainPools() {
-    return getJSON(POOLS_PROXY + '/pools', 12e4)
-      .then(function (j) { return (j && j.pools) || []; });
+    return getJSON('/api/pools', 12e4).then(function (j) {
+      return j.pools.map(function (p) { return { id: p.id, ok: true, tokenASymbol: p.a.symbol, tokenBSymbol: p.b.symbol, tvl: p.tvl, volume24h: p.volume24h, fee24h: p.fees24h, fee7d: p.fees7d, apr: p.apr24h, apr7d: p.apr7d }; });
+    }).catch(function () {   /* the older pool worker */
+      return getJSON(POOLS_PROXY + '/pools', 12e4).then(function (j) { return (j && j.pools) || []; });
+    });
   }
 
   function prices(ids) {

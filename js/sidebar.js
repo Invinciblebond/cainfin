@@ -37,20 +37,18 @@
     { label: 'Lending', href: '/Lending.html', match: ['/Lending.html'] },
     { label: 'Portfolio', href: '/Portfolio.html', match: ['/Portfolio.html'] },
     { label: 'Quant', href: '/PumpFunQuant.html', match: ['/PumpFunQuant.html'] },
-    { label: '$CAIN', href: '/CainToken.html', match: ['/CainToken.html'] }
+    { label: '$CAIN', href: '/CainToken.html', match: ['/CainToken.html', '/Tokenomics.html'] }
   ];
 
   /* ── "More" menu: { head } is a section label, { sep } a divider ─────── */
   var MORE = [
     { head: 'Data' },
-    { label: 'Yield Leaderboard', href: '/YieldLeaderboard.html', match: ['/YieldLeaderboard.html'] },
-    { label: 'Market Info', href: '/MarketInfo.html', match: ['/MarketInfo.html'] },
+    { label: 'Yields & Market', href: '/YieldLeaderboard.html', match: ['/YieldLeaderboard.html', '/MarketInfo.html'] },
     { label: 'User Wallet Search', href: '/WalletSearch.html', match: ['/WalletSearch.html'] },
     { head: 'Cain' },
     { label: 'Blog', href: '/blog.html', match: ['/blog.html', '/blog/post.html'] },
     { label: 'Shop', href: '/shop.html', match: ['/shop.html'] },
     { label: 'Faucet', href: '/faucet.html', match: ['/faucet.html'] },
-    { label: 'Tokenomics', href: '/Tokenomics.html', match: ['/Tokenomics.html'] },
     { col: 1 },
     { head: 'Legal' },
     { label: 'Terms of Service', href: '/termsofservice.html', match: ['/termsofservice.html'] },
@@ -72,26 +70,30 @@
    * links are bare hashes, keeping the live stream alive.
    * ------------------------------------------------------------------------ */
   var QUANT = [
-    { section: 'Monitor' },
-    { label: 'Scanner', p: 'scanner', isDefault: true },
-    { label: 'Token', p: 'token' },
-    { label: 'Creator', p: 'creator' },
-    { label: 'Graduation', p: 'grad' },
-    { label: 'Wallet P&amp;L', p: 'pnl' },
-    { label: 'Stats', p: 'stats' },
-    { section: 'Explore' },
-    { label: 'Leaderboards', p: 'boards' },
-    { label: 'Alerts', p: 'alerts' },
-    { label: 'Watch', p: 'watch' },
-    { label: 'Wallet intel', p: 'intel' },
+    { section: 'Discover' },
+    { label: 'Live', p: 'scanner', isDefault: true },
+    { label: 'Trending', p: 'trending' },
+    { label: 'Graduating', p: 'grad' },
     { label: 'Callouts', p: 'callouts' },
-    { label: 'Analyze', p: 'analyze' },
-    { label: 'Analytics', p: 'analytics' },
-    { label: 'Tools', p: 'tools' },
+    { label: 'Leaderboards', p: 'boards' },
+    { section: 'Token' },
+    { label: 'Token overview', p: 'token' },
+    { label: 'Deep check', p: 'analyze' },
+    { label: 'Creator', p: 'creator' },
+    { section: 'Wallets' },
+    { label: 'Wallet P&amp;L', p: 'pnl' },
+    { label: 'Wallet intel', p: 'intel' },
+    { section: 'Token Management' },
     { label: 'Trade', p: 'trade' },
     { label: 'Launch', p: 'launch' },
-    { label: 'Wallet Lab', p: 'wallets' },
-    { label: 'Airdrop', p: 'airdrop' }
+    { label: 'Airdrop', p: 'airdrop' },
+    { label: 'My wallets', p: 'wallets' },
+    { section: 'My Desk' },
+    { label: 'Watchlist', p: 'watch' },
+    { label: 'Alerts', p: 'alerts' },
+    { label: 'Analytics', p: 'analytics' },
+    { label: 'Stats', p: 'stats' },
+    { label: 'Tools', p: 'tools' }
   ];
   var QUANT_PAGE = '/PumpFunQuant.html';
 
@@ -171,6 +173,8 @@
   function allPages() {
     var out = TABS.map(function (t) { return { label: t.label, href: t.href }; });
     MORE.forEach(function (m) { if (m.href && !m.ext) out.push({ label: m.label, href: m.href }); });
+    /* Tabs inside a page: findable by name, without a menu line of their own. */
+    out.push({ label: 'Market Info', href: '/YieldLeaderboard.html#market' }, { label: 'Tokenomics', href: '/CainToken.html#tokenomics' });
     QUANT.forEach(function (c) { if (c.p) out.push({ label: 'Quant · ' + c.label.replace('&amp;', '&'), href: quantHref(c) }); });
     return out;
   }
@@ -435,7 +439,7 @@
         '<div><a href="/" class="dz-fbrand"><img src="' + LOGO + '" alt="" onerror="this.remove()"><span>Cain</span></a>' +
           '<p class="note" style="max-width:260px">LP yield aggregator on Solana. Routing capital into real-world assets and Solana\'s deepest liquidity.</p></div>' +
         '<div><h4>Product</h4><a href="/">Earn</a><a href="/Swap.html">Swap</a><a href="/Lending.html">Lending</a><a href="/Portfolio.html">Portfolio</a><a href="/PumpFunQuant.html">Pump.fun Quant</a></div>' +
-        '<div><h4>Data</h4><a href="/sp500lp.html">Alpha · S&amp;P 500 LP</a><a href="/YieldLeaderboard.html">Yield Leaderboard</a><a href="/MarketInfo.html">Market Info</a><a href="/WalletSearch.html">Wallet Search</a></div>' +
+        '<div><h4>Data</h4><a href="/sp500lp.html">Alpha · S&amp;P 500 LP</a><a href="/YieldLeaderboard.html">Yields &amp; Market</a><a href="/WalletSearch.html">Wallet Search</a></div>' +
         '<div><h4>Cain</h4><a href="/CainToken.html">$CAIN</a><a href="/blog.html">Blog</a><a href="/shop.html">Shop</a><a href="/faucet.html">Faucet</a><a href="https://discord.gg/k8STqQgFuM" target="_blank" rel="noopener">Discord</a><a href="https://x.com/CainFinance" target="_blank" rel="noopener">X</a></div>' +
         '<div><h4>Legal</h4><a href="/termsofservice">Terms of Service</a><a href="/termsandconditions">Terms &amp; Conditions</a><a href="/Riskdisclosurestatement">Risk Disclosure</a><a href="/BorrowTerms">Borrow Terms</a><a href="/Earnterms">Earn Terms</a></div>' +
       '</div><div class="footer-base"><span>© 2026 Cain Finance · Built on Solana</span><span><a href="https://github.com/Invinciblebond/cainfin" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.reddit.com/r/CainFinanceSolana/" target="_blank" rel="noopener">Reddit</a> · <a href="mailto:cain@cain.finance">Contact</a></span></div></footer></div>';

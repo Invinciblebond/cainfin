@@ -876,7 +876,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 
     <div class="table-wrap">
       <table class="tbl">
-        <thead><tr><th>Vault</th><th>Token</th><th class="num">APY</th><th class="num">TVL</th><th>Assets</th><th>Networks</th><th>Supported apps</th></tr></thead>
+        <thead><tr id="vault-sort"><th>Vault</th><th class="num">Price</th><th class="num sort" data-k="apr24h">Fee APR</th><th class="num sort" data-k="apr7d">7d APR</th><th class="num sort" data-k="tvl">TVL</th><th class="num sort" data-k="volume24h">24h volume</th><th class="num sort" data-k="fees7d">7d fees</th></tr></thead>
         <tbody id="vault-rows"></tbody>
       </table>
       <script>
@@ -892,13 +892,10 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
       ];var tb=document.getElementById('vault-rows');rows.forEach(function(r){
         var tr=document.createElement('tr');tr.setAttribute('data-pool-index',r.i);tr.setAttribute('data-f',r.f);
         if(r.pool){tr.className='click';tr.addEventListener('click',function(){location.href='/vault?pool='+r.pool;});}
-        tr.innerHTML='<td><div class="contract-cell">'+DZ.pair(r.name.split(' / ')[0],r.name.split(' / ')[1])+'<div><div class="primary" id="row-'+r.i+'-name">'+r.name+'</div><div class="cell-sub">'+r.cat+'</div></div></div></td>'+
-          '<td><span class="tag tag-neutral mono" id="row-'+r.i+'-token">'+r.token+'</span></td>'+
+        tr.innerHTML='<td><div class="contract-cell">'+DZ.pair(r.name.split(' / ')[0],r.name.split(' / ')[1])+'<div><div class="primary" id="row-'+r.i+'-name">'+r.name+'</div><div class="cell-sub" id="row-'+r.i+'-cat">'+r.cat+'</div></div></div></td>'+
+          '<td class="num mono"><span id="row-'+r.i+'-price">-</span><div class="cell-sub" id="row-'+r.i+'-chg"></div></td>'+
           '<td class="num primary" id="row-'+r.i+'-apy">-</td>'+
-          '<td class="num mono" id="row-'+r.i+'-tvl">-</td>'+
-          '<td><span class="badge-stack">'+r.name.split(' / ').map(function(t){return DZ.badge(t);}).join('')+'</span></td>'+
-          '<td><span class="badge-stack"><span class="asset-badge"><img src="/assets/chains/solana.png" alt="Solana" onerror="this.parentNode.textContent=\'S\'"></span></span></td>'+
-          '<td><span class="badge-stack"><span class="asset-badge" style="background:#3fd68c">B</span><span class="asset-badge" style="background:#eda23c">J</span></span> <span class="muted small">Byreal · Jupiter</span></td>';
+          ['apr7','tvl','vol','fee7d'].map(function(k){return '<td class="num mono" id="row-'+r.i+'-'+k+'">-</td>';}).join('');
         tb.appendChild(tr);
       });})();
       /* Asset-class filter (prototype pills) */
@@ -1101,145 +1098,48 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 </script>
 
 <script>
+/* Live figures for the two featured cards and the vault table: one request to the site's backend
+   (/api/pools), or the older pool worker, with fewer figures, if that fails. */
 (function () {
-  var POOLS_PROXY = 'https://infofetchworker.doffecul.workers.dev';
+  var CARDS = { '9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq': 0, '27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy': 1 };   // solusdcvault, sp500lp
+  var ROWS = { DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX: 2, Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa: 3, '2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y': 4, '5pobXosbeGSCRG3HdaRiw2TaihDDQMXkHFVbUTF24weM': 5, GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg: 6, '5bWgqeKbHpxVGxdxSEJ9FGjU8AyNhCMuGGhHFBoakQvj': 7, DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT: 8, '81sG64oGK7Z1nhwGRnTNCgJq2zHZL2J14uH29cokUUtn': 9 };
+  var OLD = 'https://infofetchworker.doffecul.workers.dev/pools?ids=', byRow = {}, sortBy = null;
+  function ok(v) { return v != null && isFinite(v); }
+  function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; return e; }
+  function usd(n) { return !ok(n) ? '-' : n >= 1e9 ? '$' + (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n / 1e3).toFixed(1) + 'K' : n > 0 && n < 0.01 ? '<$0.01' : '$' + n.toFixed(2); }
+  function price(n) { return !ok(n) ? '-' : n >= 1 ? '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '$' + n.toPrecision(4); }
+  function pct(n) { return ok(n) ? n.toFixed(2) + '%' : '-'; }
+  function get(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  function older(p) { var n = function (v) { return v == null ? null : +v; }, t = n(p.tvl), f = n(p.fee7d); return { id: p.requestId || p.id, a: { symbol: p.tokenASymbol }, b: { symbol: p.tokenBSymbol }, tvl: t, volume24h: n(p.volume24h), fees7d: f, apr24h: n(p.apr), apr7d: t && ok(f) ? f / 7 * 36500 / t : null }; }
 
-  // Featured cards - fetched separately via /pool?id= (same as vault pages)
-  var FEATURED_POOLS = [
-    { id: '9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq', card: 0 }, // solusdcvault
-    { id: '27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy', card: 1 }, // sp500lp
-  ];
-
-  // Table rows [2]..[9] - fetched via /pools?ids= batch endpoint
-  var POOL_IDS = [
-    'DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX', // row 2
-    'Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa', // row 3
-    '2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y', // row 4
-    '5pobXosbeGSCRG3HdaRiw2TaihDDQMXkHFVbUTF24weM', // row 5
-    'GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg', // row 6
-    '5bWgqeKbHpxVGxdxSEJ9FGjU8AyNhCMuGGhHFBoakQvj', // row 7
-    'DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT', // row 8
-    '81sG64oGK7Z1nhwGRnTNCgJq2zHZL2J14uH29cokUUtn'  // row 9
-  ];
-
-  function num(v) {
-    if (v == null) return null;
-    var n = typeof v === 'string' ? parseFloat(v.replace(/[^0-9.\-]/g, '')) : Number(v);
-    return isNaN(n) ? null : n;
-  }
-
-  function fmtUSD(v) {
-    var n = num(v);
-    if (n == null) return null;
-    if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
-    if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
-    if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
-    return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
-  }
-
-  function pairOf(pool) {
-    return (pool.tokenASymbol && pool.tokenBSymbol)
-      ? pool.tokenASymbol + ' / ' + pool.tokenBSymbol : null;
-  }
-
-  function setText(id, val) {
-    var el = document.getElementById(id);
-    if (el && val != null) el.textContent = val;
-  }
-
-  // ── Featured cards (index 0–1) ──
-  function applyCard(i, pool) {
-    if (!pool || pool.ok === false) {
-      console.warn('[CainPools] card ' + i + ' ok=false', pool);
-      setText('pool-' + i + '-meta', 'Live data unavailable · check console');
-      return;
+  function show(p) {
+    var i = CARDS[p.id], ch = p.market && p.market.change && p.market.change.h24;
+    if (i != null) {
+      set('pool-' + i + '-apr', pct(p.apr24h)); set('pool-' + i + '-tvl', usd(p.tvl)); set('pool-' + i + '-fee7d', usd(p.fees7d)); set('pool-' + i + '-vol', usd(p.volume24h));
+      set('pool-' + i + '-meta', p.a.symbol + ' / ' + p.b.symbol + ' pool on Byreal' + (ok(p.apr7d) ? ' · 7d APR ' + pct(p.apr7d) : '') + (p.market && ok(p.market.traders) ? ' · ' + p.market.traders.toLocaleString('en-US') + ' traders in 24h' : ''));
     }
-    setText('pool-' + i + '-apr', pool.apr ? pool.apr + '%' : ' - ');
-    var tvl = fmtUSD(pool.tvl);
-    if (tvl) setText('pool-' + i + '-tvl', tvl);
-    setText('pool-' + i + '-fee7d', fmtUSD(pool.fee7d) || ' - ');
-    setText('pool-' + i + '-vol', fmtUSD(pool.volume24h) || ' - ');
-    var pair = pairOf(pool);
-    setText('pool-' + i + '-meta',
-      (pair ? pair + ' · ' : '') + 'Live data via Byreal · click to open vault');
+    i = ROWS[p.id]; if (i == null) return; byRow[i] = p;
+    set('row-' + i + '-name', p.a.symbol + ' / ' + p.b.symbol); if (p.a.name) set('row-' + i + '-cat', p.a.name);
+    set('row-' + i + '-price', price(p.a.price)); var c = set('row-' + i + '-chg', ok(ch) ? (ch > 0 ? '+' : '') + ch.toFixed(2) + '%' : ''); if (c) c.className = 'cell-sub ' + (ch > 0 ? 'up' : ch < 0 ? 'down' : '');
+    set('row-' + i + '-apy', pct(p.apr24h)); set('row-' + i + '-apr7', pct(p.apr7d)); set('row-' + i + '-tvl', usd(p.tvl)); set('row-' + i + '-vol', usd(p.volume24h)); set('row-' + i + '-fee7d', usd(p.fees7d));
   }
-
-  // ── Vault-table rows (index 2–9) ──
-  function applyRow(i, pool) {
-    if (!pool || pool.ok === false) {
-      console.warn('[CainPools] row ' + i + ' ok=false', pool);
-      setText('row-' + i + '-apy', 'N/A');
-      setText('row-' + i + '-tvl', 'N/A');
-      return;
-    }
-    // Name → live token pair; Token badge → live pair too.
-    var pair = pairOf(pool);
-    if (pair) {
-      setText('row-' + i + '-name', pair);
-      setText('row-' + i + '-token', pair);
-    }
-    // APY → worker's `apr` (Byreal feeApr24h × 100). Fall back to feeTier.
-    if (pool.apr != null) {
-      setText('row-' + i + '-apy', Number(pool.apr).toFixed(2) + '%');
-    } else if (pool.feeTier) {
-      setText('row-' + i + '-apy', pool.feeTier);
-    } else {
-      setText('row-' + i + '-apy', ' - ');
-    }
-    var tvl = fmtUSD(pool.tvl);
-    setText('row-' + i + '-tvl', tvl || ' - ');
+  function sort() {
+    if (!sortBy) return; var tb = document.getElementById('vault-rows'), v = function (tr) { var p = byRow[tr.getAttribute('data-pool-index')]; return p && ok(p[sortBy]) ? p[sortBy] : -1; };
+    [].slice.call(tb.rows).sort(function (a, b) { return v(b) - v(a); }).forEach(function (tr) { tb.appendChild(tr); });
   }
+  document.getElementById('vault-sort').addEventListener('click', function (e) {
+    var th = e.target.closest('[data-k]'); if (!th) return; sortBy = th.getAttribute('data-k');
+    [].forEach.call(this.children, function (x) { x.classList.toggle('white', x === th); if (x === th) x.setAttribute('aria-sort', 'descending'); else x.removeAttribute('aria-sort'); }); sort();
+  });
 
-  // ── Featured cards: fetch each pool individually via /pool?id= ──
-  // (the combined /pools?ids= endpoint doesn't return these two; the
-  //  single-pool endpoint does, so each card gets its own request.)
-  function loadFeaturedCard(fp) {
-    var url = POOLS_PROXY + '/pool?id=' + encodeURIComponent(fp.id);
-    fetch(url)
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (data) {
-        applyCard(fp.card, (data && data.pool) || null);
-      })
-      .catch(function (err) {
-        console.error('[CainPools] card ' + fp.card + ' fetch failed:', err);
-        setText('pool-' + fp.card + '-meta', 'Live data unavailable · ' + err.message);
-      });
+  function load() {
+    get('/api/pools').then(function (j) { return j.pools; }).catch(function () {
+      return get(OLD + Object.keys(CARDS).concat(Object.keys(ROWS)).join(',')).then(function (j) { return j.pools.filter(function (p) { return p && p.ok; }).map(older); });
+    }).then(function (l) { l.forEach(show); sort(); if (!l.length) throw new Error('empty'); })
+      .catch(function () { [0, 1].forEach(function (i) { if (document.getElementById('pool-' + i + '-tvl').textContent === '-') set('pool-' + i + '-meta', 'Live figures didn\'t load. Refresh to try again.'); }); });
   }
-
-  function loadFeaturedCards() {
-    FEATURED_POOLS.forEach(loadFeaturedCard);
-  }
-
-  // ── Vault-table rows: combined fetch via /pools?ids= (unchanged) ──
-  function loadRows() {
-    var url = POOLS_PROXY + '/pools?ids=' + POOL_IDS.join(',');
-    fetch(url)
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (data) {
-        var pools = (data && data.pools) || [];
-        function findPool(id) {
-          return pools.find(function (x) { return x && (x.id === id || x.requestId === id); });
-        }
-        POOL_IDS.forEach(function (id, i) {
-          applyRow(i + 2, findPool(id) || pools[i] || null);
-        });
-      })
-      .catch(function (err) {
-        console.error('[CainPools] rows fetch failed:', err);
-        for (var i = 2; i <= 9; i++) {
-          setText('row-' + i + '-apy', 'N/A');
-          setText('row-' + i + '-tvl', 'N/A');
-        }
-      });
-  }
-
-  function loadAllPools() {
-    loadFeaturedCards();
-    loadRows();
-  }
-
-  loadAllPools();
-  setInterval(loadAllPools, 30 * 60 * 1000);
+  load();
+  setInterval(function () { if (!document.hidden) load(); }, 3e5);
 })();
 </script>
 
@@ -1282,6 +1182,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     setTimeout(function () { l.remove(); }, 450);
   }, 500);
 </script>
+<script src="/js/cain-history.js"></script>
 <script id="cain-token-js">
 /* ============================================================================
  * $CAIN live data - runs entirely in the browser, no backend and no API keys.
@@ -1292,7 +1193,8 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
  *                       overrides it, like everywhere else)
  *   • token stats    → Jupiter lite-api tokens/v2 (holders, top-10, 24h stats)
  *   • SOL/USD        → CoinGecko, Binance as fallback
- *   • price history  → GeckoTerminal public API (sparkline, ATH, Fees chart)
+ *   • price history  → every pump.fun trade of $CAIN, from Solana
+ *                       (js/cain-history.js + the scan below)
  *
  * What is read where
  *   price / mcap / curve progress  pump.fun bonding-curve account (exact)
@@ -1335,9 +1237,8 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     jup: null,         /* Jupiter token record */
     solUsd: null,
     scan: null,        /* claims + dev buys/sells */
-    hist24: null,      /* GeckoTerminal 24h candles */
+    hist24: null,      /* last 24h of trades, in USD */
     athUsd: null, athAt: null,
-    pool: null,
     lastOkAt: 0, failed: false, prelaunch: false
   };
   var charts = [];
@@ -1566,14 +1467,14 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     dev: '4wrkKgtX5eMxX1egRBPJA2c3khdjr6RSpWrZgph7avcrZga99yybvoiEtrLMeCp42SdMo3RYRhjkxVabVgTMgacY', bought: 5272727232064, sold: 0, sells: 0
   };
   var TRADE_EVENT = [189, 219, 127, 211, 78, 230, 97, 238];
-  function scanKey() { return 'cain_ct_scan_v2:' + CFG.mint; }
+  function scanKey() { return 'cain_ct_scan_v3:' + CFG.mint; }
   function freshScan() {
-    return { start: START.trade, trade: START.trade, dev: START.dev, fees: START.fees, open: [], claimSlot: START.claimSlot,
+    return { start: START.trade, trade: START.trade, dev: START.dev, fees: START.fees, open: [], k: [], claimSlot: START.claimSlot,
       bought: START.bought, sold: START.sold, sells: START.sells };
   }
   function loadScan() {
     var st = lsGet(scanKey());
-    return st && st.start === START.trade && Array.isArray(st.open) ? st : freshScan();
+    return st && st.start === START.trade && Array.isArray(st.open) && Array.isArray(st.k) ? st : freshScan();
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function again(fn, tries) {      /* fn resolves to null when this node couldn't answer */
@@ -1613,18 +1514,20 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     for (var j = 0; j < h.length; j += 2) out.push(parseInt(h.substr(j, 2), 16));
     return new Uint8Array(out);
   }
-  /* Creator fee (lamports) of the $CAIN trades inside one transaction. */
-  function creatorFee(tx) {
-    var sum = 0;
+  /* The $CAIN trades inside one transaction: { t, price (SOL after the trade), sol, fee (creator fee, lamports) }. */
+  function tradesIn(tx) {
+    var out = [];
     ((tx.meta && tx.meta.innerInstructions) || []).forEach(function (g) {
       g.instructions.forEach(function (ix) {
         if (ix.programId !== PUMP || !ix.data || ix.data.length < 250) return;
         var b = b58bytes(ix.data);
         if (b.length < 233 || TRADE_EVENT.some(function (v, i) { return b[8 + i] !== v; })) return;
-        if (b58encode(b.slice(16, 48)) === CFG.mint) sum += Number(u64(b, 225));
+        if (b58encode(b.slice(16, 48)) !== CFG.mint) return;
+        out.push({ t: Number(u64(b, 97)) * 1000, sol: Number(u64(b, 48)) / LAMPORTS, fee: Number(u64(b, 225)),
+          price: (Number(u64(b, 105)) / LAMPORTS) / (Number(u64(b, 113)) / Math.pow(10, DECIMALS)) });
       });
     });
-    return sum;
+    return out;
   }
   function follow(st, field, addr, add) {
     return sigsSince(addr, st[field]).then(function (sigs) {
@@ -1642,7 +1545,8 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     if (!S.addr || !S.addr.vault) return Promise.resolve();
     var st = loadScan();
     return follow(st, 'trade', S.addr.curve, function (tx) {
-      var f = creatorFee(tx);
+      var f = 0;
+      tradesIn(tx).forEach(function (e) { f += e.fee; addTrade(st.k, e); });
       if (f) { st.fees += f; st.open.push([tx.slot, f]); }
     }).then(function () {
       return follow(st, 'dev', CFG.dev, function (tx) {
@@ -1660,41 +1564,40 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     });
   }
 
-  /* GeckoTerminal: one pool lookup, then candles on demand. */
-  function gtPool() {
-    if (S.pool) return Promise.resolve(S.pool);
-    return getJSON('https://api.geckoterminal.com/api/v2/networks/solana/tokens/' + CFG.mint + '/pools?page=1').then(function (r) {
-      var p = r && r.data && r.data[0] && r.data[0].attributes && r.data[0].attributes.address;
-      if (!p) throw new Error('no pool');
-      S.pool = p;
-      return p;
-    });
+  /* ── Trade history ────────────────────────────────────────────────────
+     Every $CAIN trade on pump.fun, in 5-minute steps: js/cain-history.js up to
+     START, then the trades scanWallets() reads from Solana. Nothing is asked
+     from a chart service. */
+  var STEP = 300000, HOUR = 3600000;
+  var RANGES = { '6h': [6 * HOUR, STEP], '24h': [24 * HOUR, 3 * STEP], '7d': [168 * HOUR, HOUR], 'all': [0, 4 * HOUR] };
+  function addTrade(list, e) {
+    var t = Math.floor(e.t / STEP) * STEP / 1000, k = list[list.length - 1];
+    if (!k || k[0] !== t) list.push([t, e.price, e.price, e.price, e.price, e.sol, S.solUsd]);
+    else { k[2] = Math.max(k[2], e.price); k[3] = Math.min(k[3], e.price); k[4] = e.price; k[5] += e.sol; }
   }
-  var GT_RANGES = {
-    '6h':  { tf: 'minute', agg: 5,  limit: 72 },
-    '24h': { tf: 'minute', agg: 15, limit: 96 },
-    '7d':  { tf: 'hour',   agg: 1,  limit: 168 },
-    'all': { tf: 'hour',   agg: 4,  limit: 1000 }
-  };
+  function history() { return (window.CAIN_HISTORY || []).concat((S.scan && S.scan.k) || []); }
+  /* Steps of one range, oldest first: { t, o, h, l, c (SOL), s (SOL volume) }. A quiet
+     range still starts with the price it opened at. */
   function candles(range) {
-    var g = GT_RANGES[range] || GT_RANGES['24h'];
-    return gtPool().then(function (pool) {
-      return getJSON('https://api.geckoterminal.com/api/v2/networks/solana/pools/' + pool + '/ohlcv/' + g.tf +
-        '?aggregate=' + g.agg + '&limit=' + g.limit + '&currency=usd&token=base');
-    }).then(function (r) {
-      var list = (r && r.data && r.data.attributes && r.data.attributes.ohlcv_list) || [];
-      /* [ts, open, high, low, close, volumeUsd], newest first → oldest first */
-      return list.map(function (c) { return { t: c[0] * 1000, o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +c[5] }; })
-        .sort(function (a, b) { return a.t - b.t; });
+    var r = RANGES[range] || RANGES['24h'], from = r[0] ? Date.now() - r[0] : 0, out = [], before = null;
+    history().forEach(function (k) {
+      var at = k[0] * 1000;
+      if (at < from) { before = k; return; }
+      var t = Math.max(from, Math.floor(at / r[1]) * r[1]), last = out[out.length - 1];
+      if (last && last.t === t) { last.h = Math.max(last.h, k[2]); last.l = Math.min(last.l, k[3]); last.c = k[4]; last.s += k[5]; }
+      else out.push({ t: t, o: k[1], h: k[2], l: k[3], c: k[4], s: k[5] });
     });
+    if (before) out.unshift({ t: from, o: before[4], h: before[4], l: before[4], c: before[4], s: 0 });
+    return out;
   }
   function loadHistory() {
-    return candles('24h').then(function (c) { S.hist24 = c; }).catch(function () {})
-      .then(function () { return candles('all'); })
-      .then(function (c) {
-        var supply = S.chain ? S.chain.curve.supply : 1e9;
-        c.forEach(function (k) { if (!isNum(S.athUsd) || k.h * supply > S.athUsd) { S.athUsd = k.h * supply; S.athAt = k.t; } });
-      }).catch(function () {});
+    var usd = S.solUsd, supply = S.chain ? S.chain.curve.supply : 1e9;
+    /* the last day is drawn at the current SOL price, like the live price beside it */
+    if (isNum(usd)) S.hist24 = candles('24h').map(function (k) { return { t: k.t, o: k.o * usd, h: k.h * usd, l: k.l * usd, c: k.c * usd, v: k.s * usd }; });
+    history().forEach(function (k) {
+      var cap = k[2] * (k[6] || usd) * supply;
+      if (isNum(cap) && (!isNum(S.athUsd) || cap > S.athUsd)) { S.athUsd = cap; S.athAt = k[0] * 1000; }
+    });
   }
 
   /* ── Derived numbers ────────────────────────────────────────────────── */
@@ -1720,7 +1623,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     /* Jupiter omits 24h stats for quiet tokens: add up the candles instead */
     if (vol24 == null && S.hist24) vol24 = S.hist24.reduce(function (v, k) { return k.t >= Date.now() - 864e5 && isNum(k.v) ? v + k.v : v; }, 0);
     var change = st24 && isNum(st24.priceChange) ? st24.priceChange : null;
-    if (change == null && S.hist24 && S.hist24.length > 1 && isNum(priceUsd)) change = (priceUsd / S.hist24[0].o - 1) * 100;
+    if (change == null && S.hist24 && S.hist24.length && isNum(priceUsd)) { change = (priceUsd / S.hist24[0].o - 1) * 100; if (Math.abs(change) < 0.05) change = 0; }
     var mcapUsd = isNum(priceUsd) ? priceUsd * supply : null;
     var ath = isNum(S.athUsd) ? Math.max(S.athUsd, mcapUsd || 0) : mcapUsd;
     var devBal = S.chain && S.chain.devRaw != null ? S.chain.devRaw / Math.pow(10, DECIMALS) : null;
@@ -1814,9 +1717,9 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
 
       priceUsd: tiny(n.priceUsd, '$'),
       priceSol: isNum(n.priceSol) ? tiny(n.priceSol) + ' SOL' : ' - ',
-      change24h: isNum(n.change) ? (n.change >= 0 ? '▲ ' : '▼ ') + fx(Math.abs(n.change), 1) + '%' : '',
-      change24hLong: isNum(n.change) ? (n.change >= 0 ? '▲ ' : '▼ ') + fx(Math.abs(n.change), 1) + '% · 24h' : '',
-      changeTone: isNum(n.change) ? (n.change >= 0 ? 'up' : 'down') : '',
+      change24h: isNum(n.change) ? (n.change > 0 ? '▲ ' : n.change < 0 ? '▼ ' : '') + fx(Math.abs(n.change), 1) + '%' : '',
+      change24hLong: isNum(n.change) ? (n.change > 0 ? '▲ ' : n.change < 0 ? '▼ ' : '') + fx(Math.abs(n.change), 1) + '% · 24h' : '',
+      changeTone: isNum(n.change) ? (n.change > 0 ? 'up' : n.change < 0 ? 'down' : '') : '',
       hasChange: isNum(n.change),
 
       mcapUsd: isNum(n.mcapUsd) ? usd(n.mcapUsd, 0) : ' - ',
@@ -1895,13 +1798,14 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
   /* ── Sparkline (24h price) ──────────────────────────────────────────── */
   function drawSparks() {
     var pts = (S.hist24 || []).filter(function (k) { return isNum(k.c); });
+    if (pts.length === 1) pts = [pts[0], { t: Date.now(), c: pts[0].c }];      /* no trades today: a level line */
     each('[data-ct-area]', function (el) {
       if (!window.DZ) return;
       var big = el.hasAttribute('data-axis');
-      if (pts.length < 2) { if (big) DZ.ghost(el, 'The 24h price line appears after a few trades.', 1); else el.innerHTML = ''; return; }
+      if (!pts.length) { if (big) DZ.ghost(el, 'The 24h price line appears after a few trades.', 1); else el.innerHTML = ''; return; }
       /* Trades are sparse, so the price holds level until the next one (step line). */
       el.classList.remove('dz-ghost');
-      var line = pts.map(function (k) { return { t: k.t, v: k.c }; }), cur = numbers().priceUsd;
+      var cur = numbers().priceUsd, line = pts.map(function (k) { return { t: k.t, v: Math.abs(k.c / cur - 1) < 0.0005 ? cur : k.c }; });   /* rounding isn't a price move */
       if (isNum(cur)) line.push({ t: Date.now(), v: cur });   /* ends on the live price shown beside it */
       DZ.area(el, line, { h: +el.getAttribute('data-h') || 56, step: pts.length < 40, axis: big, to: Date.now(), fmt: function (v) { return tiny(v, '$'); } });
     });
@@ -1922,16 +1826,17 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
   }
 
   /* ── Fees Earnt chart (token page) ──────────────────────────────────────
-     The end point is the exact on-chain total. Earlier points step back
-     through each period's trading volume × 0.30%, so they are estimates. */
+     Ends on the on-chain total and steps back through every pump.fun trade:
+     each one paid the creator 0.30% of its SOL amount. */
   function FeesChart(root) {
     var self = this;
-    this.root = root; this.range = '24h'; this.unit = 'sol'; this.candles = null; this.points = []; this.hover = null;
+    this.root = root; this.range = candles('24h').length > 1 ? '24h' : 'all';      /* a quiet day opens on the full history */
+    this.unit = 'sol'; this.candles = null; this.points = []; this.hover = null;
     ['plot', 'svg', 'bars', 'yaxis', 'xaxis', 'info', 'empty', 'cross', 'dot', 'last', 'lasttag'].forEach(function (k) {
       self[k] = root.querySelector('.ct-chart-' + k);
     });
     Array.prototype.forEach.call(root.querySelectorAll('[data-range]'), function (b) {
-      b.addEventListener('click', function () { self.range = b.getAttribute('data-range'); self.sync(); self.load(); });
+      b.addEventListener('click', function () { self.range = b.getAttribute('data-range'); self.sync(); self.liveUpdate(true); });
     });
     Array.prototype.forEach.call(root.querySelectorAll('[data-unit]'), function (b) {
       b.addEventListener('click', function () { self.unit = b.getAttribute('data-unit'); self.sync(); self.draw(); });
@@ -1939,40 +1844,33 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     this.plot.addEventListener('mousemove', function (e) {
       if (self.points.length < 2) return;
       var r = self.plot.getBoundingClientRect();
-      self.hover = Math.max(0, Math.min(self.points.length - 1, Math.round(((e.clientX - r.left) / r.width) * (self.points.length - 1))));
+      var x = ((e.clientX - r.left) / r.width) * 100, best = 0;
+      self.points.forEach(function (p, i) { if (Math.abs(self.xp(p.t) - x) < Math.abs(self.xp(self.points[best].t) - x)) best = i; });
+      self.hover = best;
       self.drawHover();
     });
     this.plot.addEventListener('mouseleave', function () { self.hover = null; self.drawHover(); });
     this.sync();
-    this.load();
-    setInterval(function () { self.load(); }, 5 * 60000);
   }
   FeesChart.prototype.sync = function () {
     var self = this;
     Array.prototype.forEach.call(this.root.querySelectorAll('[data-range]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === self.range)); });
     Array.prototype.forEach.call(this.root.querySelectorAll('[data-unit]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-unit') === self.unit)); });
   };
-  FeesChart.prototype.load = function () {
-    var self = this, range = this.range;
-    candles(range).then(function (c) { if (self.range === range) { self.candles = c; self.liveUpdate(true); } },
-      function () { if (self.range === range) { self.candles = []; self.liveUpdate(true); } });
-  };
   FeesChart.prototype.liveUpdate = function (force) {
-    if (!this.candles) return;
-    var n = numbers();
-    var total = n.feesSol, solUsd = S.solUsd;
-    var key = [total, solUsd, this.candles.length].join('|');
+    var total = numbers().feesSol, list = history(), key = [total, S.solUsd, list.length, Math.floor(Date.now() / 60000)].join('|');
     if (!force && key === this.key) return;
     this.key = key;
-    var pts = [];
-    if (this.candles.length && isNum(total) && isNum(solUsd) && solUsd > 0) {
+    var pts = [], ks = candles(this.range);
+    if (isNum(total) && ks.length) {
       var cum = total;
-      for (var i = this.candles.length - 1; i >= 0; i--) {
-        var fee = (this.candles[i].v * FEE_RATE) / solUsd;
-        pts.unshift({ t: this.candles[i].t, fees: Math.max(0, cum), per: fee });
+      pts.push({ t: Date.now(), fees: total, per: 0 });
+      for (var i = ks.length - 1; i >= 0; i--) {
+        var fee = ks[i].s * FEE_RATE;
+        pts.unshift({ t: ks[i].t, fees: Math.max(0, cum), per: fee });
         cum -= fee;
       }
-      pts.push({ t: Date.now(), fees: total, per: 0, exact: true });
+      if (this.range === 'all') pts.unshift({ t: ks[0].t, fees: 0, per: 0 });
     }
     this.points = pts;
     this.draw();
@@ -1992,28 +1890,33 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     var hiV = Math.max.apply(null, vals), loV = Math.min.apply(null, vals);
     var lo = this.range === 'all' ? 0 : Math.max(0, loV - (hiV - loV) * 0.08);
     var hi = hiV + (hiV - lo) * 0.06;
-    if (!(hi > lo)) hi = lo + 1;
+    if (!(hiV > loV)) { lo = hiV * 0.5; hi = hiV * 1.5 || 1; }      /* no trades in this range: a level line in the middle */
     var yp = function (v) { return ((hi - v) / (hi - lo)) * 76 + 2; };
     var t0 = pts[0].t, span = Math.max(1, pts[n - 1].t - t0);
     var xp = function (t) { return ((t - t0) / span) * 100; };
     this.xp = xp; this.yp = yp;
 
-    var line = pts.map(function (p) { return (xp(p.t) * 10).toFixed(1) + ',' + (yp(p.fees) * 10).toFixed(1); }).join(' ');
+    /* the total holds level until the next trade */
+    var line = pts.map(function (p, i) {
+      var x = (xp(p.t) * 10).toFixed(1) + ',';
+      return (i ? x + (yp(pts[i - 1].fees) * 10).toFixed(1) + ' ' : '') + x + (yp(p.fees) * 10).toFixed(1);
+    }).join(' ');
     this.svg.innerHTML = '<polygon class="ct-chart-area" points="' + line + ' 1000,780 0,780"></polygon><polyline class="ct-chart-line" points="' + line + '"></polyline>';
 
     var maxD = Math.max.apply(null, pts.map(function (p) { return p.per; })) || 1;
-    var barW = Math.max(0.3, (100 / n) * 0.6), html = '';
+    var barW = Math.max(0.3, (RANGES[this.range][1] / span) * 80), html = '';
     pts.forEach(function (p) {
       var h = (p.per / maxD) * 14;
-      if (h > 0) html += '<span style="left:' + (xp(p.t) - barW / 2).toFixed(3) + '%;width:' + barW.toFixed(3) + '%;top:' + (99 - h).toFixed(2) + '%;height:' + h.toFixed(2) + '%"></span>';
+      if (h > 0) html += '<span style="left:' + Math.min(100 - barW, xp(p.t)).toFixed(3) + '%;width:' + barW.toFixed(3) + '%;top:' + (99 - h).toFixed(2) + '%;height:' + h.toFixed(2) + '%"></span>';
     });
     this.bars.innerHTML = html;
 
-    var lastY = yp(vals[n - 1]), yh = '';
+    /* enough decimals to tell the axis labels apart */
+    var lastY = yp(vals[n - 1]), yh = '', rate = this.unit === 'usd' ? S.solUsd || 1 : 1, dp = Math.min(8, Math.max(this.unit === 'usd' ? 2 : 3, Math.ceil(-Math.log10((hi - lo) * rate / 5)) + 1));
     for (var k = 0; k < 5; k++) {
       var v = lo + ((hi - lo) * (k + 0.5)) / 5;
       if (Math.abs(yp(v) - lastY) < 7) continue;
-      yh += '<span style="top:' + yp(v).toFixed(2) + '%">' + this.fmt(v) + '</span>';
+      yh += '<span style="top:' + yp(v).toFixed(2) + '%">' + (this.unit === 'usd' ? usd(v * S.solUsd, dp) : sol(v, dp)) + '</span>';
     }
     this.yaxis.innerHTML = yh;
     var ticks = this.plot.clientWidth < 420 ? 3 : 6, longSpan = span > 36 * 3600e3, xh = '';
@@ -2034,8 +1937,8 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     this.cross.hidden = this.dot.hidden = this.hover == null;
     this.cross.style.left = x; this.dot.style.left = x; this.dot.style.top = this.yp(p.fees).toFixed(2) + '%';
     this.info.innerHTML = '<b>' + (this.hover == null ? 'Now' : 'Point') + '</b> · ' + day(p.t) + ' ' + clock(p.t) +
-      ' · Total <em>' + (p.exact ? '' : '≈ ') + this.fmt(p.fees) + '</em>' +
-      (p.per > 0 ? ' · This period <em>≈ +' + this.fmt(p.per) + '</em>' : '');
+      ' · Total <em>' + this.fmt(p.fees) + '</em>' +
+      (p.per > 0 ? ' · This period <em>+' + this.fmt(p.per) + '</em>' : '');
   };
 
   /* ── Copy buttons ───────────────────────────────────────────────────── */
@@ -2059,15 +1962,15 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
   function slow() {
     if (document.hidden) return Promise.resolve();
     slowAt = Date.now();
-    return Promise.all([loadJupiter(), loadSolUsd(), loadHistory()])
-      .then(scanWallets).then(render, render);
+    return Promise.all([loadJupiter(), loadSolUsd()])
+      .then(function () { loadHistory(); render(); return scanWallets(); }).then(loadHistory, loadHistory).then(render, render);
   }
 
   function boot() {
     if (!document.querySelector('[data-ct],[data-ct-status],[data-ct-feeschart]')) return;
     if (!window.crypto || !crypto.subtle || typeof BigInt === 'undefined') return;   /* very old browsers: leave the dashes */
     S.scan = loadScan();
-    try { localStorage.removeItem('cain_ct_scan_v1:' + CFG.mint); } catch (e) { /* private mode */ }
+    try { localStorage.removeItem('cain_ct_scan_v1:' + CFG.mint); localStorage.removeItem('cain_ct_scan_v2:' + CFG.mint); } catch (e) { /* private mode */ }
     wireCopy();
     each('[data-ct-feeschart]', function (el) { charts.push(new FeesChart(el)); });
     render();

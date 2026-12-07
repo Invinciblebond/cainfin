@@ -75,7 +75,7 @@
   };
   var all = function () {
     if (fam === "home") document.querySelectorAll(".table-wrap table").forEach(function (t) { label(t, false); });
-    if (fam === "app") document.querySelectorAll("main table").forEach(function (t) { label(t, true); });
+    if (fam === "app") document.querySelectorAll("main table:not([data-keep])").forEach(function (t) { label(t, true); });   // data-keep: narrow enough to stay a table on phones
   };
   all();
   if (fam === "home" || fam === "app") {

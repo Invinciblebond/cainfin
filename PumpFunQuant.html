@@ -751,17 +751,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 <main class="main" id="mainScroll">
 <!-- =============================================================== HEADER -->
 <header class="topbar qbar"><div class="content qbar-in">
-  <!-- Prototype Quant bar: every Quant feature, then live status on the right. -->
-  <nav class="qx-tabs" id="qxTabs" aria-label="Quant features"></nav>
+  <!-- The five hubs, then live status on the right. Pages inside a hub: #qxSubs. -->
+  <nav class="qx-tabs" id="qxTabs" aria-label="Sections"></nav>
   <div class="qstatus">
     <span class="qs-live" title="Live trade stream status"><span class="dot" id="dot"></span><span id="status">stream idle</span></span>
     <span class="mono qs-sol" id="solPill" title="SOL/USD">SOL -</span>
     <form class="search" id="globalSearch" autocomplete="off">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
-      <input id="globalInput" placeholder="Search a token or creator address" spellcheck="false">
+      <input id="globalInput" placeholder="Search a coin by name, or paste any address" spellcheck="false" autocomplete="off" aria-label="Search a coin or wallet">
       <span class="kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
     </form>
-    <button type="button" class="qs-icon" id="qxSearch" aria-label="Search a token or creator address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button type="button" class="qs-icon" id="qxSearch" aria-label="Search a coin or wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button type="button" class="qs-icon" id="settingsBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
     <div class="chainsel" id="chainSel"></div>
     <button type="button" class="qx-menu" id="qxMenu" aria-label="Cain menu" aria-expanded="false" aria-controls="sidebar" hidden></button>
@@ -769,7 +769,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 </div></header>
 
 <div class="content">
-<div class="qx-head"><h1 id="pageTitle">Scanner</h1><p id="qxSub"></p></div>
+<nav class="qx-subs" id="qxSubs" aria-label="Pages in this section"></nav>
+<div class="qx-head"><h1 id="pageTitle">Live</h1><p id="qxSub"></p></div>
 <div class="banner" id="banner"></div>
 <div class="tip" id="tip"></div>
 
@@ -854,10 +855,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
   </div>
 </section>
 
+<!-- =============================================================== TRENDING (js/quant-market.js) -->
+<section class="page" id="p-trending"></section>
+
 <!-- =============================================================== TOKEN -->
 <section class="page" id="p-token">
-  <form class="searchbar" id="tokenForm"><input id="tokenInput" placeholder="Paste a pump.fun token address (mint)…" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Analyze here</button><button class="btn primary" type="button" id="tokenOpenPf" title="Open this coin on pump.fun">Open token</button></form>
-  <div id="tokenBody"><div class="card"><div class="empty">Paste a token address, or click any coin in the Scanner.</div></div></div>
+  <form class="searchbar" id="tokenForm"><input id="tokenInput" placeholder="Coin name or address, on any chain" autocomplete="off" spellcheck="false"><button class="btn primary" type="submit">Look up</button><button class="btn" type="button" id="tokenOpenPf" title="Open this coin on pump.fun">Open on pump.fun</button></form>
+  <div id="tokenBody"><div class="card"><div class="empty">Search for a coin above, or click one on Live or Trending.</div></div></div>
+  <div id="tokAny"></div>
 </section>
 
 <!-- =============================================================== STATS -->
@@ -1129,9 +1134,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 #p-airdrop .ad-amt.bad{border-color:var(--red)}
 #p-airdrop .chip.off{background:var(--amber-bg);color:var(--amber)}
 </style>
-    <div class="card-h"><h2>Find recipients</h2><span class="sub" id="adScSub">real pump.fun traders, bots left out</span><div class="spacer"></div><span class="chip" id="adPoolChip" style="display:none"></span><button class="btn" id="adPoolChk" disabled title="Set the Wallet pool server URL first">Check server fetches</button><button class="btn xConnect">Connect</button><button class="btn primary" id="adScGo">Scan</button></div>
+    <div class="card-h"><h2>Find recipients</h2><span class="sub" id="adScSub">real pump.fun traders, bots left out</span><div class="spacer"></div><span class="chip" id="adPoolChip" style="display:none"></span><button class="btn" id="adPoolChk" disabled title="Set the Wallet pool server URL first">Use server instead</button><button class="btn xConnect">Connect</button><button class="btn primary" id="adScGo">Scan</button></div>
     <div class="card-b">
-      <p class="note" id="adPoolNote" style="display:none;margin:0 0 12px"></p>
+      <p class="note" id="adPoolInfo" style="display:none;margin:0 0 12px"><b>New:</b> our server can now find wallets for you, so this browser doesn't have to. Press "Use server instead". Solana only, up to 1,500 wallets per fetch.</p>
+      <p class="note" id="adPoolNote" role="status" style="display:none;margin:0 0 12px"></p>
       <div class="wl-warn" id="adScWarn" style="display:none;margin:0 0 12px"></div>
       <div class="wl-row">
         <div class="fld" style="max-width:170px"><label for="adTarget">Stop at</label><div class="in"><input id="adTarget" type="number" min="1" max="20000" step="1" value="500"><span class="u">wallets</span></div></div>
@@ -1143,12 +1149,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
         <label class="ad-src"><input type="checkbox" id="adSrcLive" checked><div><b>Live stream</b><span>Traders on the Scanner's live stream, starting with wallets already seen this session. No extra requests.</span></div></label>
         <label class="ad-src"><input type="checkbox" id="adSrcBf" checked><div><b>Busy coins</b><span>Recent traders of the most active coins right now, from pump.fun's trade list or your RPC (History RPC if set). A few hundred requests at most.</span></div></label>
         <label class="ad-src"><input type="checkbox" id="adSrcApi" checked><div><b>pump.fun API</b><span>Wallets posting callouts on pump.fun, plus coins trading there now for Busy coins. Uses the callout proxy if pump.fun blocks this browser.</span></div></label>
-        <label class="ad-src" id="adSrcPoolRow" style="display:none"><input type="checkbox" id="adSrcPool"><div><b>Pool server</b><span>Wallets your always-on collector gathered. One request.</span></div></label>
+        <label class="ad-src" id="adSrcPoolRow" style="display:none"><input type="checkbox" id="adSrcPool"><div><b>Pool server</b><span>Also ask the server during a Scan. One request, up to 1,500 wallets. Solana only.</span></div></label>
         <label class="ad-src off" title="pump.fun only shows follower lists to a logged-in account"><input type="checkbox" id="adSrcFol" disabled><div><b>Followers</b><span>Followers of a pump.fun profile. Needs a pump.fun login, so it can't run from this page.</span></div></label>
       </div>
       <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Pool server (optional)</summary>
         <div class="wl-row" style="margin-top:8px"><input type="text" class="xin" id="adPoolUrl" placeholder="Wallet pool server URL, e.g. https://my-pool.onrender.com" spellcheck="false" autocomplete="off" style="flex:1;min-width:240px;font-family:var(--mono)"></div>
-        <p class="note" style="margin-top:6px">An always-on collector you run yourself; it keeps scanning on its own. Press "Check server fetches" to add its wallets, or turn on the Pool server source to include it in Scan (also in Settings).</p></details>
+        <p class="note" style="margin-top:6px">The server reads live Solana trades for about a minute when asked, at most once every 10 minutes; in between it answers from the wallets it already has. Press "Use server instead" to add up to 1,500 wallets per fetch, or turn on the Pool server source to include it in Scan. You can run your own and put its URL here (also in Settings).</p></details>
       <div id="adProg"></div>
     </div>
   </div>
@@ -1265,7 +1271,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
       <div class="card-b"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="tlExpJson">Download JSON (one file)</button><button class="btn" id="tlExpCsv">Download CSV (4 files)</button></div>
         <p class="note">Includes every signal list, the alert feed, today's graduations, saved signal outcomes, your watchlists and presets, and the Wallet P&amp;L records of your saved wallets. The CSV option downloads four files; your browser may ask once to allow that.</p>
         <h3 style="font-size:13px;margin:18px 0 10px">Keyboard shortcuts</h3>
-        <div class="keys"><span><kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd>jump to a page</span><span><kbd>[</kbd><kbd>]</kbd>previous / next page</span><span><kbd>/</kbd>search</span><span><kbd>c</kbd>connect / disconnect</span><span><kbd>a</kbd>Scanner alerts on / off</span><span><kbd>s</kbd>alert sounds on / off</span><span><kbd>?</kbd>this page</span></div></div></div>
+        <div class="keys"><span><kbd>1</kbd>–<kbd>5</kbd>jump to a section</span><span><kbd>[</kbd><kbd>]</kbd>previous / next page</span><span><kbd>/</kbd>search</span><span><kbd>c</kbd>connect / disconnect</span><span><kbd>a</kbd>Scanner alerts on / off</span><span><kbd>s</kbd>alert sounds on / off</span><span><kbd>?</kbd>this page</span></div></div></div>
   </div>
   <div class="card"><div class="card-h"><h2>Backtest</h2><span class="sub">each filter set run over your recorded 2× signals</span><div class="spacer"></div>
       <div class="seg" id="tlBackSrc"><button data-s="live" class="active">Saved history</button><button data-s="replay">Last replay</button></div></div>
@@ -1306,11 +1312,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
     <div class="card-b"><div class="wl-row"><button class="btn" id="lnFund">Fund selected from trading wallet</button><button class="btn" id="lnFundShort">Fund only what the plan is short</button><button class="btn" id="lnCollect">Collect SOL back to trading wallet</button></div>
       <div class="wl-row" style="margin-top:10px"><span class="sub">Source wallet</span><select class="xin mono" id="lnSplitSrc"></select><span class="sub">Keep in source</span><input class="xin mono" id="lnSplitKeep" type="number" step="any" min="0" value="0" style="width:86px"><span class="sub">SOL</span><button class="btn" id="lnSplit">Split evenly across selected wallets</button></div>
       <p class="note" style="margin-top:8px">Deposit into one wallet, pick it as the source, tick the wallets to fill, then Split. The source keeps a little SOL back (rent minimum plus 0.001) for fees.</p>
-      <p class="note" style="margin-top:8px">Tick the wallets that should create coins. With “Automatic”, coins are spread across the ticked wallets in order: 5 coins and 5 wallets means one coin each. Wallets come from the Wallet Lab list, so load your saved file there first.</p></div></div>
+      <p class="note" style="margin-top:8px">Tick the wallets that should create coins. With “Automatic”, coins are spread across the ticked wallets in order: 5 coins and 5 wallets means one coin each. Wallets come from My wallets list, so load your saved file there first.</p></div></div>
   <div class="card"><div class="card-h"><h2>2 · Launch settings</h2><span class="sub">apply to every coin unless the coin sets its own</span></div>
     <div class="card-b"><div class="fgrid" id="lnGrid"></div>
-      <div class="lnkey"><span class="sub">Pinata key (JWT), for image uploads</span><input type="password" id="lnJwt" placeholder="Paste your Pinata JWT" autocomplete="off" spellcheck="false"><button class="btn" id="lnJwtTest">Test key</button></div>
-      <p class="note" style="margin-top:8px">A coin's image and description live in a small metadata file on IPFS. pump.fun's own upload address no longer accepts outside uploads, so this page uploads through Pinata, which has a free plan: create an API key there and paste its JWT above. It's saved in this browser only. Or skip Pinata and paste a ready-made metadata link into each coin.</p>
+      <p class="note" style="margin-top:8px">A coin's image and description live in a small metadata file on IPFS. Pick an image on each coin and press Upload metadata: it's done for you. Or paste a ready-made metadata link into the coin.</p>
       <p class="note">“Addresses ending in pump” gives each coin an address like the ones pump.fun's own site hands out. They're mined on this device just before launching, about 11 million tries per coin, so expect a minute or more per coin; leave it off for random addresses and instant launches. A first buy rides in the same transaction as the create, so nobody can buy ahead of you. That transaction is close to Solana's size limit: keep name + symbol short if the dry run says it's too big.</p></div></div>
   <div class="card"><div class="card-h"><h2>3 · Coins</h2><span class="sub">one card per coin</span><div class="spacer"></div><button class="btn primary" id="lnAdd">Add coin</button><button class="btn" id="lnAdd5">Add 5</button><button class="btn" id="lnClearDrafts">Remove all</button></div>
     <div class="lngrid" id="lnDrafts"></div><input type="file" id="lnFile" accept="image/*" hidden></div>
@@ -1323,9 +1328,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 </div>
 </main>
 <div class="qx-scrim" id="qxScrim"></div>
-<div class="qx-dock" id="qxDock">
-  <nav aria-label="Sections"><button type="button" data-g="Discover">Discover</button><button type="button" data-g="Track">Track</button><button type="button" data-g="Act">Act</button></nav>
-</div>
+<div class="qx-dock" id="qxDock"><nav aria-label="Sections"></nav></div>
 </div>
 
 <div class="settings" id="settings"><div class="box">
@@ -1344,7 +1347,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
  *  Solana reads    WalletConnect public RPC (the one already used on the Cain
  *                  site); overridable in Settings.
  *  Token stats     Jupiter lite-api tokens/v2 (holders, 24h stats, icon).
- *  Candles         GeckoTerminal public API (price + volume over time).
+ *  Candles         pump.fun trades through our backend (/api/market/pump), GeckoTerminal as backup.
  *  SOL/USD         CoinGecko, Binance fallback.
  *  Fees Earnt      Same method as the Cain site: creator-vault balance (unclaimed)
  *                  + every claim found in the creator's own transactions (claimed).
@@ -1619,7 +1622,26 @@ async function gtPool(mint) {
   const p = r?.data?.[0]?.attributes?.address; if (!p) throw new Error("no pool");
   gtPools.set(mint, p); return p;
 }
+/* A coin's price history on pump.fun, every range in one request to our backend. GeckoTerminal
+ * only fills in when that has no answer, or for "all" on coins older than the 30 days it keeps. */
+const pumpHist = new Map(), PUMP_RANGES = { "1h":["m1", 36e5], "6h":["m5", 216e5], "24h":["m15", 864e5], "7d":["h1", 6048e5], "all":["h1", 0] };
+function pumpHistory(mint) {
+  const hit = pumpHist.get(mint); if (hit && Date.now() - hit.at < 60000) return hit.p;
+  const p = getJSON("/api/market/pump?mint=" + mint); pumpHist.set(mint, {at:Date.now(), p}); if (pumpHist.size > 30) pumpHist.delete(pumpHist.keys().next().value);
+  return p;
+}
 async function candles(mint, range) {
+  const h = await pumpHistory(mint).catch(() => null); if (!h?.h1?.length) return gtCandles(mint, range);
+  if (range === "all" && !h.full) { const g = await gtCandles(mint, range).catch(() => []); if (g.length) return g; }
+  const [k, ms] = PUMP_RANGES[range] || PUMP_RANGES["24h"], now = Date.now(), from = ms ? now - ms : 0, out = []; let before = null;
+  const flat = (t, c) => ({t, o:c, h:c, l:c, c, v:0});
+  for (const [t, o, hi, l, c, v, s] of h[k]) if (t < from) before = c; else out.push({t, o, h:hi, l, c, v, s});   // s: volume in SOL, when traded against SOL
+  if (before != null) out.unshift(flat(from, before));        // a quiet range still shows the price it opened at
+  if (out.length) out.push(flat(now, out[out.length - 1].c));
+  return out;
+}
+const volSol = k => k.s ?? (solUsd ? k.v / solUsd : 0);
+async function gtCandles(mint, range) {
   const g = GT_RANGES[range] || GT_RANGES["24h"], p = await gtPool(mint);
   const r = await getJSON(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${p}/ohlcv/${g.tf}?aggregate=${g.agg}&limit=${g.limit}&currency=usd&token=base`);
   return ((r?.data?.attributes?.ohlcv_list) || []).map(c => ({t:c[0]*1000, o:+c[1], h:+c[2], l:+c[3], c:+c[4], v:+c[5]})).sort((a, b) => a.t - b.t);
@@ -2638,7 +2660,7 @@ const tok = {
   async loadCandles() {
     const S = this.S, r = this.range;
     try { S.candles[r] = await candles(this.mint, r); S.err.candles = null; }
-    catch (e) { S.err.candles = "No candle data from GeckoTerminal yet (" + e.message + "). Very new coins can take a few minutes to be indexed."; }
+    catch (e) { S.err.candles = "No price history for this coin yet (" + e.message + "). Very new coins can take a few minutes."; }
     this.render(true);
   },
   async loadTrades() {      // latest trades straight from chain, decoded from TradeEvent
@@ -2676,7 +2698,7 @@ const tok = {
     const lifeVolUsd = all.length ? all.reduce((s, k) => s + k.v, 0) : null;
     return { priceSol, priceUsd, supply, mcapUsd: isNum(priceUsd) ? priceUsd * supply : null, vol24, change:st?.priceChange ?? null,
       buys:st?.numBuys, sells:st?.numSells, holders:j?.holderCount ?? null, rateBps, lifeVolUsd,
-      coinFeesEstSol: isNum(lifeVolUsd) && solUsd ? lifeVolUsd * rateBps / 1e4 / solUsd : null,
+      coinFeesEstSol: isNum(lifeVolUsd) && solUsd ? all.reduce((s, k) => s + volSol(k), 0) * rateBps / 1e4 : null,
       fees24Sol: isNum(vol24) && solUsd ? vol24 * rateBps / 1e4 / solUsd : null,
       feesTotal: unclaimed == null ? null : (unclaimed + (claimed || 0)) / LAMPORTS + (heldSol || 0), rateSrc, heldSol, holderReward:!!c?.holderReward,
       unclaimedSol: unclaimed == null ? null : unclaimed / LAMPORTS, claimedSol: claimed == null ? null : claimed / LAMPORTS,
@@ -2752,8 +2774,8 @@ const tok = {
     $("cumSub").textContent = `${this.range}: ${fmt.usd(cum)}`;
     timeChart($("chCum"), {line:cumPts, lineColor:"var(--accent)", lineLabel:"Cumulative volume", fmtLine:v => "$" + compact(v)});
     const rate = n.rateBps / 1e4; let cf = 0;
-    const feePts = cs.map(k => ({t:k.t, v:(cf += solUsd ? k.v * rate / solUsd : 0)}));
-    timeChart($("chFees"), {bars:cs.map(k => ({t:k.t, v:solUsd ? k.v * rate / solUsd : 0})), line:feePts, barColor:"var(--amber)", barLabel:"Fees in period", lineLabel:"Cumulative fees",
+    const feePts = cs.map(k => ({t:k.t, v:(cf += volSol(k) * rate)}));
+    timeChart($("chFees"), {bars:cs.map(k => ({t:k.t, v:volSol(k) * rate})), line:feePts, barColor:"var(--amber)", barLabel:"Fees in period", lineLabel:"Cumulative fees",
       fmtBar:v => fmt.sol(v) + " SOL", fmtLine:v => fmt.sol(v) + " SOL"});
   },
 };
@@ -3760,7 +3782,7 @@ $("vnBtn").onclick = () => wlab.v.running ? wlab.stop() : wlab.start();
 $("vnThreads").max = wlab.cores; $("vnCores").textContent = wlab.cores;
 $("vnThreads").oninput = e => wlab.setThreads(+e.target.value);
 for (const id of ["vnPre", "vnSuf", "vnCase"]) $(id).oninput = () => { if (wlab.v.running) wlab.stop(); wlab.renderOdds(); };
-XPAGES.push("wallets"); XTITLES.wallets = "Wallet Lab"; XRENDER.wallets = () => { wlab.render(); wlab.renderHits(); wlab.renderOdds(); wlab.renderMiner(); };
+XPAGES.push("wallets"); XTITLES.wallets = "My wallets"; XRENDER.wallets = () => { wlab.render(); wlab.renderHits(); wlab.renderOdds(); wlab.renderMiner(); };
 
 /* ============================================================================
  * EXPLORE ENGINE (xe): one pass over the decoded stream that feeds the Alerts,
@@ -4544,9 +4566,9 @@ $("tlExpCsv").onclick = () => tools.exportCsv();
 /* keyboard shortcuts (ignored while typing) */
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input,textarea,select,[contenteditable]")) return;
-  const links = [...document.querySelectorAll("#sidebar a[data-p]")], i = links.findIndex(a => a.classList.contains("active"));
-  if (/^[0-9]$/.test(e.key)) { const a = links[e.key === "0" ? 9 : +e.key - 1]; if (a) location.hash = a.getAttribute("href"); }
-  else if (e.key === "]" || e.key === "[") { const a = links[(i + (e.key === "]" ? 1 : links.length - 1)) % links.length]; if (a) location.hash = a.getAttribute("href"); }
+  const flat = QX_HUBS.flatMap(h => h[4].map(x => x[0])), i = flat.indexOf(route.page);
+  if (/^[1-5]$/.test(e.key)) { const h = QX_HUBS[e.key - 1]; qx.open(qx.last[h[0]] || h[4][0][0]); }
+  else if (e.key === "]" || e.key === "[") qx.open(flat[(i + (e.key === "]" ? 1 : flat.length - 1)) % flat.length]);
   else if (e.key === "/") { e.preventDefault(); qxFind(); }
   else if (e.key === "c") conn.want ? conn.stop() : conn.start();
   else if (e.key === "a") $("alertBtn").click();
@@ -4597,9 +4619,10 @@ const CHAINS = {
   elysium:{name:"Elysium", c:"#3fb8a6", logo:"/assets/chains/elysium.png", dex:"elysium"},
   robinhood:{name:"Robinhood Chain", c:"#ccff00", logo:"/assets/chains/robinhood.png", dex:"robinhood"},
   ethereum:{name:"Ethereum", c:"#627eea", logo:"/assets/chains/ethereum.png", dex:"ethereum"},
+  arc:    {name:"Arc", c:"#7c8cff", dex:"arc"},
   all:    {name:"All chains", c:"#c9b87a"},
 };
-const PAGE_CHAINS = {callouts:["solana", "base", "bsc", "elysium", "robinhood", "ethereum", "all"], airdrop:["solana", "robinhood", "ethereum", "elysium"]};   // pump.fun's callout feed covers these
+const PAGE_CHAINS = {callouts:["solana", "base", "bsc", "elysium", "robinhood", "ethereum", "all"], trending:["solana", "robinhood", "base", "bsc", "ethereum", "elysium", "arc"], airdrop:["solana", "robinhood", "ethereum", "elysium"]};   // pump.fun's callout feed covers these
 const chainSel = {
   cur: {}, open: false,
   list(p) { return PAGE_CHAINS[p] || ["solana"]; },
@@ -4620,9 +4643,9 @@ const chainSel = {
   close() { if (!this.open) return; this.open = false; this.render(); },
   render() {
     const el = $("chainSel"); if (!el) return;
-    const p = route.page || "scanner", L = this.list(p), c = this.get(p), one = L.length === 1;
-    el.innerHTML = `<button type="button" class="chainbtn" aria-haspopup="listbox" aria-expanded="${this.open}" title="${one ? "This page supports Solana only for now" : "Chain shown on this page"}">${this.logo(c)}<span class="chname">${esc(this.name(c))}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
-      + (this.open ? `<div class="chmenu" role="listbox">${L.map(k => `<button type="button" role="option" data-ch="${k}" class="${k === c ? "on" : ""}" aria-selected="${k === c}">${this.logo(k)}<span>${esc(this.name(k))}</span>${k === c ? '<span class="chk">✓</span>' : ""}</button>`).join("")}${one ? '<div class="chnote">Other chains aren\'t supported on this page yet.</div>' : ""}</div>` : "");
+    const p = route.page || "scanner", shown = p === "token" && route.any ? route.any.split(":")[0] : p === "launch" && window.quantLaunch ? quantLaunch.S.chain : null, L = shown ? [shown] : this.list(p), c = shown || this.get(p), one = L.length === 1;
+    el.innerHTML = `<button type="button" class="chainbtn" aria-haspopup="listbox" aria-expanded="${this.open}" title="${p === "token" ? "Chain of this coin" : p === "launch" ? "Chain of this launch" : one ? "This page supports Solana only for now" : "Chain shown on this page"}">${this.logo(c)}<span class="chname">${esc(this.name(c))}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+      + (this.open ? `<div class="chmenu" role="listbox">${L.map(k => `<button type="button" role="option" data-ch="${k}" class="${k === c ? "on" : ""}" aria-selected="${k === c}">${this.logo(k)}<span>${esc(this.name(k))}</span>${k === c ? '<span class="chk">✓</span>' : ""}</button>`).join("")}${one ? `<div class="chnote">${p === "token" ? "Search a coin to see it on any chain." : p === "launch" ? "Pick a launchpad to change the chain." : "Other chains aren't supported on this page yet."}</div>` : ""}</div>` : "");
   },
 };
 document.addEventListener("click", e => {
@@ -5293,13 +5316,12 @@ Object.assign(txb, {
 /* ============================================================================
  * LAUNCH PAGE: create pump.fun coins in bulk, one wallet per coin if you like,
  *   each with an optional first buy in the same transaction as the create.
- *   Wallets come from the Wallet Lab list (and the trading wallet when unlocked).
+ *   Wallets come from My wallets list (and the trading wallet when unlocked).
  * ========================================================================== */
 const LAUNCH_COST = {create:5689600, mayhem:2702560, ata:1513840, accumulator:1346200, sig:5000};   // lamports, measured by dry run on 12 Nov 2026. The page's own dry run gives the exact figure.
-const PINATA = "https://api.pinata.cloud";
 const launch = {
   o: Object.assign({buy:0.1, maxBuy:2, prio:0.0005, stagger:0, vanity:false, mayhem:false, fundEach:0.2}, lsGet("pw.launch") || {}),
-  drafts: lsGet("pw.launchDrafts") || [], log: lsGet("pw.launches") || [], jwt: lsGet("pw.pinata") || "",
+  drafts: lsGet("pw.launchDrafts") || [], log: lsGet("pw.launches") || [],
   sel: new Set(), bal: new Map(), acc: new Map(), images: new Map(), dry: new Map(), mintPool: [], busy: null, note: null, init: {vS:30000000000n, vT:1073000000000000n}, uid: 1,
   save() { lsSet("pw.launch", this.o); lsSet("pw.launchDrafts", this.drafts); },
   saveLog() { this.log = this.log.slice(0, 300); lsSet("pw.launches", this.log); },
@@ -5315,7 +5337,7 @@ const launch = {
   picked() { return this.wallets().filter(w => this.sel.has(w.address)); },
   async signer(address) {
     if (address === tw.address) { if (!tw.unlocked) throw new Error("The trading wallet is locked. Unlock it on the Trade page."); return m => tw.sign(m); }
-    const w = this.wallets().find(x => x.address === address); if (!w?.bytes) throw new Error(`The key for ${fmt.short(address)} isn't loaded. Load its file in the Wallet Lab.`);
+    const w = this.wallets().find(x => x.address === address); if (!w?.bytes) throw new Error(`The key for ${fmt.short(address)} isn't loaded. Load its file in My wallets.`);
     const key = await crypto.subtle.importKey("pkcs8", new Uint8Array([...PKCS8_ED, ...w.bytes.slice(0, 32)]), {name:"Ed25519"}, false, ["sign"]), pub = await crypto.subtle.importKey("raw", b58pk(address), {name:"Ed25519"}, false, ["verify"]);
     return async m => { const sig = new Uint8Array(await crypto.subtle.sign({name:"Ed25519"}, key, m)); if (!(await crypto.subtle.verify({name:"Ed25519"}, pub, sig, m))) throw new Error("Signature check failed; nothing was sent."); return sig; };
   },
@@ -5353,24 +5375,7 @@ const launch = {
     for (const r of rows) if (r.w) { const have = this.bal.get(r.w.address); r.short = have != null && need.get(r.w.address) > have ? need.get(r.w.address) - have : 0n; if (r.w.trading && r.w.locked) r.miss.push("unlocked trading wallet"); }
     return {rows, need, total:rows.reduce((s, r) => s + (r.total || 0n), 0n), ready:rows.filter(r => !r.miss.length)};
   },
-  /* ---------- metadata on IPFS through the user's own Pinata key */
-  async pinata(path, init) {
-    if (!this.jwt) throw new Error("Add your Pinata key in Launch settings first.");
-    const r = await fetch(PINATA + path, {...init, headers:{...(init.headers || {}), Authorization:"Bearer " + this.jwt}}), j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "Pinata rejected the key (" + (j?.error?.reason || r.status) + ")." : "Pinata answered " + r.status + ": " + JSON.stringify(j?.error || j).slice(0, 120));
-    return j;
-  },
-  async testKey() { try { await this.pinata("/data/testAuthentication", {}); this.say("Pinata key works.", "up"); } catch (err) { this.say(esc(err.message), "dn"); } },
-  async uploadOne(d) {
-    const f = this.images.get(d.id)?.file; if (!f) throw new Error("no image chosen");
-    const fd = new FormData(); fd.append("file", f, f.name); fd.append("pinataMetadata", JSON.stringify({name:(d.symbol || "coin") + "-image"}));
-    const img = await this.pinata("/pinning/pinFileToIPFS", {method:"POST", body:fd}); if (!img.IpfsHash) throw new Error("Pinata returned no file ID");
-    const meta = {name:d.name.trim(), symbol:d.symbol.trim(), description:d.description.trim(), image:"https://ipfs.io/ipfs/" + img.IpfsHash, showName:true, createdOn:"https://pump.fun"};
-    for (const k of ["twitter", "telegram", "website"]) if (d[k].trim()) meta[k] = d[k].trim();
-    const js = await this.pinata("/pinning/pinJSONToIPFS", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({pinataContent:meta, pinataMetadata:{name:(d.symbol || "coin") + "-metadata.json"}})});
-    if (!js.IpfsHash) throw new Error("Pinata returned no metadata ID");
-    d.uri = "https://ipfs.io/ipfs/" + js.IpfsHash; d.uploaded = true;
-  },
+  /* ---------- metadata on IPFS: uploadOne() is in js/quant-launch.js and goes through our backend (/api/pin) */
   async uploadAll() {
     if (this.busy) return; const todo = this.drafts.filter(d => !d.uri.trim() && this.images.has(d.id));
     if (!todo.length) return this.say("Nothing to upload: every coin either has a metadata link already or has no image chosen.", "amb");
@@ -5481,7 +5486,7 @@ const launch = {
     this.busy = null; this.refreshBalances(); trade.refreshBal();
     this.say(fail ? `Collected from ${ok} of ${list.length}. Stopped: ${esc(fail)}` : `Collected SOL from ${ok} wallet${ok === 1 ? "" : "s"}.`, fail ? "dn" : "up");
   },
-  /* ---------- split: one wallet (trading or a loaded Wallet Lab key) shares its SOL evenly across the ticked wallets */
+  /* ---------- split: one wallet (trading or a loaded My wallets key) shares its SOL evenly across the ticked wallets */
   splitSources() { return this.wallets().filter(w => w.trading ? !!tw.address : !!w.bytes); },
   splitMath(bal, n, keep, rent) {   // all lamports as BigInt: sendTx adds no priority fee, so each transaction costs one 5000-lamport signature
     const nTx = BigInt(Math.ceil(n / 12)), fees = nTx * BigInt(LAUNCH_COST.sig), floor = rent + 1000000n, leave = keep > floor ? keep : floor;   // the source never drops below rent-exempt + 0.001 SOL
@@ -5491,7 +5496,7 @@ const launch = {
   async split() {
     if (this.busy) return; const src = this.splitSrc || "", sol = v => fmt.sol(Number(v) / LAMPORTS);
     const sw = this.splitSources().find(w => w.address === src);
-    if (!sw) return this.say("Pick a source wallet first. Only the trading wallet and Wallet Lab wallets with a loaded key can be used.", "amb");
+    if (!sw) return this.say("Pick a source wallet first. Only the trading wallet and saved wallets with a loaded key can be used.", "amb");
     if (sw.trading && !tw.unlocked) return this.say("The trading wallet is locked. Unlock it on the Trade page first.", "amb");
     const targets = this.picked().filter(w => w.address !== src).map(w => w.address), n = targets.length;
     if (!n) return this.say("Tick the wallets to fill first (the source wallet itself is skipped).", "amb");
@@ -5512,7 +5517,7 @@ const launch = {
     this.busy = null; this.renderPlan(); await this.refreshBalances(); trade.refreshBal();
     this.say(fail ? `Split confirmed for ${done} of ${n} wallet${n === 1 ? "" : "s"}. Stopped: ${esc(fail)}${/confirmed/i.test(fail) ? " It may still land: press Refresh balances and untick the wallets already filled before trying again." : ""}` : `Sent ${sol(M.each)} SOL to each of ${n} wallet${n === 1 ? "" : "s"} (${sol(M.total)} SOL in total).`, fail ? "dn" : "up");
   },
-  renderSplit() {   // source picker: trading wallet plus every Wallet Lab wallet whose key is loaded; the choice lives in memory only
+  renderSplit() {   // source picker: trading wallet plus every saved wallet whose key is loaded; the choice lives in memory only
     const el = $("lnSplitSrc"); if (!el) return; const srcs = this.splitSources();
     if (this.splitSrc && !srcs.some(w => w.address === this.splitSrc)) this.splitSrc = "";
     const html = `<option value="">Choose a source wallet</option>` + srcs.map(w => { const b = this.bal.get(w.address), lock = w.trading && !tw.unlocked;
@@ -5541,7 +5546,7 @@ const launch = {
       const b = this.bal.get(w.address), need = P.need.get(w.address) || 0n, n = P.rows.filter(r => r.w?.address === w.address).length, short = b != null && need > b;
       return `<tr><td><input type="checkbox" data-sel="${w.address}" ${this.sel.has(w.address) ? "checked" : ""}></td><td class="mono"><a href="https://solscan.io/account/${w.address}" target="_blank" rel="noopener">${fmt.short(w.address)}</a>${w.trading ? `<span class="tag ${w.locked ? "no" : "ok"}">trading wallet${w.locked ? " · locked" : ""}</span>` : ""} <button class="btn xs" data-copy="${w.address}">Copy</button></td>
         <td class="mono">${b != null ? fmt.sol(Number(b) / LAMPORTS) + " SOL" : "-"}</td><td class="mono ${short ? "dn" : ""}">${need ? fmt.sol(Number(need) / LAMPORTS) + " SOL" + (short ? ` · short ${fmt.sol(Number(need - b) / LAMPORTS)}` : "") : "-"}</td><td class="mono">${n || "-"}</td><td class="sub">${this.acc.get(w.address) === false ? "new to pump.fun" : ""}</td></tr>`; }).join("")}</tbody></table>`
-      : `<div class="empty">No wallets loaded. Create or load some in the <a href="#/wallets">Wallet Lab</a>, or set up the trading wallet on the <a href="#/trade">Trade</a> page.</div>`;
+      : `<div class="empty">No wallets loaded. Create or load some in <a href="#/wallets">My wallets</a>, or set up the trading wallet on the <a href="#/trade">Trade</a> page.</div>`;
     $("lnWalSub").textContent = ws.length ? `${this.sel.size} of ${ws.length} selected${this.balAt ? " · balances as of " + fmt.time(this.balAt / 1000) : " · press Refresh balances"}` : "";
     this.renderSplit();
   },
@@ -5584,7 +5589,6 @@ const launch = {
   renderSet() {
     xui.fields("lnGrid", [{k:"buy", label:"Default first buy", u:"SOL"}, {k:"maxBuy", label:"Max first buy per coin", u:"SOL"}, {k:"prio", label:"Priority fee per launch", u:"SOL"}, {k:"stagger", label:"Wait between launches", u:"s"}, {k:"fundEach", label:"Funding amount per wallet", u:"SOL"},
       {k:"mayhem", label:"Mayhem mode by default", type:"bool"}, {k:"vanity", label:"Addresses ending in “pump”", type:"bool"}], this.o, () => { this.save(); this.dry.clear(); this.renderDrafts(); this.renderWallets(); this.renderPlan(); });
-    $("lnJwt").value = this.jwt;
   },
   render() {   // the coin cards are only rebuilt when the list itself changes, never while you're typing in one
     if (route.page !== "launch") return; if (!this.drafts.length && !this.log.length) this.drafts.push(this.blank());
@@ -5608,7 +5612,7 @@ $("lnDrafts").addEventListener("click", e => { const b = e.target.closest("butto
   else if (d.img) { launch.imgFor = d.img; return $("lnFile").click(); } else return;
   launch.save(); launch.render(); });
 $("lnFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; const d = launch.drafts.find(x => x.id === launch.imgFor); if (!f || !d) return;
-  if (f.size > 15e6) return launch.say("That image is over 15 MB. Pick a smaller one.", "amb");
+  if (f.size > 4194304) return launch.say("That image is over 4 MB. Pick a smaller one.", "amb");
   launch.images.set(d.id, {file:f, name:f.name, url:URL.createObjectURL(f)}); if (d.uploaded) { d.uri = ""; d.uploaded = false; } launch.dry.delete(d.id); launch.save(); launch.render(); };
 $("lnWallets").addEventListener("change", e => { const t = e.target; if (t.id === "lnAll") { launch.sel = t.checked ? new Set(launch.wallets().map(w => w.address)) : new Set(); } else if (t.dataset.sel) { t.checked ? launch.sel.add(t.dataset.sel) : launch.sel.delete(t.dataset.sel); } else return; launch.dry.clear(); launch.renderWallets(); launch.renderPlan(); });
 $("p-launch").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
@@ -5622,8 +5626,6 @@ $("lnSplitSrc").onchange = e => { launch.splitSrc = e.target.value; };
 $("lnUpload").onclick = () => launch.uploadAll();
 $("lnDry").onclick = () => launch.dryAll();
 $("lnGo").onclick = () => launch.launchAll();
-$("lnJwt").oninput = e => { launch.jwt = e.target.value.trim(); lsSet("pw.pinata", launch.jwt); };
-$("lnJwtTest").onclick = () => launch.testKey();
 $("lnLogClear").onclick = () => { if (!launch.log.length || confirm("Clear the list of launched coins? The coins themselves aren't affected.")) { launch.log = []; launch.saveLog(); launch.render(); } };
 XPAGES.push("launch"); XTITLES.launch = "Launch";
 XRENDER.launch = () => { launch.renderSet(); launch.render(); if (!launch.balAt || Date.now() - launch.balAt > 30000) launch.refreshBalances(); };
@@ -5671,13 +5673,13 @@ const adrop = {
  *   400 ms and only while #/airdrop is open; the tap is unset when not scanning.
  * ========================================================================== */
 Object.assign(DEFAULTS, {
-  airdrop_pool_url: {v:"https://cain-wallet-pool.onrender.com", label:"Wallet pool server URL", hint:"always-on collector; Airdrop Scan pulls its wallets first (clear to turn off)", str:true},
+  airdrop_pool_url: {v:"https://cain-wallet-pool.onrender.com", label:"Wallet pool server URL", hint:"finds Solana wallets for the Airdrop page on request, up to 1,500 per fetch (clear to turn off)", str:true},
 });
 if (!("airdrop_pool_url" in CFG)) CFG.airdrop_pool_url = DEFAULTS.airdrop_pool_url.v;
 const AD_HF_TRADES_MIN = 30, AD_HF_COINS_MIN = 15;   // "fast bot": more trades, or more distinct coins, than this inside one minute
 const AD_MAX = 20000, AD_ROWS = 300, AD_Q = 8192, AD_TICK_MS = 300, AD_RENDER_MS = 400, AD_RECHECK_MS = 2000, AD_SEED_STEP = 400;
 const AD_SWAP_API = "https://swap-api.pump.fun";
-const AD_BF_COINS = 12, AD_BF_SIGS = 40, AD_BF_TX = 300, AD_NET_CONC = 4, AD_NET_MS = 10000, AD_POOL_MS = 6000, AD_KEEP = 5000;
+const AD_BF_COINS = 12, AD_BF_SIGS = 40, AD_BF_TX = 300, AD_NET_CONC = 4, AD_NET_MS = 10000, AD_POOL_MS = 10000, AD_POOL_MAX = 1500, AD_POOL_RUN_MS = 75000, AD_KEEP = 5000;
 const AD_BF_QMAX = 30, AD_HEALTH_MS = 60000;   // Busy coins read per Scan at most; pool /health at most once a minute
 const AD_SPLIT = "amount looks split by a comma: use a dot for decimals and no thousands separators";
 const AD_NOT_WALLET = new Set([SYS, PUMP, PUMP_AMM, WSOL, TOKEN_PROGRAM_ID, TOKEN_2022, ATA_PROGRAM, COMPUTE_BUDGET, MAYHEM_PROGRAM, PUMP_FEE_CONFIG, AMM_FEE_CONFIG, AMM_GLOBAL_CONFIG,
@@ -5917,12 +5919,13 @@ const adScan = {
   },
   poolUrl() { const p = String(CFG.airdrop_pool_url || "").trim().replace(/\/+$/, ""); return /^https?:\/\/[a-z0-9.-]+(:\d+)?(\/[^\s"'<>]*)?$/i.test(p) ? p : ""; },
   poolFilter() { return {standard:"standard", light:"light", off:"none"}[this.o.filter] || "standard"; },
-  async poolGet(S, lim) {   // one GET /wallets (AD_POOL_MS timeout, abortable by S): {j, W}; throws (with .status on HTTP errors)
+  async poolGet(S, lim, skip = []) {   // one POST /wallets, leaving out the addresses in skip (AD_POOL_MS timeout, abortable by S): {j, W}; throws (with .status on HTTP errors)
     const base = this.poolUrl(); if (!base) throw new Error("no pool server URL");
     if (S.aborted) throw new Error("stopped");
     const ctl = new AbortController(), off = () => ctl.abort(), tm = setTimeout(off, AD_POOL_MS); S.addEventListener("abort", off);
     try {
-      const r = await fetch(`${base}/wallets?limit=${lim}&sinceSec=${Math.round(Math.max(1, +this.o.since || 60) * 60)}&filter=${this.poolFilter()}&sort=recent`, {signal:ctl.signal, headers:{Accept:"application/json"}});
+      const r = await fetch(base + "/wallets", {method:"POST", signal:ctl.signal, headers:{Accept:"application/json", "Content-Type":"application/json"},
+        body:JSON.stringify({limit:lim, sinceSec:Math.round(Math.max(1, +this.o.since || 60) * 60), filter:this.poolFilter(), sort:"recent", exclude:skip})});
       if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), {status:r.status});
       const j = await r.json();
       return {j, W:Array.isArray(j?.wallets) ? j.wallets.slice(0, lim) : []};
@@ -5936,9 +5939,9 @@ const adScan = {
   poolInfo(w) { return {trades:isNum(w.trades) ? w.trades : 0, sol:isNum(w.sol) ? w.sol : 0, ts:isNum(w.first) ? w.first : undefined, last:isNum(w.last) ? w.last : undefined, coins:isNum(w.coins) ? w.coins : undefined}; },
   async poolSrc(g, S) {
     if (!this.poolUrl()) return;
-    const lim = Math.min(AD_MAX, Math.max(this.target() * 2, 1000));
+    const lim = Math.min(AD_POOL_MAX, Math.max(this.target() * 2, 1000));
     let P; this.net.pool = "asking…";
-    try { P = await this.poolGet(S, lim); }
+    try { P = await this.poolGet(S, lim, [...adrop.recips.keys()]); }
     catch (e) { if (this.gen === g) this.net.pool = this.poolDown(e) ? "not reachable (it may be waking up; try again in a minute)" : "error " + this.errText(e); return; }
     const {j, W} = P; let got = 0;
     for (let i = 0; i < W.length && this.gen === g && this.room(); i++) {
@@ -5947,38 +5950,42 @@ const adScan = {
       const fl = this.poolFlag(w); if (fl) { this.exclude(a, fl); continue; }
       if (this.consider(a, "pool", this.poolInfo(w))) got++;
     }
-    if (this.gen === g) this.net.pool = `${got} added of ${W.length} sent${isNum(j?.total) ? ` (${j.total.toLocaleString()} in the pool)` : ""}`;
+    if (this.gen === g) this.net.pool = `${got} added of ${W.length} sent${isNum(j?.total) ? ` (${j.total.toLocaleString()} new ones in the pool)` : ""}`;
   },
-  /* "Check server fetches": one GET /wallets from the pool server. No stream, no tap, no Scan state; works on Demo and replay (pool wallets are real) */
-  async poolCheck() {
+  /* "Use server instead": up to AD_POOL_MAX new wallets from the pool server. The server answers within seconds with what it has while it reads
+   * the chain for about a minute, so this keeps asking (leaving out wallets already received) until it has enough or the server is done.
+   * No stream, no tap, no Scan state; works on Demo and replay (pool wallets are real) */
+  async poolFetch() {
     if (this.on || this.chkOn || !this.poolUrl()) return;
     this.readInputs();
-    const T = this.target(), since = Math.max(1, +this.o.since || 60);
-    if (adrop.size() >= T) { this.chkMsg = `The list already has ${adrop.size().toLocaleString()} wallets. Raise "Stop at" to add more.`; this.dirty = true; return this.renderPool(); }
-    const g = ++this.chkGen, ctl = this.chkCtl = new AbortController(), alive = () => g === this.chkGen;
+    const T = this.target(), want = Math.min(AD_POOL_MAX, T - adrop.size()), N = n => n.toLocaleString();
+    if (want <= 0) { this.chkMsg = `The list already has ${N(adrop.size())} wallets. Raise "Stop at" to add more.`; this.dirty = true; return this.renderPool(); }
+    const g = ++this.chkGen, ctl = this.chkCtl = new AbortController(), alive = () => g === this.chkGen, end = Date.now() + AD_POOL_RUN_MS, seen = new Set();
     this.chkOn = true; this.chkMsg = "Asking the server…"; this.dirty = true; this.renderPool();
-    let added = 0, dup = 0, filt = 0, full = false;
+    let added = 0, filt = 0, left = 0, err = null;
     try {
-      const {j, W} = await this.poolGet(ctl.signal, T); if (!alive()) return;
-      for (let i = 0; i < W.length; i++) {
-        if (i && i % 300 === 0) { await sleep(0); if (!alive()) return; }
-        const w = W[i], a = typeof w?.address === "string" ? w.address : ""; if (!a) continue;
-        const r0 = adrop.recips.get(a); if (r0) { dup++; if (!r0.src.has("pool")) { r0.src.add("pool"); adrop.changed(); } continue; }
-        if (this.poolFlag(w) || this.check(a)) { filt++; continue; }
-        if (adrop.size() >= T) { full = true; break; }
-        const info = this.poolInfo(w);
-        if (!adrop.add(a, {src:"pool", trades:info.trades, sol:info.sol, ts:info.ts, flags:["auto"]})) { filt++; continue; }
-        const r = adrop.recips.get(a); if (isNum(info.last) && info.last > r.last) r.last = info.last; if (isNum(info.coins)) r.ncoins = Math.max(r.ncoins || 0, info.coins);
-        added++;
+      for (;;) {
+        const {j, W} = await this.poolGet(ctl.signal, want - added, [...new Set([...adrop.recips.keys(), ...seen])]); if (!alive()) return;
+        for (let i = 0; i < W.length && added < want && adrop.size() < T; i++) {
+          if (i && i % 300 === 0) { await sleep(0); if (!alive()) return; }
+          const w = W[i], a = typeof w?.address === "string" ? w.address : ""; if (!a || seen.has(a)) continue; seen.add(a);
+          if (adrop.recips.has(a)) continue;
+          if (this.poolFlag(w) || this.check(a)) { filt++; continue; }
+          const info = this.poolInfo(w);
+          if (!adrop.add(a, {src:"pool", trades:info.trades, sol:info.sol, ts:info.ts, flags:["auto"]})) { filt++; continue; }
+          const r = adrop.recips.get(a); if (isNum(info.last) && info.last > r.last) r.last = info.last; if (isNum(info.coins)) r.ncoins = Math.max(r.ncoins || 0, info.coins);
+          added++;
+        }
+        left = isNum(j?.total) ? Math.max(0, j.total - W.length) : 0;
+        if (added >= want || adrop.size() >= T || Date.now() > end || !(j?.fetching || (left && W.length))) break;
+        this.chkMsg = `The server is finding wallets: ${N(added)} of ${N(want)} so far…`; this.dirty = true; this.renderPool();
+        await sleep(500); if (!alive()) return;
       }
-      const total = isNum(j?.total) ? j.total : W.length;
-      this.chkMsg = `Server: ${total.toLocaleString()} wallet${total === 1 ? "" : "s"} in the last ${since.toLocaleString()} min. Added ${added.toLocaleString()} (${dup.toLocaleString()} already listed, ${filt.toLocaleString()} filtered).${full ? ` The list reached ${T.toLocaleString()} (Stop at).` : ""}`;
-    } catch (e) {
-      if (!alive()) return;
-      this.chkMsg = this.poolDown(e) ? "Server not reachable (it may be waking up: try again in a minute)" : "Server error: " + this.errText(e);
-    } finally {
-      if (alive()) { this.chkOn = false; this.chkCtl = null; this.dirty = true; this.renderPool(); }
-    }
+    } catch (e) { if (!alive()) return; err = e; }
+    const why = err ? (this.poolDown(err) ? "Server not reachable (it may be waking up: try again in a minute)." : `Server error: ${this.errText(err)}.`) : "";
+    this.chkMsg = !added && err ? why : !added ? `No new wallets from the server right now${filt ? ` (${N(filt)} filtered out)` : ""}. It looks for fresh ones at most once every 10 minutes.`
+      : `Added ${N(added)} wallet${added === 1 ? "" : "s"} from the server${filt ? ` (${N(filt)} filtered out)` : ""}.` + (why ? " Then it stopped: " + why : adrop.size() >= T ? ` The list reached ${N(T)} (Stop at).` : left ? " More are ready: press again for the next batch." : "");
+    this.chkOn = false; this.chkCtl = null; this.dirty = true; this.renderPool(); this.health(true);
   },
   chkStop(msg) { if (!this.chkOn) return; this.chkGen++; this.chkOn = false; try { this.chkCtl?.abort(); } catch {} this.chkCtl = null; this.chkMsg = msg || ""; },
   async health(force) {   // status chip: one GET /health, at most once per AD_HEALTH_MS, AD_POOL_MS timeout
@@ -5987,15 +5994,16 @@ const adScan = {
     try {
       const r = await fetch(base + "/health", {signal:ctl.signal, headers:{Accept:"application/json"}});
       const j = r.ok ? await r.json() : null;
-      if (j && j.ok !== false) { ok = true; txt = "Server online" + (isNum(j.wallets) ? ` · ${j.wallets.toLocaleString()} wallets` : "") + (isNum(j.eventsPerSec) ? ` · ${Math.round(j.eventsPerSec).toLocaleString()} trades/s` : ""); }
+      if (j && j.ok !== false) { ok = true; txt = "Server online" + (j.connected ? " · fetching" : "") + (j.wallets > 0 ? ` · ${j.wallets.toLocaleString()} wallets` : ""); }
     } catch {} finally { clearTimeout(tm); }
     if (this.poolUrl() !== base) return;
     this.hTxt = txt; this.hOk = ok; this.renderPool();
   },
   renderPool() {
     const url = this.poolUrl(), b = $("adPoolChk"), chip = $("adPoolChip"), note = $("adPoolNote");
-    b.disabled = !url || this.on || this.chkOn; b.textContent = this.chkOn ? "Checking…" : "Check server fetches";
-    b.title = !url ? "Set the Wallet pool server URL first" : this.on ? "Stop the scan first" : "Ask the pool server for its wallets once (no live stream needed)";
+    $("adPoolInfo").style.display = url ? "" : "none";
+    b.disabled = !url || this.on; b.textContent = this.chkOn ? "Stop server fetch" : "Use server instead";
+    b.title = !url ? "Set the Wallet pool server URL first" : this.on ? "Stop the scan first" : this.chkOn ? "Stop and keep the wallets added so far" : "Let the server find wallets instead of this browser (Solana only, up to 1,500 per fetch)";
     chip.style.display = url && this.hTxt ? "" : "none"; chip.textContent = this.hTxt; chip.classList.toggle("off", this.hOk === false);
     note.style.display = this.chkMsg ? "" : "none"; note.textContent = this.chkMsg;
   },
@@ -6019,7 +6027,7 @@ const adScan = {
         : "A recording is replaying (Tools page). Stop the replay first, then press Scan again.";
       return this.render(true);
     }
-    this.chkStop("Check stopped: Scan started.");
+    this.chkStop("Server fetch stopped: Scan started.");
     const g = ++this.gen; this.on = true; this.ctrl = new AbortController(); this.t0 = Date.now(); this.tEnd = 0; this.size0 = adrop.size();
     this.added = this.removed = this.pending = this.qn = this.qDrop = 0; this.n = {}; this.why = {}; this.net = {}; this.excl.clear(); this.act.clear(); this.bfQ = []; this.rs = []; this.mineAt = 0; this.bAt = 0;
     if (!live) this.warn = xrec.replaying || conn.src === "replay"
@@ -6287,7 +6295,7 @@ const adScan = {
     $("adFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; this.o.filter = b.dataset.f; this.save(); this.mineAt = 0; this.syncInputs(); };
     for (const id of ["adTarget", "adSince", "adSrcLive", "adSrcBf", "adSrcApi", "adSrcPool"]) $(id).onchange = () => { this.readInputs(); this.dirty = true; };
     $("adPoolUrl").oninput = e => { CFG.airdrop_pool_url = e.target.value.trim(); saveCfg(); syncSettingsInputs(); $("adSrcPoolRow").style.display = this.poolUrl() ? "" : "none"; this.hAt = 0; this.hTxt = ""; this.renderPool(); };
-    $("adPoolChk").onclick = () => this.poolCheck();
+    $("adPoolChk").onclick = () => { if (!this.chkOn) return this.poolFetch(); this.chkStop("Stopped. Wallets added so far are in the list."); this.dirty = true; this.renderPool(); };
     $("adLsQ").oninput = () => this.renderList();
     $("adLsSort").onchange = () => this.renderList();
     $("adList").addEventListener("click", e => {
@@ -6507,7 +6515,7 @@ const adSend = {
     if (!a || a.owner !== T.program) return {raw:0n, ata, exists:false, lamports:a ? BigInt(a.lamports || 0) : 0n, foreign:!!a && a.owner !== SYS};
     const d = b64bytes(a.data[0]); return {raw:txb.tokAmount(a), ata, exists:true, frozen:d[108] === 2, len:d.length};
   },
-  /* ---------- wallets: trading wallet + Wallet Lab keys that are loaded in this tab */
+  /* ---------- wallets: trading wallet + Saved wallet keys that are loaded in this tab */
   wallets() {
     const out = [], seen = new Set();
     if (tw.address) { out.push({address:tw.address, trading:true, locked:!tw.unlocked}); seen.add(tw.address); }
@@ -6539,7 +6547,7 @@ const adSend = {
   },
   saveKey() {
     const a = this.sender(), w = [...wlab.list, ...wlab.hits].find(x => x.address === a && x.bytes);
-    if (!w) return this.say(a && a === tw.address ? "This is the trading wallet: back up its key on the Trade page (Show private key)." : "Pick a Wallet Lab wallet first.", "amb");
+    if (!w) return this.say(a && a === tw.address ? "This is the trading wallet: back up its key on the Trade page (Show private key)." : "Pick a saved wallet first.", "amb");
     wlab.download(`airdrop-wallet-${a.slice(0, 6)}-${wlab.stamp()}.json`, wlab.json([w]), "application/json");
     this.unsaved.delete(a); this.render();
   },
@@ -6988,9 +6996,9 @@ const adSend = {
     if (s && adrop.mine instanceof Set) adrop.mine.add(s);   // the scanner never adds the user's own sending wallet
     $("adsCopy").disabled = !s || this.unsaved.has(s); $("adsSaveKey").disabled = !mine; $("adsRefresh").disabled = !ws.length || !!this.busy; $("adsNew").disabled = !!this.busy;
     const kw = $("adsKeyWarn");
-    if (missing) { kw.style.display = ""; kw.innerHTML = `Load the key file for <b class="mono">${esc(fmt.short(missing))}</b> (Wallet Lab) or pick another wallet. <button class="btn xs" data-ads="loadkey">Load key file…</button>`; }
+    if (missing) { kw.style.display = ""; kw.innerHTML = `Load the key file for <b class="mono">${esc(fmt.short(missing))}</b> (My wallets) or pick another wallet. <button class="btn xs" data-ads="loadkey">Load key file…</button>`; }
     else if (s && this.unsaved.has(s)) { kw.style.display = ""; kw.innerHTML = `<b>This wallet's key only lives in this tab.</b> Download the key file first: its address appears after that. If the tab closes or reloads without the file, everything sent to the wallet is lost. <button class="btn xs" data-ads="savekey">Download key file</button>`; }
-    else if (mine) { kw.style.display = ""; kw.innerHTML = "Wallet Lab keys aren't saved by the page. Keep the key file: after a reload, load it again (Load key file) to resume or to reach this wallet's funds."; }
+    else if (mine) { kw.style.display = ""; kw.innerHTML = "Saved wallet keys aren't saved by the page. Keep the key file: after a reload, load it again (Load key file) to resume or to reach this wallet's funds."; }
     else kw.style.display = "none";
   },
   renderToken() {
@@ -7214,22 +7222,24 @@ XRENDER.airdrop = () => { try { adPoolWake.run(); } catch {} try { adScan.render
  * ROUTER + WIRING
  * ========================================================================== */
 /* ============================================================================
- * QUANT SHELL: group tabs, page title (with serif accent), Discover/Track/Act
- * dock, search button and the Cain menu drawer. Pages and routes are unchanged.
+ * QUANT SHELL: the five hubs (bar on desktop, dock on phones), the tabs of the
+ * open hub, page title (with serif accent) and search button. Page routes are
+ * the same as before the hubs, so old links keep working.
  * ========================================================================== */
 /* Search lives behind the bar's search icon (prototype bar); ⌘K and / open it. */
 function qxFind() { document.body.classList.add("qx-srch"); setTimeout(() => $("globalInput").focus(), 0); }
-const QX_BAR = [["scanner", "Scanner"], ["token", "Token"], ["creator", "Creator"], ["grad", "Graduation"], ["pnl", "Wallet P&L"], ["stats", "Stats"], null,
-  ["boards", "Leaderboards"], ["alerts", "Alerts"], ["watch", "Watch"], ["intel", "Wallet intel"], ["callouts", "Callouts"], ["analyze", "Analyze"], ["analytics", "Analytics"],
-  ["tools", "Tools"], ["trade", "Trade"], ["launch", "Launch"], ["wallets", "Wallet Lab"], ["airdrop", "Airdrop"]];
-const QX_GROUPS = [
-  ["Discover", [["scanner", "Scanner"], ["callouts", "Callouts"], ["grad", "Graduation"], ["boards", "Leaderboards"], ["analytics", "Analytics"], ["stats", "Stats"]]],
-  ["Track", [["watch", "Watch"], ["alerts", "Alerts"], ["intel", "Wallet intel"], ["pnl", "Wallet P&L"], ["token", "Token"], ["creator", "Creator"], ["analyze", "Analyze"]]],
-  ["Act", [["trade", "Trade"], ["airdrop", "Airdrop"], ["launch", "Launch"], ["wallets", "Wallet Lab"], ["tools", "Tools"]]],
+/* [id, label, short label, icon path, [[page, tab label], …]]. Every page has exactly one home. */
+const QX_HUBS = [
+  ["discover", "Discover", "Discover", '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', [["scanner", "Live"], ["trending", "Trending"], ["grad", "Graduating"], ["callouts", "Callouts"], ["boards", "Leaderboards"]]],
+  ["token", "Token", "Token", '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a1.8 1.8 0 010 3.6H9.5h4a1.8 1.8 0 010 3.4H9"/>', [["token", "Overview"], ["analyze", "Deep check"], ["creator", "Creator"]]],
+  ["wallets", "Wallets", "Wallets", '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2M3 10h18"/>', [["pnl", "P&L"], ["intel", "Wallet intel"]]],
+  ["manage", "Token Management", "Manage", '<path d="M12 3l3 6 6 .8-4.4 4.2 1.1 6L12 17l-5.700 3 1.1-6L3 9.800 9 9z"/>', [["trade", "Trade"], ["launch", "Launch"], ["airdrop", "Airdrop"], ["wallets", "My wallets"]]],
+  ["desk", "My Desk", "Desk", '<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>', [["watch", "Watchlist"], ["alerts", "Alerts"], ["analytics", "Analytics"], ["stats", "Stats"], ["tools", "Tools"]]],
 ];
 const QX_META = {
   scanner:["Live", "scanner", "Every pump.fun trade on Solana, decoded as it lands. Coins that double inside your window are flagged, filtered and ranked."],
   callouts:["Callout", "spotter", "pump.fun callouts that pick up views fast after they are posted."],
+  trending:["What's", "trending", "The most active coins on each chain right now, and the newest ones."],
   grad:["Graduation", "watch", "Coins finishing their bonding curve, and how they move right after."],
   boards:["The", "leaderboards", "Who is moving, who graduated fastest and who fell short."],
   analytics:["Signal", "analytics", "What tends to happen after a signal, and when coins do best."],
@@ -7243,19 +7253,32 @@ const QX_META = {
   analyze:["Deep", "check", "One coin, checked end to end, explained in plain words."],
   trade:["Quick", "trade", "Buy and sell pump.fun coins from your own trading wallet."],
   airdrop:["Token", "airdrop", "Find active traders, then send a token to all of them in one go."],
-  launch:["Launch", "studio", "Fund wallets, set up coins and launch them together."],
-  wallets:["Wallet", "lab", "Create, store and mine wallets for launches and airdrops."],
+  launch:["Launch", "studio", "Pick a launchpad, fill in one form, launch."],
+  wallets:["My", "wallets", "Create, store and mine wallets for launches and airdrops."],
   tools:["Power", "tools", "Presets, exports, backtests and session replays."],
 };
 const qx = {
-  last: {},
-  group(p) { return QX_GROUPS.find(g => g[1].some(x => x[0] === p)) || QX_GROUPS[0]; },
+  last: {}, ctx: {coin:null, creator:null, wallet:null}, sent: {},   // the coin / creator / wallet being looked at follows you between tabs
+  hub(p) { return QX_HUBS.find(h => h[4].some(x => x[0] === p)) || QX_HUBS[0]; },
+  note(k, v) { if (isAddr(v)) this.ctx[k] = v; },
+  /* Where a tab leads, with what you were looking at. A coin is handed to Deep check and Trade once: removing it there sticks. */
+  href(p) {
+    const c = this.ctx, dev = (tok.mint === c.coin && tok.S?.curve?.creator) || c.creator;
+    if (p === "token" && location.hash.startsWith("#/token/")) return location.hash;
+    if (p === "token" && this.any) return "#/token/" + this.any;
+    if (p === "token" && c.coin) return "#/token/" + c.coin;
+    if ((p === "analyze" || p === "trade") && c.coin && this.sent[p] !== c.coin) return `#/${p}/${c.coin}`;
+    if (p === "creator" && dev) return "#/creator/" + dev;
+    if (p === "pnl" && c.wallet) return "#/pnl/" + c.wallet;
+    return "#/" + p;
+  },
+  open(p) { const h = this.href(p); if ((p === "analyze" || p === "trade") && h.split("/")[2]) this.sent[p] = h.split("/")[2]; location.hash = h; },
   render(p) {
-    const g = this.group(p); this.last[g[0]] = p;
-    /* Every Quant feature, always listed in the Quant bar (prototype order). */
-    $("qxTabs").innerHTML = QX_BAR.map(x => x ? `<a class="qx-pill${x[0] === p ? " active" : ""}" href="#/${x[0]}"${x[0] === p ? ' aria-current="page"' : ""}>${esc(x[1])}</a>` : `<span class="qx-sep"></span>`).join("");
-    { const t = $("qxTabs"), a = t.querySelector("a.active, a.on"); if (a && t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.offsetWidth) / 2; }
-    $("qxDock").querySelectorAll("[data-g]").forEach(b => { const on = b.dataset.g === g[0]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    const h = this.hub(p); this.last[h[0]] = p;
+    $("qxTabs").innerHTML = QX_HUBS.map(x => { const to = this.last[x[0]] || x[4][0][0]; return `<a class="qx-pill${x === h ? " active" : ""}" href="${esc(this.href(to))}" data-go="${to}"${x === h ? ' aria-current="true"' : ""}>${esc(x[1])}</a>`; }).join("");
+    $("qxSubs").innerHTML = h[4].map(x => `<a class="${x[0] === p ? "on" : ""}" href="${esc(this.href(x[0]))}" data-go="${x[0]}"${x[0] === p ? ' aria-current="page"' : ""}>${esc(x[1])}</a>`).join("");
+    { const t = $("qxSubs"), a = t.querySelector("a.on"); if (a && t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.offsetWidth) / 2; }
+    $("qxDock").firstElementChild.innerHTML = QX_HUBS.map(x => `<button type="button" data-go="${this.last[x[0]] || x[4][0][0]}" class="${x === h ? "on" : ""}"${x === h ? ' aria-current="true"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x[3]}</svg>${esc(x[2])}</button>`).join("");
     const m = QX_META[p];
     if (m) $("pageTitle").innerHTML = `${esc(m[0])} <em>${esc(m[1])}</em>`;
     $("qxSub").textContent = m ? m[2] : "";
@@ -7266,9 +7289,9 @@ const qx = {
     const sb = $("sidebar"); if (on && sb) sb.classList.remove("collapsed");
   },
 };
-$("qxDock").addEventListener("click", e => {
-  const b = e.target.closest("[data-g]"); if (!b) return;
-  const g = QX_GROUPS.find(x => x[0] === b.dataset.g); location.hash = "#/" + (qx.last[g[0]] || g[1][0][0]);
+document.addEventListener("click", e => {
+  const b = e.target.closest("#qxTabs [data-go], #qxSubs [data-go], #qxDock [data-go]"); if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault(); qx.open(b.dataset.go);
 });
 $("qxSearch").onclick = () => { document.body.classList.add("qx-srch"); try { $("mainScroll").scrollTop = 0; } catch {} setTimeout(() => $("globalInput").focus(), 0); };
 $("globalInput").addEventListener("blur", () => document.body.classList.remove("qx-srch"));
@@ -8423,18 +8446,23 @@ setInterval(() => { if (document.visibilityState === "visible") qxFit.stack(); }
 const route = {page:null};
 function go() {
   const [, page = "scanner", arg] = (location.hash || "#/scanner").split("/");
-  const p = ["scanner", "token", "creator", "stats", "pnl", "grad", ...XPAGES].includes(page) ? page : "scanner";
-  route.page = p;
-  $("pageTitle").textContent = {scanner:"Scanner", token:"Token", creator:"Creator", stats:"Stats", pnl:"Wallet P&L", grad:"Graduation", ...XTITLES}[p];
+  const any = page === "token" && /^([a-z]+):([1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40})$/.exec(arg || "");   // #/token/base:0x… = a coin outside pump.fun
+  const p = ["scanner", "token", "creator", "stats", "pnl", "grad", "trending", ...XPAGES].includes(page) ? page : "scanner";
+  route.page = p; route.any = any ? arg : null;
+  if (p === "token") { if (any) { qx.any = arg; if (any[1] !== "solana") qx.ctx.coin = null; else qx.note("coin", any[2]); } else if (isAddr(arg)) { qx.any = null; qx.note("coin", arg); } }
+  if (p === "creator") qx.note("creator", arg), qx.note("wallet", arg);
+  if (p === "pnl") qx.note("wallet", arg);
+  $("pageTitle").textContent = {scanner:"Live", trending:"Trending", token:"Token", creator:"Creator", stats:"Stats", pnl:"Wallet P&L", grad:"Graduation", ...XTITLES}[p];
   qx.render(p);
   try { $("mainScroll").scrollTop = 0; } catch {}
   document.querySelectorAll(".page").forEach(s => s.classList.toggle("active", s.id === "p-" + p));
   document.querySelectorAll("#sidebar a[data-p]").forEach(a => a.classList.toggle("active", a.dataset.p === p));
-  if (p !== "token") tok.close();
+  if (p !== "token" || any) tok.close();
   if (p !== "creator") crt.close();
   if (p !== "pnl") pnl.close();
   if (p === "pnl") { const w = isAddr(arg) ? arg : pnl.wallet; if (isAddr(w)) { if (!isAddr(arg)) { location.hash = "#/pnl/" + w; return; } pnl.open(w); } }
-  if (p === "token" && isAddr(arg)) tok.open(arg); else if (p === "token" && tok.mint) tok.open(tok.mint);
+  $("tokenBody").hidden = !!any;
+  if (p === "token" && !any) { if (isAddr(arg)) tok.open(arg); else if (tok.mint) tok.open(tok.mint); }
   if (p === "creator") { const w = isAddr(arg) ? arg : crt.wallet || lsGet("pw.mine"); if (isAddr(w)) { if (!isAddr(arg)) { location.hash = "#/creator/" + w; return; } crt.open(w); } }
   if (p === "scanner") { scan.renderFeed(); scan.renderInsane(); scan.renderNormal(); }
   if (p === "grad") { grad.renderSignals(); grad.render(); }
@@ -8444,7 +8472,7 @@ function go() {
   requestAnimationFrame(() => qxFit.run());
 }
 window.addEventListener("hashchange", go);
-$("tokenForm").onsubmit = e => { e.preventDefault(); const v = $("tokenInput").value.trim(); if (isAddr(v)) location.hash = "#/token/" + v; else $("tokenInput").focus(); };
+$("tokenForm").onsubmit = e => { e.preventDefault(); const v = $("tokenInput").value.trim(); if (isAddr(v)) location.hash = "#/token/" + v; else if (v && window.quantMarket) quantMarket.lookup(v); else $("tokenInput").focus(); };
 $("tokenOpenPf").onclick = () => { const v = $("tokenInput").value.trim(); if (!isAddr(v)) return $("tokenInput").focus(); window.open("https://pump.fun/coin/" + encodeURIComponent(v), "_blank", "noopener"); };
 $("creatorForm").onsubmit = e => { e.preventDefault(); const v = $("creatorInput").value.trim(); if (isAddr(v)) location.hash = "#/creator/" + v; else $("creatorInput").focus(); };
 $("pnlForm").onsubmit = e => { e.preventDefault(); const v = $("pnlInput").value.trim(); if (isAddr(v)) location.hash = "#/pnl/" + v; else $("pnlInput").focus(); };
@@ -8601,7 +8629,7 @@ $("stBoards").onclick = e => {
 };
 /* ---- shell: sidebar collapse, global search (⌘K) */
 $("globalSearch").onsubmit = e => {
-  e.preventDefault(); const v = $("globalInput").value.trim(); if (!isAddr(v)) { $("globalInput").focus(); return; }
+  e.preventDefault(); const v = $("globalInput").value.trim(); if (!isAddr(v)) { if (v && window.quantMarket) quantMarket.enter(v); else $("globalInput").focus(); return; }
   // on the Creator page a non-"…pump" address is treated as a wallet; everywhere else as a token
   const wallet = !v.endsWith("pump") && (route.page === "creator" || route.page === "pnl");
   location.hash = (wallet ? (route.page === "pnl" ? "#/pnl/" : "#/creator/") : "#/token/") + v; $("globalInput").value = ""; $("globalInput").blur();
@@ -8617,6 +8645,8 @@ let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTime
 go();
 </script>
 <script src="/js/elysium-scan.js"></script>
+<script src="/js/quant-market.js"></script>
+<script src="/js/quant-launch.js"></script>
 <script src="/js/visit-beacon.js" defer></script>
 </body>
 </html>

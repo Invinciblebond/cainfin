@@ -26,9 +26,8 @@ const PUBLIC = [
   { url: '/Swap.html',                   priority: '0.9', changefreq: 'weekly'  },
   { url: '/Lending.html',                priority: '0.9', changefreq: 'weekly'  },
   { url: '/Portfolio.html',              priority: '0.7', changefreq: 'weekly'  },
-  { url: '/Tokenomics.html',             priority: '0.9', changefreq: 'weekly'  },
+  { url: '/CainToken.html',              priority: '0.9', changefreq: 'weekly'  },
   { url: '/YieldLeaderboard.html',       priority: '0.8', changefreq: 'daily'   },
-  { url: '/MarketInfo.html',             priority: '0.8', changefreq: 'daily'   },
   { url: '/WalletSearch.html',           priority: '0.7', changefreq: 'weekly'  },
   { url: '/PumpFunQuant.html',           priority: '0.8', changefreq: 'daily'   },
   { url: '/sp500lp.html',                priority: '0.8', changefreq: 'weekly'  },
@@ -45,6 +44,8 @@ const PUBLIC = [
 
 /* Deliberately kept out of the index, with the reason recorded. */
 const EXCLUDED = {
+  'Tokenomics.html':                     'moved: now a tab of CainToken.html',
+  'MarketInfo.html':                     'moved: now a tab of YieldLeaderboard.html',
   'vault.html':                          'redirects to / without a ?pool= param - a bare hit is a soft 404',
   'MainVaultPage.html':                  'not linked from anywhere; unclear if still live',
   'TESTUI.html':                         'test page',

@@ -47,6 +47,29 @@
     border-radius: 10px; padding: 7px 12px; font-size: 12px; color: #fff;
     outline: none; font-family: 'Geist', sans-serif;
   }
+  .price-tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; }
+  .tile-top { display: flex; align-items: center; gap: 9px; }
+  .tile-logo { width: 22px; height: 22px; border-radius: 50%; }
+  .fng-dial { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg,#ff4d4d,#e8b931,#00ffa3); margin-top: 12px; }
+  .fng-dial i { position: absolute; top: -3px; width: 3px; height: 12px; background: #fff; border-radius: 2px; transform: translateX(-50%); }
+  .chart-box { position: relative; height: 260px; }
+  .wallet-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-decoration: none;
+    border-radius: 12px; transition: background .12s; color: inherit;
+  }
+  .wallet-row:hover { background: rgba(255,255,255,0.04); }
+  .wallet-badge {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(201,184,122,0.14); color: #c9b87a; font-size: 12px; font-weight: 700;
+  }
+  .range-btns { display: flex; gap: 4px; }
+  .range-btn {
+    padding: 5px 11px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.08); background: transparent; color: #666;
+    font-family: 'Geist', sans-serif; transition: all .14s;
+  }
+  .range-btn.active { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.16); }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/cain-theme.css">
@@ -66,6 +89,9 @@
   <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
   <div><div id="cain-wallet-root"></div></div>
 
+  <nav class="pill-group page-tabs" aria-label="Sections"><a class="pill active" href="#yields" data-tab="yields" data-title="Cain - Solana Yield Leaderboard">Yield leaderboard</a><a class="pill" href="#market" data-tab="market" data-title="Cain - Market Info">Market info</a></nav>
+
+  <div class="page-panel" data-panel="yields">
   <div class="page-head">
     <div>
       <h1 class="page-title">Solana yield <em>leaderboard</em></h1>
@@ -109,11 +135,53 @@
     </table></div>
     <div class="row-between wrap" style="margin-top:14px;gap:12px;align-items:flex-start"><p class="note" style="max-width:760px">APY figures are reported by DefiLlama and refresh roughly hourly; Cain pool APR comes from Byreal pool fees over the trailing window. Yield is not guaranteed and past performance does not predict future returns. See the <a class="link" href="/Riskdisclosurestatement">risk disclosure</a>.</p><span class="note" id="row-count"></span></div>
   </section>
+  </div>
+
+  <div class="page-panel" data-panel="market" hidden>
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Market <em>info</em></h1>
+      <p class="page-sub">Prices, Solana TVL, stablecoin float and the largest Polymarket wallets, all read live in your browser.</p>
+    </div>
+    <div class="row"><span class="muted small" id="updated-at">-</span><button class="pill" id="market-refresh">↻ Refresh</button></div>
+  </div>
+
+  <section class="card kpi-grid dz-auto" id="price-grid" aria-label="Prices"><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div><div class="kpi-cell"><span class="dz-skel" style="width:40%"></span><span class="dz-skel" style="width:70%;height:26px"></span><span class="dz-skel" style="width:50%"></span></div></section>
+
+  <section class="card">
+    <div class="row-between wrap" style="margin-bottom:18px">
+      <div class="card-title-row"><span class="live-dot"></span><span>Solana TVL trend</span></div>
+      <div class="pill-group"><button class="pill range-btn" data-days="90">90D</button><button class="pill range-btn active" data-days="365">1Y</button><button class="pill range-btn" data-days="99999">All</button></div>
+    </div>
+    <div class="row wrap" style="gap:40px;margin-bottom:20px">
+      <div><div class="big-metric" style="margin-bottom:2px" id="tvl-now">-</div><div class="stat-label">Current TVL <span id="tvl-chg"></span></div></div>
+      <div><div class="big-metric" style="margin-bottom:2px" id="tvl-peak">-</div><div class="stat-label">Peak in range · <span id="tvl-peak-date">-</span></div></div>
+    </div>
+    <div id="tvl-chart" style="min-height:226px"></div>
+  </section>
+
+  <div class="grid-2" style="align-items:start">
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Stablecoin float on Solana</span></div></div>
+      <div class="row" style="gap:40px;margin-bottom:16px"><div><div class="stat-val" id="stable-total">-</div><div class="stat-label">Total float <span id="stable-chg"></span></div></div><div><div class="stat-val" id="stable-count">-</div><div class="stat-label">Assets</div></div></div>
+      <div class="dz-share" id="stable-share" aria-hidden="true"></div>
+      <table class="tbl compact"><thead><tr><th>Asset</th><th class="num">Circulating</th><th class="num">24h</th></tr></thead>
+        <tbody id="stable-body"><tr><td colspan="3" class="state"><span class="spinner"></span>Loading…</td></tr></tbody></table>
+    </section>
+    <section class="card">
+      <div class="card-header"><div class="card-title-row"><span>Largest Polymarket wallets</span></div><span class="muted small">by open position value</span></div>
+      <div id="wallet-list"><div class="state"><span class="spinner"></span>Loading wallets…</div></div>
+      <p class="note" style="margin-top:12px">Open any wallet in <a class="link" href="/WalletSearch">Wallet Search</a> for its full trade history.</p>
+    </section>
+  </div>
+  <p class="note">Sources: CoinGecko (prices), DefiLlama (TVL, stablecoins), alternative.me (Fear &amp; Greed). Figures are informational only and are not investment advice.</p>
+  </div>
 </div>
 </main>
 </div>
 
 <script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
+<script src="/js/page-tabs.js"></script>
 <script src="/js/cain-data.js"></script>
 <script>
 (function () {
@@ -302,7 +370,7 @@
 
   /* ⌘K / Ctrl+K focuses search, matching the shortcut index.html advertises. */
   document.addEventListener('keydown', function (e) {
-    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+    if (input.offsetParent && (e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
       e.preventDefault();
       input.focus(); input.select();
     }
@@ -326,7 +394,187 @@
     CainData.clearCache(); load();
   });
 
-  load();
+  PageTabs.first('yields', load);
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var tvlSeries = [], rangeDays = 365;
+
+  function usd(n, dp) {
+    if (n == null || isNaN(n)) return ' - ';
+    var a = Math.abs(n);
+    if (a >= 1e12) return '$' + (n / 1e12).toFixed(dp == null ? 2 : dp) + 'T';
+    if (a >= 1e9)  return '$' + (n / 1e9).toFixed(dp == null ? 2 : dp) + 'B';
+    if (a >= 1e6)  return '$' + (n / 1e6).toFixed(dp == null ? 2 : dp) + 'M';
+    if (a >= 1e3)  return '$' + (n / 1e3).toFixed(1) + 'K';
+    return '$' + n.toFixed(2);
+  }
+  function price(n) {
+    if (n == null || isNaN(n)) return ' - ';
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n < 10 ? 4 : 2, maximumFractionDigits: n < 10 ? 4 : 2 });
+  }
+  function signed(n) { return (n == null || isNaN(n)) ? ' - ' : (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+
+  /* ── Price tiles ──────────────────────────────────────────────────────── */
+  function renderPrices(coins, fng, gold) {
+    var host = document.getElementById('price-grid');
+    var html = '';
+
+    function cell(label, value, sub, cls, extra) {
+      html += '<div class="kpi-cell"><span class="kpi-label">' + label + '</span><span class="kpi-value">' + value + '</span><span class="kpi-sub ' + (cls || '') + '">' + sub + '</span>' + (extra || '') + '</div>';
+    }
+    (coins || []).forEach(function (c) {
+      var ch = c.price_change_percentage_24h;
+      cell((c.image ? '<img class="dz-klogo" src="' + esc(c.image) + '" alt="" onerror="this.remove()">' : '') + esc((c.symbol || '').toUpperCase()),
+        price(c.current_price), signed(ch) + ' · 24h', ch >= 0 ? 'up' : 'down');
+    });
+
+    /* Tokenised gold stands in for spot XAU - real metal feeds are all gated. */
+    if (gold) {
+      var gch = parseFloat(gold.priceChangePercent);
+      cell('Gold (PAXG) <span class="tag tag-neutral">Proxy</span>', price(parseFloat(gold.lastPrice)), signed(gch) + ' · 24h', gch >= 0 ? 'up' : 'down');
+    }
+
+    if (fng) {
+      var v = Number(fng.value) || 0;
+      cell('Fear &amp; Greed', v + '<span class="dim"> / 100</span>', esc(fng.value_classification || ''), v >= 55 ? 'up' : v <= 45 ? 'down' : '');
+    }
+
+    host.innerHTML = html || '<div class="empty" style="grid-column:1/-1">Price data unavailable.</div>';
+    host.style.setProperty('--n', host.children.length);
+    if (window.DZ) DZ.figures(host);
+  }
+
+  /* ── TVL chart ────────────────────────────────────────────────────────── */
+  function renderTvl() {
+    if (!tvlSeries.length) return;
+    var pts = rangeDays >= 99999 ? tvlSeries : tvlSeries.slice(-rangeDays);
+
+    var last  = pts[pts.length - 1];
+    var first = pts[0];
+    var chg   = first && first.tvl ? ((last.tvl - first.tvl) / first.tvl) * 100 : null;
+    var peak  = pts.reduce(function (m, p) { return p.tvl > m.tvl ? p : m; }, pts[0]);
+
+    document.getElementById('tvl-now').textContent  = usd(last.tvl);
+    var chgEl = document.getElementById('tvl-chg');
+    chgEl.textContent = signed(chg) + ' over range';
+    chgEl.className = (chg >= 0 ? 'up' : 'down');
+    document.getElementById('tvl-peak').textContent = usd(peak.tvl);
+    document.getElementById('tvl-peak-date').textContent = new Date(peak.date * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+    var day = function (t) { return new Date(t).toLocaleDateString('en-US', rangeDays <= 90 ? { month: 'short', day: 'numeric' } : { month: 'short', year: 'numeric' }); };
+    DZ.area(document.getElementById('tvl-chart'), pts.map(function (p) { return { t: p.date * 1000, v: p.tvl }; }),
+      { h: 200, x: 6, xfmt: day, fmt: usd, tip: function (t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } });
+  }
+
+  /* ── Stablecoin float ─────────────────────────────────────────────────── */
+  function renderStables(payload) {
+    var body = document.getElementById('stable-body');
+    var assets = (payload && payload.peggedAssets) || [];
+    var rows = [];
+    var total = 0, prevTotal = 0;
+
+    assets.forEach(function (a) {
+      var cc = (a.chainCirculating || {}).Solana;
+      if (!cc) return;
+      var cur  = (cc.current && cc.current.peggedUSD) || 0;
+      var prev = (cc.circulatingPrevDay && cc.circulatingPrevDay.peggedUSD) || 0;
+      if (cur <= 0) return;
+      total += cur; prevTotal += prev;
+      rows.push({ symbol: a.symbol, cur: cur, prev: prev });
+    });
+
+    rows.sort(function (a, b) { return b.cur - a.cur; });
+
+    var chg = prevTotal ? ((total - prevTotal) / prevTotal) * 100 : null;
+    document.getElementById('stable-total').textContent = usd(total);
+    var ce = document.getElementById('stable-chg');
+    ce.textContent = signed(chg) + ' · 24h';
+    ce.className = (chg >= 0 ? 'up' : 'down');
+    document.getElementById('stable-count').textContent = rows.length;
+
+    if (!rows.length) { body.innerHTML = '<tr><td colspan="3" class="state">No stablecoin data.</td></tr>'; return; }
+
+    var SH = ['#3779ed', '#3fd68c', '#eda23c', '#8167d9', '#42a5d4', '#e87c82', '#c7f284', '#e6e6e6'];
+    function shade(k) { return SH[k] || '#333'; }
+    document.getElementById('stable-share').innerHTML = rows.slice(0, 8).map(function (r, k) { return '<i style="width:' + (r.cur / total * 100).toFixed(2) + '%;background:' + shade(k) + '"></i>'; }).join('');
+    body.innerHTML = rows.slice(0, 8).map(function (r, k) {
+      var d = r.prev ? ((r.cur - r.prev) / r.prev) * 100 : null;
+      return '<tr>' +
+        '<td><div class="contract-cell"><i class="dz-dot" style="background:' + shade(k) + '"></i><span class="primary">' + esc(r.symbol) + '</span></div></td>' +
+        '<td class="num mono">' + usd(r.cur) + '</td>' +
+        '<td class="num ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? ' - ' : signed(d)) + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  /* ── Polymarket wallets ───────────────────────────────────────────────── */
+  /* Unnamed wallets come back as a long 0x… string: shorten it. */
+  function walletName(u) { var n = String(u.displayName || u.address || ''); return /^0x[0-9a-f]{20,}/i.test(n) ? n.slice(0, 6) + '…' + n.slice(-4) : n; }
+  function renderWallets(users) {
+    var host = document.getElementById('wallet-list');
+    if (!users || !users.length) { host.innerHTML = '<div class="state">Wallet data unavailable.</div>'; return; }
+
+    host.innerHTML = users.map(function (u, i) {
+      return '<a class="dz-wrow" href="/WalletSearch?address=' + encodeURIComponent(u.address) + '">' +
+        '<span class="asset-badge">' + (i + 1) + '</span><span class="primary dz-trunc grow">' + esc(walletName(u)) + '</span>' +
+        '<span class="mono">' + usd(u.positionValue) + '</span><span class="muted">›</span></a>';
+    }).join('');
+  }
+
+  /* ── Load - every feed fires in parallel, each cached by CainData ─────── */
+  function load() {
+    document.getElementById('updated-at').textContent = 'Loading…';
+
+    var jobs = [
+      CainData.prices(['solana', 'bitcoin', 'ethereum', 'jupiter-exchange-solana']).catch(function () { return null; }),
+      CainData.fearGreed().catch(function () { return null; }),
+      CainData.goldProxy().catch(function () { return null; }),
+      CainData.chainTvl('Solana').catch(function () { return null; }),
+      CainData.stablecoins().catch(function () { return null; }),
+      CainData.topWallets().catch(function () { return null; })
+    ];
+
+    Promise.all(jobs).then(function (r) {
+      var coins = r[0], fngRaw = r[1], gold = r[2], tvl = r[3], stables = r[4], wallets = r[5];
+
+      renderPrices(coins, fngRaw && fngRaw.data && fngRaw.data[0], gold);
+
+      if (tvl && tvl.length) { tvlSeries = tvl; renderTvl(); }
+      else {
+        document.getElementById('tvl-now').textContent = ' - ';
+        document.getElementById('tvl-chg').textContent = 'TVL data unavailable';
+      }
+
+      if (stables) renderStables(stables);
+      else document.getElementById('stable-body').innerHTML = '<tr><td colspan="3" class="state state-error">Stablecoin data unavailable.</td></tr>';
+
+      renderWallets(wallets);
+
+      document.getElementById('updated-at').textContent =
+        'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    });
+  }
+
+  /* ── Wiring ───────────────────────────────────────────────────────────── */
+  document.querySelectorAll('.range-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.range-btn').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      rangeDays = Number(b.dataset.days);
+      renderTvl();   /* redraw from the series already in memory - no refetch */
+    });
+  });
+  document.getElementById('market-refresh').addEventListener('click', function () {
+    CainData.clearCache(); load();
+  });
+
+  PageTabs.first('market', load);
 })();
 </script>
 <script src="/js/visit-beacon.js" defer></script>

@@ -1,0 +1,22 @@
+# Never published with the website. The site deploys this whole folder, hidden
+# files included, so anything private must be listed here.
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.git
+.gitignore
+.assetsignore
+.claude
+.vscode
+.wrangler
+.DS_Store
+node_modules
+server
+wrangler.jsonc
+wrangler.toml
+wrangler.bitquery.jsonc
+worker.js
+bitqueryproxyworker.js
+js/src
+build-sitemap.js

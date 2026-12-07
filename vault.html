@@ -19,7 +19,6 @@
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
   <!-- ── Buffer polyfill + Solana web3.js (for Byreal LP deposits) ── -->
   <script>
@@ -764,6 +763,7 @@
   <!-- ══════════════ SIDEBAR ══════════════ -->
   <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
+<script src="/js/pool-info.js"></script>
   <!-- ══ END SIDEBAR ══ -->
 
   <!-- ══════════════ MAIN ══════════════ -->
@@ -783,28 +783,21 @@
       </div>
     </div>
     <div class="pill-group" id="page-tabs">
-      <button class="pill active" data-tab="overview">Overview</button><button class="pill" data-tab="performance">Performance</button><button class="pill" data-tab="assets">Assets</button><button class="pill" data-tab="details">Details</button><button class="pill" data-tab="docs">Documents</button>
+      <button class="pill active" data-tab="overview">Overview</button><button class="pill" data-tab="performance">Returns</button><button class="pill" data-tab="trades">Trades</button><button class="pill" data-tab="assets">Holdings</button><button class="pill" data-tab="details">Details</button>
     </div>
   </div>
 
-  <section class="card kpi-grid" aria-label="Vault figures" id="perf-live-stats">
-    <div class="kpi-cell"><span class="kpi-label">Vault APY</span><span class="kpi-value" id="overview-apy">-</span><span class="kpi-sub">Trailing 30d</span></div>
-    <div class="kpi-cell"><span class="kpi-label">TVL</span><span class="kpi-value" id="overview-tvl">-</span><span class="kpi-sub">Total value locked</span></div>
-    <div class="kpi-cell"><span class="kpi-label">24h fees</span><span class="kpi-value" id="stat-fee24h">-</span><span class="kpi-sub">Pool earnings</span></div>
-    <div class="kpi-cell"><span class="kpi-label">7d fees</span><span class="kpi-value" id="stat-fee7d">-</span><span class="kpi-sub">Rolling 7 days</span></div>
-    <div class="kpi-cell"><span class="kpi-label">Fee APR</span><span class="kpi-value" id="stat-apr">-</span><span class="kpi-sub">Annualised (live)</span></div>
-    <div class="kpi-cell"><span class="kpi-label">Network</span><span class="dz-netcell"><img src="/assets/chains/solana.png" alt="">Solana</span><span class="kpi-sub">SPL · CLMM</span></div>
-  </section>
+  <section class="card kpi-grid" aria-label="Pool figures" id="pi-kpis"></section>
 
   <div class="split">
     <div>
       <!-- OVERVIEW -->
       <div id="panel-overview" class="panel active">
-          <div hidden><span id="sol-vol"></span><span id="sol-price-display"></span><span id="sol-status"></span><div id="perf-chart"></div><div id="perf-loading"></div><span id="fee-accrual"></span></div>
+          <div class="pi-mount" id="pi-overview"></div>
           <section class="card">
             <h2 class="card-title" style="margin-bottom:10px">About</h2>
-            <p class="card-desc">The <span data-pair>This</span> LP vault accepts USDC deposits on Solana and zaps 100% of capital into the Bitget-backed byreal CLMM <span data-a>Token</span>-<span data-b>USDC</span> pool at a user-selected LP width.</p>
-            <p class="card-desc">Returns come from trading fees earned on the <span data-a>Token</span>-<span data-b>USDC</span> pair and are reflected directly in the <span data-pair>This</span> LP token price rather than distributed as yield - providing passive, compounding exposure to concentrated liquidity returns entirely on-chain. Upon redemption, USDC is returned with no fees.</p>
+            <p class="card-desc">The <span data-pair>This</span> LP vault accepts <span data-b>USDC</span> deposits on Solana and zaps 100% of capital into the Bitget-backed byreal CLMM <span data-a>Token</span>-<span data-b>USDC</span> pool at a user-selected LP width.</p>
+            <p class="card-desc">Returns come from trading fees earned on the <span data-a>Token</span>-<span data-b>USDC</span> pair and are reflected directly in the <span data-pair>This</span> LP token price rather than distributed as yield - providing passive, compounding exposure to concentrated liquidity returns entirely on-chain. Upon redemption, <span data-b>USDC</span> is returned with no fees.</p>
             <p class="card-desc">The vault is designed for users who want LP yield without manually managing tick ranges, rebalancing, or fee collection.</p>
             <div class="divider"></div>
             <h2 class="card-title" style="margin-bottom:10px">Strategy</h2>
@@ -825,7 +818,7 @@
           </section>
           <section class="card faq">
             <h2 class="card-title" style="margin-bottom:12px">Risk FAQ</h2>
-            <details open><summary>Is the APY real?</summary><p>Yes - this is how concentrated liquidity pools work. The APR is derived from actual trading fees collected by the <span data-a>Token</span>-<span data-b>USDC</span> pool on byreal CLMM, annualised from the last 30 days of fee data. Fees vary with market volatility and trading volume; past performance does not guarantee future returns.</p></details>
+            <details open><summary>Is the APR real?</summary><p>Yes - this is how concentrated liquidity pools work. The APR is derived from actual trading fees collected by the <span data-a>Token</span>-<span data-b>USDC</span> pool on byreal CLMM, annualised from the last 24 hours, with a 7-day average beside it. Fees vary with market volatility and trading volume; past performance does not guarantee future returns.</p></details>
             <details><summary>What fees does Cain charge?</summary><p>The $0.20 flat fee per deposit and withdrawal is the only fee Cain takes.</p></details>
             <details><summary>What happens if my LP range goes out of bounds?</summary><p>If the <span data-a>Token</span> price moves outside your selected LP width, your position stops earning fees until the price returns to range. You will receive an email notification when your position goes out of range. Auto-adjustment will soon be available as a toggle - for now, you can manually rebalance or wait for price to re-enter your range.</p></details>
           </section>
@@ -833,17 +826,11 @@
 
       <!-- PERFORMANCE -->
       <div id="panel-performance" class="panel">
-          <section class="card kpi-grid c5" aria-label="Returns at the current APR">
-            <div class="kpi-cell"><span class="kpi-label">7 day</span><span class="kpi-value" id="ret-7d">-</span></div>
-            <div class="kpi-cell"><span class="kpi-label">30 day</span><span class="kpi-value" id="ret-30d">-</span></div>
-            <div class="kpi-cell"><span class="kpi-label">90 day</span><span class="kpi-value" id="ret-90d">-</span></div>
-            <div class="kpi-cell"><span class="kpi-label">Since inception</span><span class="kpi-value" id="ret-inception">-</span></div>
-            <div class="kpi-cell"><span class="kpi-label">Annualized</span><span class="kpi-value" id="ret-apy">-</span></div>
-          </section>
+          <div class="pi-mount" id="pi-returns"></div>
           <section class="card">
             <button type="button" id="simulate-toggle" class="dz-simhead"><span>Fee yield simulator</span><span class="mono muted small" id="simulate-apr-badge">APR: -</span><svg id="simulate-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><polyline points="6 9 12 15 18 9"/></svg></button>
             <div id="simulate-panel">
-              <div class="pill-group" style="margin-bottom:18px"><button class="pill sim-amt-btn active" data-amt="100">$100</button><button class="pill sim-amt-btn" data-amt="500">$500</button><button class="pill sim-amt-btn" data-amt="1000">$1,000</button><button class="pill sim-amt-btn" data-amt="5000">$5,000</button><button class="pill sim-amt-btn" data-amt="custom">Custom</button><input id="sim-custom-input" class="input" type="number" min="1" placeholder="Enter amount" style="display:none;width:140px;height:32px"></div>
+              <div class="pill-group" style="margin-bottom:10px" aria-label="Fee rate to use"><button class="pill sim-basis active" data-basis="apr7d">7d average</button><button class="pill sim-basis" data-basis="apr24h">Last 24h</button></div><div class="pill-group" style="margin-bottom:18px"><button class="pill sim-amt-btn active" data-amt="100">$100</button><button class="pill sim-amt-btn" data-amt="500">$500</button><button class="pill sim-amt-btn" data-amt="1000">$1,000</button><button class="pill sim-amt-btn" data-amt="5000">$5,000</button><button class="pill sim-amt-btn" data-amt="custom">Custom</button><input id="sim-custom-input" class="input" type="number" min="1" placeholder="Enter amount" style="display:none;width:140px;height:32px"></div>
               <div class="kpi-grid c4 dz-flush">
                 <div class="kpi-cell"><span class="kpi-label">Daily income</span><span class="kpi-value" id="sim-daily">-</span></div>
                 <div class="kpi-cell"><span class="kpi-label">Monthly income</span><span class="kpi-value" id="sim-monthly">-</span></div>
@@ -855,23 +842,14 @@
               <p class="note" style="margin-top:12px" id="sim-footnote">-</p>
             </div>
           </section>
-          <section class="card">
-            <div class="card-header"><div class="card-title-row"><span>Monthly fee yield</span></div></div>
-            <div style="height:190px;position:relative"><canvas id="yield-chart"></canvas></div>
-          </section>
       </div>
 
-      <!-- ASSETS -->
+      <!-- TRADES -->
+      <div id="panel-trades" class="panel"><div class="pi-mount" id="pi-trades"></div></div>
+
+      <!-- HOLDINGS -->
       <div id="panel-assets" class="panel">
-          <section class="card">
-            <h2 class="card-title" style="margin-bottom:16px">Pool composition</h2>
-            <div class="dz-splitbar" style="height:10px;border-radius:5px;margin-bottom:14px"><i style="width:50%"></i><i style="width:50%"></i></div>
-            <table class="tbl"><tbody>
-              <tr><td><div class="contract-cell"><span data-badge="" data-cls="lg"></span><div><div class="primary"><span data-a>Token</span></div><div class="cell-sub">SPL · Byreal CLMM</div></div></div></td><td class="num mono">~50%</td><td class="num muted">Pool side A</td></tr>
-              <tr><td><div class="contract-cell"><span data-badge="" data-side="b" data-cls="lg"></span><div><div class="primary"><span data-b>USDC</span></div><div class="cell-sub">SPL · Byreal CLMM</div></div></div></td><td class="num mono">~50%</td><td class="num muted">Pool side B</td></tr>
-            </tbody></table>
-            <p class="note" style="margin-top:12px">Actual ratio drifts with <span data-a>Token</span> price within your selected LP range. Outside the range the position becomes 100% of one side until price returns.</p>
-          </section>
+          <div class="pi-mount" id="pi-assets"></div>
           <section class="card">
             <h2 class="card-title" style="margin-bottom:12px">Routing</h2>
             <table class="tbl"><tbody>
@@ -884,9 +862,10 @@
 
       <!-- DETAILS -->
       <div id="panel-details" class="panel">
+          <div class="pi-mount" id="pi-details"></div>
           <section class="card">
             <h2 class="card-title" style="margin-bottom:12px">Vault parameters</h2>
-            <div class="kv"><span>Payout schedule</span><b>Immediate · streaming (paid as fees accrue)</b></div><div class="kv"><span>Yield type</span><b>LP fees, auto-compounded</b></div><div class="kv"><span>Performance fee</span><b>None</b></div><div class="kv"><span>Flat tx fee</span><b>$0.20 deposit &amp; withdraw</b></div><div class="kv"><span>Avg. redeem time</span><b>Instant</b></div><div class="kv"><span>Min. deposit</span><b>$1 USDC</b></div><div class="kv"><span>Pool TVL</span><b><span id="stat-tvl">-</span></b></div><div class="kv"><span>Security reviews</span><b>Fully audited</b></div><div class="kv"><span>Architecture</span><b>Solana · Byreal CLMM</b></div>
+            <div class="kv"><span>Payout schedule</span><b>Immediate · streaming (paid as fees accrue)</b></div><div class="kv"><span>Yield type</span><b>LP fees, auto-compounded</b></div><div class="kv"><span>Performance fee</span><b>None</b></div><div class="kv"><span>Flat tx fee</span><b>$0.20 deposit &amp; withdraw</b></div><div class="kv"><span>Avg. redeem time</span><b>Instant</b></div><div class="kv"><span>Min. deposit</span><b>$1 <span data-b>USDC</span></b></div><div class="kv"><span>Security reviews</span><b>Fully audited</b></div><div class="kv"><span>Architecture</span><b>Solana · Byreal CLMM</b></div>
           </section>
           <section class="card">
             <h2 class="card-title" style="margin-bottom:12px">Smart contracts</h2>
@@ -903,10 +882,6 @@
               <tr><td><div class="contract-cell"><span class="asset-badge lg" style="background:#c7f284">Ju</span><div><div class="primary">Jupiter</div><div class="cell-sub">Swap aggregator</div></div></div></td><td class="num"></td></tr>
             </tbody></table>
           </section>
-      </div>
-
-      <!-- DOCUMENTS -->
-      <div id="panel-docs" class="panel">
           <section class="card">
             <h2 class="card-title" style="margin-bottom:12px">Documents</h2>
             <table class="tbl"><tbody>
@@ -937,7 +912,7 @@
         <div class="row" style="gap:6px;margin-top:8px"><input class="input spread-custom-input grow" id="spread-custom-input" type="number" min="0.01" max="100" step="0.01" placeholder="Custom %" aria-label="Custom range in percent"><button class="pill sm" id="spread-custom-apply" style="height:34px">Apply</button></div>
         <p class="note" style="margin-top:10px" id="pool-range-display">Pool price: - · Range: -</p>
         <div style="margin-top:10px">
-          <div class="kv"><span>Est. APY</span><b class="up" id="deposit-apy">-</b></div>
+          <div class="kv"><span>Fee APR (24h)</span><b class="up" id="deposit-apy">-</b></div>
           <div class="dz-dup" hidden><span>Vault TVL</span><b class="mono" id="deposit-tvl">-</b></div>
           <div class="kv"><span>You receive</span><b class="mono"><span id="receive-acain-val">-</span></b></div>
           <div class="kv"><span>Position value</span><b class="mono" id="receive-usd-val">$0.00</b></div>
@@ -994,8 +969,9 @@ const _poolParam = (new URLSearchParams(location.search)).get('pool');
 if (!_poolParam) { location.replace('/'); throw new Error('No pool param - redirecting'); }
 const BYREAL_POOL = _poolParam;
 let   BASE_SYM   = 'Token';   // pool side A, shown in the price and split labels
+let   QUOTE_SYM  = 'USDC';    // pool side B, the token you deposit (USD1 in the SOL/USD1 pool)
 const BYREAL_API  = 'https://cainfin.onrender.com';
-const depositBase = 'MintB';   // SPYx/USDC pool - USDC deposits only
+const depositBase = 'MintB';   // deposits are in side B, QUOTE_SYM
 
 // base64 <-> bytes helpers (for (de)serializing unsigned transactions)
 function b64ToBytes(b64) {
@@ -1033,9 +1009,9 @@ document.querySelectorAll('#page-tabs button').forEach(btn => {
     const panel = document.getElementById('panel-' + btn.dataset.tab);
     if (panel) {
       panel.classList.add('active');
+      if (btn.dataset.tab === 'trades') PoolInfo.trades();
       if (btn.dataset.tab === 'performance') {
-        initPerfCharts();
-        setTimeout(() => { redrawPerfChart(); }, 50);
+        if (_simOpen) drawIncomeSimulator();
       }
     }
   });
@@ -1155,8 +1131,8 @@ function updateRangeDisplay() {
   if (!el) return;
   if (poolPriceUsdcPerSol == null) { el.textContent = 'Pool price: - · Range: -'; return; }
   const f = spreadFraction();
-  const lo = poolPriceUsdcPerSol * (1 - f), hi = poolPriceUsdcPerSol * (1 + f);
-  el.textContent = `Pool price: ${poolPriceUsdcPerSol.toFixed(2)} USDC/${BASE_SYM} · Range (${currentSpreadLabel()}): ${lo.toFixed(2)} – ${hi.toFixed(2)}`;
+  const lo = poolPriceUsdcPerSol * (1 - f), hi = poolPriceUsdcPerSol * (1 + f), fmt = n => n >= 1 ? n.toFixed(2) : n.toPrecision(4);
+  el.textContent = `Pool price: ${fmt(poolPriceUsdcPerSol)} ${QUOTE_SYM}/${BASE_SYM} · Range (${currentSpreadLabel()}): ${fmt(lo)} – ${fmt(hi)}`;
 }
 
 function updateSplitDisplay() {
@@ -1166,13 +1142,13 @@ function updateSplitDisplay() {
   const usdEl   = document.getElementById('deposit-usd-val');
   const s = computeSplit();
   if (!s) {
-    if (recvA)   { recvA.textContent = `0.0000 ${BASE_SYM} + 0.00 USDC`; }
+    if (recvA)   { recvA.textContent = `0.0000 ${BASE_SYM} + 0.00 ${QUOTE_SYM}`; }
     if (recvUsd) recvUsd.textContent = '$0.00';
     if (splitEl) splitEl.textContent = ' - ';
     if (usdEl)   usdEl.textContent = '$0.00';
     return;
   }
-  const label = `${s.solAmt.toFixed(4)} ${BASE_SYM} + ${s.usdcAmt.toFixed(2)} USDC`;
+  const label = `${s.solAmt.toFixed(4)} ${BASE_SYM} + ${s.usdcAmt.toFixed(2)} ${QUOTE_SYM}`;
   if (recvA)   { recvA.textContent = label; }
   if (recvUsd) recvUsd.textContent = '$' + s.totalUsd.toFixed(2);
   if (splitEl) splitEl.textContent = label;
@@ -1379,7 +1355,7 @@ function updateDeposit() {
 // ─── DEPOSIT ACTION (Byreal LP via Render backend) ──────────
 async function realDeposit() {
   const btn = document.getElementById('deposit-btn');
-  const tokenSym = 'USDC'; // SPYx/USDC pool - USDC only
+  const tokenSym = QUOTE_SYM;
   const amt = parseFloat(document.getElementById('deposit-amount').value);
   if (!amt || amt <= 0) { showToast('Enter an amount to deposit', 'red'); return; }
 
@@ -1530,160 +1506,44 @@ function showToast(msg, type = '') {
 // PERFORMANCE DASHBOARD
 // ══════════════════════════════════════════════════════════
 
-const POOL_ID    = BYREAL_POOL;   // single source of truth - change BYREAL_POOL near the top
-const WORKER_URL = 'https://infofetchworker.doffecul.workers.dev';
-const SOL_WORKER = 'https://sp50033.aboodgoudagad.workers.dev/';
-
+// ─── Pool figures: /js/pool-info.js draws them from the site's backend ───
 let _poolData = null;
-let _solData  = null;
+const fmtUSD = PoolInfo.usd;
 
-function fmtUSD(n) {
-  if (n == null) return ' - ';
-  n = Number(n);
-  if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
-  if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
-  return '$' + n.toFixed(2);
-}
-
-async function fetchPoolData() {
-  try {
-    const res = await fetch(`${WORKER_URL}/pool?id=${POOL_ID}`);
-    const json = await res.json();
-    if (json && json.pool && json.pool.ok) {
-      _poolData = json.pool;
-      applyPoolToUI();
-    }
-  } catch(e) {
-    console.warn('[Perf] Pool fetch failed:', e);
-  }
-}
-
-function applyPoolToUI() {
-  const p = _poolData;
-  if (!p) return;
-
-  if (p.tokenASymbol && p.tokenBSymbol) {   // this pool's own names and logos throughout the page
-    BASE_SYM = p.tokenASymbol;
-    document.querySelectorAll('[data-a]').forEach(e => { e.textContent = p.tokenASymbol; });
-    document.querySelectorAll('[data-b]').forEach(e => { e.textContent = p.tokenBSymbol; });
-    document.querySelectorAll('[data-pair]').forEach(e => { e.textContent = p.tokenASymbol + '/' + p.tokenBSymbol; });
-    dzBadges(p.tokenASymbol, p.tokenBSymbol); updateDeposit();
-  }
-  const pairBadge = document.getElementById('pool-pair-badge');
-  if (pairBadge && p.tokenASymbol && p.tokenBSymbol) {
-    pairBadge.textContent = p.tokenASymbol + ' / ' + p.tokenBSymbol;
-  }
-  if (p.tokenASymbol && p.tokenBSymbol) {
-    const pair = p.tokenASymbol + '/' + p.tokenBSymbol;
-    const titleEl = document.getElementById('pool-title');
-    if (titleEl) titleEl.textContent = pair + ' LP';
+function applyPoolToUI(p) {
+  _poolData = p;
+  if (p.a.symbol && p.b.symbol) {   // this pool's own names and logos throughout the page
+    const a = p.a.symbol, b = p.b.symbol, pair = a + '/' + b;
+    BASE_SYM = a; QUOTE_SYM = b;
+    document.querySelectorAll('[data-a]').forEach(e => { e.textContent = a; });
+    document.querySelectorAll('[data-b]').forEach(e => { e.textContent = b; });
+    document.querySelectorAll('[data-pair]').forEach(e => { e.textContent = pair; });
+    dzBadges(a, b); updateDeposit(); updateRangeDisplay();
+    document.getElementById('deposit-token-icon').innerHTML = DZ.badge(b);
+    document.getElementById('deposit-token-badge-label').textContent = b;
+    const btn = document.getElementById('deposit-btn');
+    if (!btn.disabled) btn.textContent = 'Deposit ' + b;
+    document.getElementById('pool-pair-badge').textContent = a + ' / ' + b;
+    document.getElementById('pool-title').textContent = pair + ' LP';
     document.title = pair + ' LP | Cain by Cain.Finance';
-    document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]')
-      .forEach(m => m.setAttribute('content', pair + ' LP - Cain'));
-    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
-      .forEach(m => m.setAttribute('content', p.tokenASymbol + ' ' + p.tokenBSymbol + ' Cain Liquidity Pool on Solana'));
+    document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(m => m.setAttribute('content', pair + ' LP - Cain'));
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(m => m.setAttribute('content', a + ' ' + b + ' Cain Liquidity Pool on Solana'));
   }
-
-  document.getElementById('stat-fee24h').textContent = fmtUSD(p.fee24h);
-  document.getElementById('stat-fee7d').textContent  = fmtUSD(p.fee7d);
-  document.getElementById('stat-tvl').textContent    = fmtUSD(p.tvl);
-  document.getElementById('stat-apr').textContent    = p.apr ? p.apr + '%' : ' - ';
-
-  const aprDisplay = p.apr ? p.apr + '%' : ' - ';
-  const aprEl = [
-    document.getElementById('overview-apy'),
-    document.getElementById('deposit-apy'),
-    document.getElementById('ret-apy'),
-  ];
-  aprEl.forEach(el => { if (el) { el.textContent = aprDisplay; el.style.color = p.apr ? '#3fd68c' : ''; } });
-
-  // Historical returns derived from live APR (daily compounding)
-  const aprNum = p.apr ? Number(p.apr) / 100 : null;
-  const ret = (days) => {
-    if (aprNum == null) return ' - ';
-    const v = (Math.pow(1 + aprNum / 365, days) - 1) * 100;
-    return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
-  };
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  set('ret-7d',  ret(7));
-  set('ret-30d', ret(30));
-  set('ret-90d', ret(90));
-  if (aprNum != null) {
-    const apy = (Math.pow(1 + aprNum / 365, 365) - 1) * 100;
-    set('ret-apy', '+' + apy.toFixed(2) + '%');
-    const apyEl = document.getElementById('ret-apy');
-    if (apyEl) apyEl.style.color = '#3fd68c';
-  }
-
-  const tvlDisplay = fmtUSD(p.tvl);
-  [document.getElementById('overview-tvl'), document.getElementById('deposit-tvl')]
-    .forEach(el => { if (el) el.textContent = tvlDisplay; });
-
-  const badge = document.getElementById('simulate-apr-badge');
-  if (badge && p.apr) badge.textContent = `APR: ${p.apr}%`;
-
-  // Redraw chart now that APR is available, so the fee line appears
-  redrawPerfChart();
-
+  set('deposit-apy', PoolInfo.pct(p.apr24h));
+  set('deposit-tvl', fmtUSD(p.tvl));
   if (_simOpen) drawIncomeSimulator();
-}
-
-async function fetchSOL() {
-  // Per-pool price worker fetch disabled on dynamic vault page (test mode).
-  const statusEl = document.getElementById('sol-status');
-  if (statusEl) statusEl.textContent = '';
-  redrawPerfChart();
-  if (_simOpen) drawIncomeSimulator();
-  return;
-  // eslint-disable-next-line no-unreachable
-  try {
-    const res  = await fetch(SOL_WORKER);
-    const json = await res.json();
-    if (json && Array.isArray(json.prices) && json.prices.length) {
-      _solData = json.prices;
-
-      const last  = _solData[_solData.length - 1];
-      const first = _solData[0];
-      const priceEl  = document.getElementById('sol-price-display');
-      const volEl    = document.getElementById('sol-vol');
-      if (priceEl) priceEl.textContent = '$' + Number(last.close).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      if (volEl && json.volatility_7d_annualised != null) {
-        volEl.textContent = `7d volatility (annualised): ${Number(json.volatility_7d_annualised).toFixed(1)}%`;
-      }
-      document.getElementById('sol-status').textContent = 'SPX live';
-    } else {
-      document.getElementById('sol-status').textContent = 'SPX unavailable';
-    }
-  } catch(e) {
-    document.getElementById('sol-status').textContent = 'SPX unavailable';
-    console.warn('[Perf] SPX fetch failed:', e);
-  }
-  redrawPerfChart();
-  if (_simOpen) drawIncomeSimulator();
-}
-
-// ─── Price chart + fee accrual line (drawn by DZ.area in /js/sidebar.js) ───
-function dzPrices() { return (_solData || []).slice(-14).map(p => ({ t: +new Date(p.date), v: Number(p.close) })).filter(p => p.t && isFinite(p.v)); }
-function dzDay(t) { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
-function redrawPerfChart() {
-  const el = document.getElementById('perf-chart'), loading = document.getElementById('perf-loading');
-  if (!el) return;
-  const pts = dzPrices();
-  if (pts.length < 2) { if (loading) loading.style.display = 'flex'; return; }
-  if (loading) loading.style.display = 'none';
-  // Fee accrual: cumulative fee index over the same window, from the live APR.
-  let fee = null;
-  if (_poolData && _poolData.apr) {
-    const dailyR = Number(_poolData.apr) / 100 / 365;
-    fee = pts.map((_, i) => Math.pow(1 + dailyR, i));
-    document.getElementById('fee-accrual').textContent = '+' + ((fee[fee.length - 1] - 1) * 100).toFixed(2) + '%';
-  }
-  DZ.area(el, pts, { h: 190, x: 6, xfmt: dzDay, fmt: v => '$' + v.toLocaleString('en-US', { maximumFractionDigits: v < 1000 ? 2 : 0 }), compare: fee, band: [0.62, 0.92] });
 }
 
 // ─── INCOME SIMULATOR ──────────────────────────────────────
 let _simAmt  = 100;
 let _simOpen = true;
+let _simBasis = 'apr7d';   // a week of fees is steadier than a day
+document.querySelectorAll('.sim-basis').forEach(btn => btn.addEventListener('click', () => {
+  _simBasis = btn.dataset.basis;
+  document.querySelectorAll('.sim-basis').forEach(b => b.classList.toggle('active', b === btn));
+  drawIncomeSimulator();
+}));
 
 document.getElementById('simulate-toggle').addEventListener('click', () => {
   _simOpen = !_simOpen;
@@ -1716,15 +1576,15 @@ document.getElementById('sim-custom-input').addEventListener('input', function()
 });
 
 function drawIncomeSimulator() {
-  const p = _poolData;
-  if (!p || !p.apr) return;
+  const p = _poolData, rate = p && (p[_simBasis] ?? p.apr24h);
+  if (rate == null) return;
 
-  const apr      = Number(p.apr) / 100;
+  const apr      = rate / 100;
   const deposit  = _simAmt;
   const dailyR   = apr / 365;
   const days     = 365;
 
-  document.getElementById('simulate-apr-badge').textContent = `APR: ${p.apr}%`;
+  document.getElementById('simulate-apr-badge').textContent = `APR: ${PoolInfo.pct(rate)}`;
 
   const balances = [];
   let bal = deposit;
@@ -1742,60 +1602,11 @@ function drawIncomeSimulator() {
   document.getElementById('sim-annual').textContent  = fmtUSD(annualIncome);
   document.getElementById('sim-endbal').textContent  = fmtUSD(balances[days]);
   document.getElementById('sim-footnote').textContent =
-    `Based on ${p.apr}% APR (Byreal live) · $${deposit.toLocaleString()} deposit · daily compounding · fee income only, excludes token price movement`;
+    `If the pool kept paying its ${_simBasis === 'apr7d' ? '7-day average' : 'last 24 hours'} rate (${PoolInfo.pct(rate)} APR) for a year, compounded daily, on a $${deposit.toLocaleString()} deposit that stays in range. Fees only: price moves and impermanent loss aren't included.`;
 
-  const now = Date.now(), px = dzPrices().map(p => p.v);
+  const now = Date.now();
   DZ.area(document.getElementById('sim-chart'), balances.map((v, i) => ({ t: now + i * 864e5, v })),
-    { h: 170, x: 5, xfmt: (t, last) => last ? '1 yr' : t - now < 864e5 ? 'Today' : Math.round((t - now) / 864e5 / 30.4) + ' mo', fmt: fmtUSD, compare: px.length > 1 ? px : null, band: [0.08, 0.92] });
-}
-
-// ─── PERFORMANCE TAB CHARTS (monthly bar) ──────────────────
-let perfChartsInit = false;
-function initPerfCharts() {
-  if (perfChartsInit) return;
-  perfChartsInit = true;
-  const yCtx = document.getElementById('yield-chart');
-  if (!yCtx) return;
-  const months = ['Jan','Feb','Mar','Apr','May'];
-  const yields = [0.95, 1.12, 1.08, 1.21, 1.34];
-  new Chart(yCtx, {
-    type: 'bar',
-    data: {
-      labels: months,
-      datasets: [{
-        data: yields,
-        backgroundColor: '#3779ed',
-        borderWidth: 0,
-        maxBarThickness: 64,
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#1a1a1a',
-          borderColor: 'rgba(255,255,255,0.1)',
-          borderWidth: 1,
-          titleColor: '#71717a',
-          bodyColor: '#e5e5e5',
-          callbacks: { label: c => '+' + c.parsed.y.toFixed(2) + '% monthly' }
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { color: '#52525b', font: { size: 10, family: 'Geist' } }
-        },
-        y: {
-          grid: { color: 'rgba(255,255,255,0.04)' },
-          ticks: { color: '#52525b', font: { size: 10, family: 'Geist' }, callback: v => '+' + v + '%' }
-        }
-      }
-    }
-  });
+    { h: 170, x: 5, xfmt: (t, last) => last ? '1 yr' : t - now < 864e5 ? 'Today' : Math.round((t - now) / 864e5 / 30.4) + ' mo', fmt: fmtUSD });
 }
 
 // Token logos in the page markup
@@ -1813,15 +1624,11 @@ document.getElementById('pool-addr-copy').dataset.addr = BYREAL_POOL;
 
 // ─── Boot ─────────────────────────────────────────────────
 window.addEventListener('resize', () => {
-  redrawPerfChart();
   if (_simOpen) drawIncomeSimulator();
 });
 
-fetchPoolData();
-fetchSOL();
+PoolInfo.start(BYREAL_POOL, applyPoolToUI);
 loadByrealData();   // Byreal pool price (+ balance/positions once a wallet is connected)
-
-setInterval(() => { fetchPoolData(); fetchSOL(); }, 30 * 60 * 1000);
 
 // ─── LEGAL DROPDOWN ──────────────────────
 (function() {

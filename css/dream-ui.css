@@ -648,3 +648,22 @@ body.cx-site, body.cx-doc { margin: 0; }
 html:has(body.cx-site), html:has(body.cx-doc) { background: #000; scroll-behavior: smooth; }
 .dz .dz-sec { scroll-margin-top: 84px; }
 .dz .dz-doc section > h2:first-child { margin: 32px 0 10px; }
+
+/* Two pages in one (js/page-tabs.js): the panel adds no box of its own, so its
+   sections lay out as direct children of the workspace. */
+.page-panel { display: contents; }
+.page-panel[hidden] { display: none !important; }
+
+/* Pool pages (js/pool-info.js) */
+.pi-mount { display: contents; }
+.dz .pi-msg { min-height: 120px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink-muted); font-size: 13px; text-align: center; }
+.dz .pi-chart { min-height: 214px; } .dz .pi-chart .pi-msg { min-height: 214px; }
+.dz .pi-head { align-items: baseline; gap: 10px; margin-bottom: 14px; } .dz .pi-head .big-metric { margin: 0; }
+.dz .pi-bars { display: flex; height: 190px; } .dz .pi-bars span { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; padding: 0 1px; }
+.dz .pi-bars i { width: 100%; background: var(--blue-main); border-radius: 2px 2px 0 0; } .dz .pi-bars span:hover { background: rgba(255, 255, 255, 0.05); }
+.dz .pi-range { position: relative; height: 4px; border-radius: 2px; background: #28272b; margin: 20px 5px 10px; }
+.dz .pi-range i { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #fff; }
+.dz .dz-splitbar.pi-bs i:first-child { background: var(--green-buy-bg); } .dz .dz-splitbar.pi-bs i:last-child { background: var(--red-sell-ink); }
+.dz .dz-splitbar.pi-hold { height: 10px; border-radius: 5px; margin-bottom: 14px; }
+@media (max-width: 640px) { .dz .pi-wide { display: none; } .dz .pi-tbl.tbl :is(th, td) { padding-left: 6px !important; padding-right: 6px !important; } #vault-page .split > div { min-width: 0; } #vault-page .panel .tbl .cell-sub { white-space: normal; } .dz .pi-tbl th { white-space: normal; } }
+.dz .card-desc + .table-wrap { margin-top: 14px; }

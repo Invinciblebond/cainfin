@@ -2,9 +2,8 @@
  * TRENDING TRADERS (Airdrop page, Elysium and Robinhood Chain). Ranks the chain's
  * coins by USD volume, reads their recent trades and scores the wallets behind
  * them. Each chain keeps its own last scan; the filters are shared.
- *   Data:    the Bitquery API, called straight from this browser. The API token
- *            is typed on the card and kept in this browser's localStorage. Never
- *            write one into this file: every visitor could read it.
+ *   Data:    Bitquery, through our own backend (/api/market/*, server/api.js),
+ *            which holds the key and shares answers between visitors.
  *   Score:   0 to 100 from swaps, number of coins, active time and bursts. It is
  *            an estimate of "trades like a person", not proof.
  *   Sniper:  its latest swaps (3 or 4) all came within a minute.
@@ -15,11 +14,11 @@
  * ========================================================================== */
 (() => {
   "use strict";
-  const API = "https://streaming.bitquery.io/graphql", TOK = "pw.ely.token", KEY = "pw.ely.scan", RES = "pw.ely.res", KEEP = 1500, CLUSTER = 4;
+  const API = "/api/market/", KEY = "pw.ely.scan", RES = "pw.ely.res", KEEP = 1500, CLUSTER = 4;
   const NETS = ["elysium", "robinhood"];   // Bitquery calls them bid:elysium and bid:robinhood
   const DEF = {target:500, hours:24, top:10, rows:2500, minTrade:1, minVol:1, minSwaps:1, minCoins:1, minSpan:15, minScore:0, noSniper:true, noBundle:true, noSingle:false};
-  const ADDR = /^0x[0-9a-f]{40}$/, STABLES = /^(USDC|USDT|USDT0|USDE|DAI|USD|USDS|USDX|USDG)$/i;
-  const TTL = 300000, PER_MIN = 8;   // answers are reused for 5 minutes; Bitquery's plan allows about 10 requests a minute
+  const ADDR = /^0x[0-9a-f]{40}$/;
+  const TTL = 300000;   // answers are reused for 5 minutes
   const num = v => Number(v) || 0;
   const usd = v => "$" + num(v).toLocaleString("en-US", {maximumFractionDigits:v < 100 ? 2 : 0});
   const span = ms => { const m = ms / 60000; return m < 60 ? Math.round(m) + "m" : m < 2880 ? (m / 60).toFixed(1) + "h" : (m / 1440).toFixed(1) + "d"; };
@@ -39,71 +38,35 @@
   }
 
   const ely = {
-    o: Object.assign({}, DEF, lsGet(KEY) || {}), on:false, ctl:null, W:new Map(), tokens:[], st:null, msg:"", cls:"", q:"", log:[],
+    o: Object.assign({}, DEF, lsGet(KEY) || {}), on:false, ctl:null, W:new Map(), tokens:[], st:null, msg:"", cls:"", q:"",
     net:"elysium", key() { return this.net === "elysium" ? RES : RES + "." + this.net; },
     use(net) { this.net = net; this.W = new Map(); this.tokens = []; this.st = null; this.msg = ""; this.cls = ""; this.restore(); },
     save() { lsSet(KEY, this.o); },
-    cache:new Map(), sent:[],
-    token() { try { return (localStorage.getItem(TOK) || "").trim(); } catch { return this.tok || ""; } },
-    setToken(v) { this.tok = v = String(v || "").trim().replace(/^Bearer\s+/i, ""); try { v ? localStorage.setItem(TOK, v) : localStorage.removeItem(TOK); } catch {} },
+    cache:new Map(),
     say(m, cls = "") { this.msg = m; this.cls = cls; this.progress(); },
-    note(t) { this.log.unshift(new Date().toLocaleTimeString() + "  " + t); this.log.length = Math.min(this.log.length, 100); const el = $("elyLog"); if (el) el.textContent = this.log.join("\n"); },
     wait(ms, S) { return new Promise((ok, no) => { const t = setTimeout(() => { S.removeEventListener("abort", off); ok(); }, ms), off = () => { clearTimeout(t); no(new Error("stopped")); }; if (S.aborted) return off(); S.addEventListener("abort", off, {once:true}); }); },
-    /* ---------- Bitquery: a rate limit is a pause and not an error */
+    /* ---------- backend: a rate limit is a pause and not an error */
     async pause(secs, S) {
       const until = Date.now() + secs * 1000, m = this.msg;
-      while (Date.now() < until) { this.say(`Bitquery allows a few requests a minute. Continuing in ${Math.ceil((until - Date.now()) / 1000)} s…`); await this.wait(1000, S); }
+      while (Date.now() < until) { this.say(`The data source allows a few requests a minute. Continuing in ${Math.ceil((until - Date.now()) / 1000)} s…`); await this.wait(1000, S); }
       this.say(m);
     },
-    async ask(name, query, S) {
-      const hit = this.cache.get(query); if (hit && Date.now() - hit.at < TTL) { this.note(`cached  ${name}`); return hit.data; }
-      const fail = m => Object.assign(new Error(m), {known:true});
+    async ask(path, S) {
+      const hit = this.cache.get(path); if (hit && Date.now() - hit.at < TTL) return hit.data;
       for (let k = 0; ; k++) {
-        this.sent = this.sent.filter(t => Date.now() - t < 60000);
-        if (this.sent.length >= PER_MIN) await this.pause((60000 - (Date.now() - this.sent[0])) / 1000 + 1, S);
-        const t0 = Date.now(), c = new AbortController(), off = () => c.abort(), tm = setTimeout(off, 40000); let r;
-        this.sent.push(t0); S.addEventListener("abort", off);
-        try {
-          r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json", "Authorization":"Bearer " + this.token()}, body:JSON.stringify({query}), signal:c.signal});
-          const j = r.ok ? await r.json() : null;
-          this.note(`${r.status}  ${name}  ${Date.now() - t0} ms`);
-          if (r.status === 401 || r.status === 403) { this.askToken(); throw fail("Bitquery refused the API token. It may be mistyped, expired or revoked."); }
-          if (r.status === 402) throw fail("The Bitquery plan's quota is used up.");
-          if (r.ok && j && j.errors && j.errors.length) throw fail("Bitquery error: " + String(j.errors[0].message || "unknown").slice(0, 200));
-          if (r.ok && j && j.data) {
-            for (const [q, v] of this.cache) if (Date.now() - v.at >= TTL) this.cache.delete(q);
-            this.cache.set(query, {at:Date.now(), data:j.data}); return j.data;
-          }
-          if (r.status !== 429 || k >= 4) throw fail(r.ok ? "Bitquery sent an unreadable answer." : `Bitquery answered HTTP ${r.status}.`);
-        } catch (e) {
-          if (S.aborted) throw new Error("stopped"); if (e.known) throw e;
-          this.note(`failed  ${name}  ${e.message}`);
-          throw new Error(e.name === "AbortError" ? "Bitquery didn't answer in time." : e.name === "SyntaxError" ? "Bitquery sent an unreadable answer." : "Couldn't reach Bitquery.");
-        } finally { clearTimeout(tm); S.removeEventListener("abort", off); }
+        const c = new AbortController(), off = () => c.abort(), tm = setTimeout(off, 45000); let r, j; S.addEventListener("abort", off);
+        try { r = await fetch(API + path, {signal:c.signal}); j = await r.json().catch(() => null); }
+        catch { if (S.aborted) throw new Error("stopped"); throw new Error("Couldn't reach the server. Try again."); }
+        finally { clearTimeout(tm); S.removeEventListener("abort", off); }
+        if (r.ok && j) { for (const [q, v] of this.cache) if (Date.now() - v.at >= TTL) this.cache.delete(q); this.cache.set(path, {at:Date.now(), data:j}); return j; }
+        if (r.status !== 429 || k >= 4) throw new Error(j?.error || "The server didn't answer correctly. Try again later.");
         await this.pause(Math.min(90, Math.max(2, num(r.headers.get("Retry-After")) || 30)), S);
       }
     },
     /* coins by USD volume -> [{address, symbol, name, volumeUsd, pairs}] */
-    async trending(hours, S) {
-      const d = await this.ask("trending coins", `{ Trading { Pairs(where: {Market: {NetworkBid: {is: "bid:${this.net}"}}, Interval: {Time: {Duration: {eq: 3600}}}, Block: {Time: {since_relative: {hours_ago: ${num(hours)}}}}}, orderBy: {descendingByField: "volumeUsd"}, limit: {count: 200}) { Token { Name Symbol Id } volumeUsd: sum(of: Volume_Usd) } } }`, S), by = new Map();
-      for (const p of d.Trading?.Pairs || []) {
-        const address = String(p.Token?.Id || "").split(":").pop().toLowerCase(), symbol = String(p.Token?.Symbol || p.Token?.Name || "").trim();
-        if (!ADDR.test(address) || STABLES.test(symbol)) continue;
-        const t = by.get(address) || {address, symbol:symbol.slice(0, 24), name:String(p.Token?.Name || symbol).slice(0, 60), volumeUsd:0, pairs:0};
-        t.volumeUsd += num(p.volumeUsd); t.pairs++; by.set(address, t);
-      }
-      return [...by.values()].sort((a, b) => b.volumeUsd - a.volumeUsd).slice(0, 50);
-    },
+    async trending(hours, S) { return ((await this.ask(`trending?net=${this.net}&hours=${num(hours)}`, S)).tokens || []).filter(t => ADDR.test(t.address)); },
     /* latest trades of one coin -> [[trader, unixMs, usd, txHash]] */
-    async trades(t, hours, count, S) {
-      const n = Math.min(500, Math.ceil(count / 50) * 50), d = await this.ask("trades of " + (t.symbol || t.address), `{ Trading { Trades(where: {Pair: {Market: {NetworkBid: {is: "bid:${this.net}"}}, Token: {Id: {is: "bid:${this.net}:${t.address}"}}}, Block: {Time: {since_relative: {hours_ago: ${num(hours)}}}}}, orderBy: {descending: Block_Time}, limit: {count: ${n}}) { Block { Time } TransactionHeader { Hash } Trader { Address } AmountsInUsd { Base } } } }`, S), out = [];
-      for (const x of d.Trading?.Trades || []) {
-        const a = String(x.Trader?.Address || "").toLowerCase(), at = Date.parse(x.Block?.Time);
-        if (ADDR.test(a) && at) out.push([a, at, num(x.AmountsInUsd?.Base), String(x.TransactionHeader?.Hash || "")]);
-      }
-      return out;
-    },
-    askToken() { $("elyApi").open = true; $("elyTok").focus(); },
+    async trades(t, hours, count, S) { return (await this.ask(`trades?net=${this.net}&token=${t.address}&hours=${num(hours)}&count=${Math.min(500, Math.ceil(count / 50) * 50)}`, S)).trades || []; },
     /* ---------- trades -> wallets */
     take(tok, trades) {
       const seen = new Set(), sec = new Map(), min = num(this.o.minTrade);
@@ -148,7 +111,6 @@
     },
     async start() {
       if (this.on) return this.ctl.abort();
-      this.setToken($("elyTok").value); if (!this.token()) { this.askToken(); return this.say("Add your Bitquery API token first, then press Scan.", "dn"); }
       this.read(); this.on = true; const S = (this.ctl = new AbortController()).signal, o = this.o;
       this.W.clear(); this.tokens = []; this.st = {i:0, n:0, rows:0, swaps:0, unk:0, at:Date.now()}; this.say(`Ranking ${EVM_CHAINS[this.net].name} coins by volume…`); this.render();
       try {
@@ -200,7 +162,6 @@
       c.innerHTML = `<style>
 #p-airdrop.evm #elyCard{display:none}#p-airdrop.evm.ely #elyCard{display:block}
 #elyCard .fld select{flex:1;min-width:0;width:100%;background:transparent;border:0;outline:none;padding:7px 0;font-family:var(--mono);font-size:13px;color:#fff}#elyCard .fld select option{background:#16161a;color:#fff}
-#elyLog{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 var(--mono);color:var(--dim);max-height:180px;overflow:auto;margin:8px 0 0}
 </style><div class="card-h"><h2>Trending traders</h2><span class="sub">wallets trading <span class="evName">Elysium</span>'s highest-volume coins, scored</span><div class="spacer"></div><button class="btn primary" id="elyGo">Scan</button></div>
 <div class="card-b"><div class="fgrid">${n(this.NUM[0])}${this.SEL.slice(0, 3).map(s).join("")}${this.NUM.slice(1).map(n).join("")}${this.SEL.slice(3).map(s).join("")}</div>
 <div class="ad-srcs">${this.CHK.map(([k, t, d]) => `<label class="ad-src"><input type="checkbox" id="ely_${k}"><div><b>${t}</b><span>${d}</span></div></label>`).join("")}</div>
@@ -208,12 +169,10 @@
 <p class="note">The score estimates how much a wallet trades like a person. It can't prove it: a careful bot, or one person with many wallets, can still score well.</p>
 <div class="wl-row" style="margin-top:12px"><button class="btn primary" id="elyAdd">Add to recipients</button><button class="btn" id="elyCopy">Copy addresses</button><button class="btn" id="elyCsv">Download CSV</button><button class="btn" id="elyClear">Clear results</button><input type="search" class="xin" id="elyQ" aria-label="Search wallet" placeholder="Search wallet 0x…" spellcheck="false" autocomplete="off" style="flex:1;min-width:160px"></div>
 <details style="margin-top:12px"><summary class="sub">Coins scanned</summary><div class="tablewrap" id="elyCoins" style="max-height:300px;min-height:0;margin-top:8px"></div></details>
-<details id="elyApi" style="margin-top:8px"><summary class="sub">Bitquery API token and request log</summary><div class="wl-row" style="margin-top:8px"><input type="password" class="xin" id="elyTok" aria-label="Bitquery API token" placeholder="Bitquery API token" spellcheck="false" autocomplete="off" style="flex:1;min-width:0;font-family:var(--mono)"></div><p class="note">Saved in this browser only and sent only to Bitquery. Empty the field to remove it.</p><pre id="elyLog">No requests yet.</pre></details>
+
 </div><div class="tablewrap" id="elyList" style="max-height:420px;min-height:0"></div>`;
       $("esCard").after(c);
       for (const k of Object.keys(DEF)) { const el = $("ely_" + k); if (el.type === "checkbox") el.checked = !!this.o[k]; else el.value = this.o[k]; el.onchange = () => { this.read(); if (this.st && !this.on && this.RESCAN.includes(k)) this.say("Press Scan to apply that."); this.render(); }; }
-      $("elyTok").value = this.token(); $("elyApi").open = !this.token();
-      $("elyTok").onchange = e => { this.setToken(e.target.value); e.target.value = this.token(); if (!this.st && this.msg) this.say(""); };
       $("elyGo").onclick = () => this.start(); $("elyAdd").onclick = () => this.add(); $("elyCsv").onclick = () => this.csv();
       $("elyCopy").onclick = () => { const P = this.picked(); navigator.clipboard.writeText(P.map(w => w.a).join("\n")).then(() => this.say(`${P.length.toLocaleString()} addresses copied.`, "up"), () => this.say("The browser blocked the clipboard. Use Download CSV.", "dn")); };
       $("elyClear").onclick = () => { this.W.clear(); this.tokens = []; this.st = null; this.msg = ""; try { localStorage.removeItem(this.key()); } catch {} this.render(); };
@@ -231,14 +190,14 @@
       if (this.on && evd.chain !== this.net) return this.ctl.abort();   // start() renders again once it has stopped and saved
       if (!here) return; if (evd.chain !== this.net) this.use(evd.chain);
       this.progress(); const G = this.good(), L = this.q ? G.filter(w => w.a.includes(this.q)) : G, X = EVM_CHAINS[this.net];
-      $("elyGo").textContent = this.on ? "Stop" : "Scan"; $("elyGo").classList.toggle("primary", !this.on); $("elyTok").disabled = this.on; this.RESCAN.forEach(k => $("ely_" + k).disabled = this.on);
+      $("elyGo").textContent = this.on ? "Stop" : "Scan"; $("elyGo").classList.toggle("primary", !this.on); this.RESCAN.forEach(k => $("ely_" + k).disabled = this.on);
       ["elyAdd", "elyCsv", "elyCopy"].forEach(i => $(i).disabled = !G.length || this.on); $("elyClear").disabled = !this.st || this.on;
       $("elyCoins").innerHTML = xui.table(["Coin", "Contract", "Volume", "Traders read"], this.tokens.map(t => `<tr><td>${esc(t.symbol || t.name)}</td><td class="mono"><a href="${X.exp}/token/${esc(t.address)}" target="_blank" rel="noopener">${esc(fmt.short(t.address))} ↗</a></td><td class="mono">${usd(t.volumeUsd)}</td><td class="mono">${t.traders ?? "-"}</td></tr>`), "Press Scan to list them.");
       $("elyList").innerHTML = !this.st ? "" : xui.table(["Wallet", "Score", "Swaps", "Coins", "Volume", "Active", "Last swap", ""], L.slice(0, 200).map(w => `<tr title="${esc(w.why.join(", "))}"><td class="mono"><a href="${X.exp}/address/${w.a}" target="_blank" rel="noopener">${fmt.short(w.a)} ↗</a></td><td class="mono">${w.score}</td><td class="mono">${w.n}</td><td>${esc([...w.coins].slice(0, 3).join(", "))}${w.coins.size > 3 ? ` +${w.coins.size - 3}` : ""}</td><td class="mono">${usd(w.usd)}</td><td class="mono">${span(w.last - w.first)}</td><td class="mono">${fmt.age(Math.max(0, Date.now() - w.last) / 1000)} ago</td><td>${w.bundle ? '<span class="tag y">bundle</span>' : w.sniper ? '<span class="tag y">sniper</span>' : w.score >= 65 ? '<span class="tag ok">human-like</span>' : '<span class="tag no">unsure</span>'}</td></tr>`), this.on ? "Reading trades…" : "No wallet passes these filters.") + (L.length > 200 ? `<div class="empty">Best 200 of ${L.length.toLocaleString()} shown. Add and Copy take the best ${this.target().toLocaleString()}; CSV has all of them.</div>` : "");
     },
   };
 
-  delete ely.o.url;   // setting of an earlier version
+  delete ely.o.url; try { localStorage.removeItem("pw.ely.token"); } catch {}   // settings of earlier versions
   ely.build(); ely.restore(); ely.render(); window.elyScan = ely;
   { const _r = XRENDER.airdrop; XRENDER.airdrop = () => { _r(); ely.render(); }; }
   document.addEventListener("chainchange", e => { if (e.detail.page !== "airdrop") return; ely.render(); });
