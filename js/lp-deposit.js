@@ -1,0 +1,135 @@
+// Shared by the LP deposit pages (vault, solusdcvault, sp500lp, byreal): what the wallet holds of the token
+// being deposited, and building a deposit that has passed a dry run before anything is signed or charged.
+window.cainLP = (function () {
+  const API = 'https://cainfin.onrender.com';
+  const WC_RPC = 'https://rpc.walletconnect.org/v1/?chainId=solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp&projectId=1b446d8bfbc011456375ba38db461186';
+  const SOL_MINT = 'So11111111111111111111111111111111111111112';
+
+  // Opening a position was measured at 0.004 to 0.0053 SOL, on top of Cain's 0.002 SOL fee.
+  const SOL_MIN  = 6000000n;    // below this a deposit can't go through
+  const SOL_KEEP = 20000000n;   // what the percent buttons leave behind, with room for new token accounts
+
+  const MAX_TRIES = 10, MAX_MS = 60000;
+
+  async function rpc(method, params) {
+    const r = await fetch(WC_RPC, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    });
+    const j = await r.json();
+    if (!r.ok || j.error || !j.result) throw new Error(j.error?.message || method + ' failed');
+    return j.result.value;
+  }
+
+  const pools = {};
+  function poolTokens(pool) {
+    if (!pools[pool]) {
+      pools[pool] = fetch(`${API}/api/pool-details?poolAddress=${encodeURIComponent(pool)}`).then(r => r.json()).then(j => {
+        const d = j?.result?.data, side = m => ({ mint: m.mintInfo.address, symbol: m.mintInfo.symbol, decimals: Number(m.mintInfo.decimals) });
+        return { MintA: side(d.mintA), MintB: side(d.mintB) };
+      });
+      pools[pool].catch(() => { delete pools[pool]; });
+    }
+    return pools[pool];
+  }
+
+  async function plainSol(owner) {
+    try { return BigInt(await rpc('getBalance', [owner, { commitment: 'confirmed' }])); }
+    catch (_) {
+      const j = await fetch(`${API}/api/balance?address=${owner}`).then(r => r.json());
+      if (j.lamports == null) throw new Error(j.error || 'SOL balance unavailable');
+      return BigInt(j.lamports);
+    }
+  }
+
+  // Wrapped SOL has the same mint as SOL but is a separate balance, so the two are never mixed up here.
+  async function tokenAmount(owner, mint) {
+    const accounts = await rpc('getTokenAccountsByOwner', [owner, { mint }, { encoding: 'jsonParsed', commitment: 'confirmed' }]);
+    return accounts.reduce((s, a) => s + BigInt(a.account.data.parsed.info.tokenAmount.amount), 0n);
+  }
+
+  // { symbol, decimals, isSol, sol, token } in base units. A balance that couldn't be read is null, never 0.
+  async function holdings(owner, pool, base) {
+    const t = (await poolTokens(pool))[base];
+    const [sol, token] = await Promise.all([plainSol(owner), tokenAmount(owner, t.mint)].map(p => p.catch(() => null)));
+    return { symbol: t.symbol, decimals: t.decimals, isSol: t.mint === SOL_MINT, sol, token };
+  }
+
+  // Base units to text, always rounded down
+  function units(raw, decimals, places) {
+    const s = raw.toString().padStart(decimals + 1, '0');
+    const frac = s.slice(s.length - decimals).slice(0, places);
+    return s.slice(0, s.length - decimals) + (decimals && places ? '.' + frac : '');
+  }
+  function toRaw(amount, decimals) {
+    const [i, f = ''] = Number(amount).toFixed(decimals).split('.');
+    return BigInt(i + f);
+  }
+
+  function label(h) {
+    if (!h) return 'Balance: -';
+    if (!h.isSol) return 'Balance: ' + (h.token == null ? '-' : units(h.token, h.decimals, h.decimals > 6 ? 4 : 2)) + ' ' + h.symbol;
+    if (h.sol == null) return 'Balance: - SOL';
+    return 'Balance: ' + units(h.sol, 9, 4) + ' SOL' + (h.token > 0n ? ' + ' + units(h.token, 9, 4) + ' wrapped' : '');
+  }
+
+  // Amount for the percent buttons, or null while the balance is unknown
+  function percent(h, pct) {
+    if (!h || (h.isSol ? h.sol : h.token) == null) return null;
+    let max = h.token ?? 0n;
+    // Byreal spends wrapped SOL if there is enough of it, otherwise plain SOL
+    if (h.isSol) { const free = h.sol > SOL_KEEP ? h.sol - SOL_KEEP : 0n; if (free > max) max = free; }
+    return units(max * BigInt(pct) / 100n, h.decimals, Math.min(h.decimals, 6));
+  }
+
+  // Why this wallet can't make the deposit, or null. Only says so when the numbers prove it.
+  function shortfall(h, amount) {
+    const want = toRaw(amount, h.decimals);
+    if (!h.isSol && h.token != null && want > h.token) {
+      return `Not enough ${h.symbol}: this wallet has ${units(h.token, h.decimals, Math.min(h.decimals, 6))} ${h.symbol}.`;
+    }
+    if (h.sol != null && h.sol < SOL_MIN) {
+      return `Not enough SOL for network costs: this wallet has ${units(h.sol, 9, 5)} SOL and needs about 0.01 SOL${h.isSol ? ' on top of the deposit' : ''}.`;
+    }
+    if (h.isSol && h.sol != null && h.token != null && want + SOL_MIN > h.sol + h.token) {
+      return `Not enough SOL: this wallet has ${units(h.sol + h.token, 9, 5)} SOL and needs about 0.01 SOL on top of the deposit.`;
+    }
+    return null;
+  }
+
+  const post = (path, body) => fetch(API + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }).then(r => r.json());
+
+  // Byreal swaps part of a one-token deposit through whichever exchange is cheapest at that moment, and its own
+  // check fails on some of them (every HumidiFi route when tested) whatever the wallet holds. A new try gets a new
+  // route. makeBody is called for each try so the price range stays current.
+  async function build(makeBody, { onTry, h } = {}) {
+    const start = Date.now();
+    for (let n = 1; n <= MAX_TRIES && (n === 1 || Date.now() - start < MAX_MS); n++) {
+      if (n > 1) await new Promise(r => setTimeout(r, 1000));
+      if (onTry) onTry(n);
+      const built = await post('/api/build-tx', await makeBody());
+      if (!built.unsignedTransactions?.length) {
+        const em = String(built.error || 'Failed to build transaction');
+        if (/40501|40303|41319|simulation failed/i.test(em)) continue;
+        throw new Error(em);
+      }
+      let failed = false;
+      for (const transaction of built.unsignedTransactions) {
+        const sim = await post('/api/simulate-tx', { transaction });
+        if (!sim.err) continue;
+        const lamports = (sim.logs || []).join('\n').match(/insufficient lamports (\d+), need (\d+)/);
+        if (lamports) {
+          throw new Error(`Not enough SOL for network costs: add about ${units(BigInt(lamports[2]) - BigInt(lamports[1]) + 3000000n, 9, 4)} SOL and try again.`);
+        }
+        failed = true; break;
+      }
+      if (!failed) return built.unsignedTransactions;
+    }
+    const low = h && h.sol != null && h.sol < SOL_KEEP ? ` This wallet is also low on SOL (${units(h.sol, 9, 4)}); having 0.02 SOL spare may help.` : '';
+    throw new Error('Byreal could not prepare this deposit right now. Nothing was charged or moved. Please try again in a minute.' + low);
+  }
+
+  return { holdings, label, percent, shortfall, build };
+})();

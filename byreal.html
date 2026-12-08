@@ -61,6 +61,7 @@
     })();
   </script>
   <script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+  <script src="/js/lp-deposit.js"></script>
   <script>
     if (typeof globalThis.Buffer?.from !== 'function') {
       console.error('[Buffer post-web3] Buffer.from still missing after web3.js load');
@@ -736,18 +737,28 @@ async function deposit() {
           autoSwap: true, base, amount: String(amount) }
       : { poolAddress: pool, priceLower: lower, priceUpper: upper, walletAddress: walletPubkey,
           amountUsd: String(amount) };
-    const buildRes  = await fetch(`${SERVER}/api/build-tx`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(buildBody),
-    });
-    const buildData = await buildRes.json();
-    if (!buildRes.ok || !buildData.unsignedTransactions?.length) {
-      const errMsg = buildData.error || 'Failed to build transaction';
-      if (errMsg.includes('40501') || errMsg.includes('simulation failed')) {
-        throw new Error("You don't have enough tokens to complete this transaction, please try a smaller amount or deposit more tokens into your wallet to achieve this transaction");
+    let buildData;
+    if (depositMode === 'single') {
+      const h = await cainLP.holdings(walletPubkey, pool, base);
+      const short = cainLP.shortfall(h, amount);
+      if (short) throw new Error(short);
+      buildData = { unsignedTransactions: await cainLP.build(() => buildBody, {
+        h, onTry: n => { if (n > 1) showStatus(`Finding a swap route… (try ${n})`, 'info'); },
+      }) };
+    } else {
+      const buildRes = await fetch(`${SERVER}/api/build-tx`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildBody),
+      });
+      buildData = await buildRes.json();
+      if (!buildRes.ok || !buildData.unsignedTransactions?.length) {
+        const errMsg = buildData.error || 'Failed to build transaction';
+        if (errMsg.includes('40501') || errMsg.includes('simulation failed')) {
+          throw new Error('Byreal could not prepare this deposit. A USD deposit needs both of the pool\'s tokens in your wallet, plus about 0.01 SOL. To deposit just one token, use single-token mode.');
+        }
+        throw new Error(errMsg);
       }
-      throw new Error(errMsg);
     }
 
     // 2. Fetch recent blockhash via server proxy (Helius blocks browser CORS)

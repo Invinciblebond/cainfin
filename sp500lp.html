@@ -748,6 +748,7 @@
   <!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
 <script src="/js/sidebar.js"></script>
 <script src="/js/pool-info.js"></script>
+<script src="/js/lp-deposit.js"></script>
   <!-- ══ END SIDEBAR ══ -->
 
   <!-- ══════════════ MAIN ══════════════ -->
@@ -1016,6 +1017,7 @@ let walletAddress = null;
 
 function onConnect(address) {
   walletAddress = address;
+  clearBalance();
   showWalletForms();
   loaded.balance = false; loaded.positions = false; loaded.announced = false;
   loadByrealData();
@@ -1023,6 +1025,7 @@ function onConnect(address) {
 
 function onDisconnect() {
   walletAddress = null;
+  clearBalance();
   showWalletForms();
 }
 
@@ -1072,7 +1075,7 @@ async function connectViaProvider() {
 let poolPriceUsdcPerSol = null;   // USDC per SOL
 let solUsd  = null;               // SOL price in USD
 let usdcUsd = null;               // USDC price in USD
-let solBalance = null;            // connected wallet SOL balance
+let held = null;                  // what the wallet holds of the deposit token, and its SOL
 let investedUsd = 0;              // user's current liquidity in BYREAL_POOL (USD)
 const loaded = { price: false, balance: false, positions: false, announced: false };
 
@@ -1155,17 +1158,20 @@ async function fetchPoolPrice() {
   } catch (e) { console.warn('[byreal] pool price fetch failed:', e); }
 }
 
+function clearBalance() {
+  held = null;
+  document.getElementById('deposit-balance').textContent = cainLP.label(null);
+}
+
 async function fetchWalletBalance() {
-  const pk = connectedPubkey();
+  const pk = connectedPubkey(), base = depositBase;
   if (!pk) return;
   try {
-    const j = await fetch(`${BYREAL_API}/api/balance?address=${pk}`).then(r => r.json());
-    if (j.sol != null) {
-      solBalance = Number(j.sol);
-      const el = document.getElementById('deposit-balance');
-      if (el) el.textContent = 'Balance: ' + solBalance.toFixed(4) + ' SOL';
-      loaded.balance = true; maybeAllLoaded();
-    }
+    const h = await cainLP.holdings(pk, BYREAL_POOL, base);
+    if (pk !== connectedPubkey() || base !== depositBase) return;   // wallet or token changed meanwhile
+    held = h;
+    document.getElementById('deposit-balance').textContent = cainLP.label(h);
+    if ((h.isSol ? h.sol : h.token) != null) { loaded.balance = true; maybeAllLoaded(); }
   } catch (e) { console.warn('[byreal] balance fetch failed:', e); }
 }
 
@@ -1352,35 +1358,26 @@ async function realDeposit() {
   const setIdle = () => { btn.disabled = false; btn.textContent = 'Deposit ' + tokenSym; };
 
   try {
-    // 1. Current pool price → spread-based range bounds
-    setBusy('Fetching pool…');
-    const pd   = await fetch(`${BYREAL_API}/api/pool-details?poolAddress=${encodeURIComponent(BYREAL_POOL)}`).then(r => r.json());
-    const data = pd?.result?.data;
-    const baseMintPrice  = parseFloat(data?.baseMint?.price  || data?.mintA?.price  || '0');
-    const quoteMintPrice = parseFloat(data?.quoteMint?.price || data?.mintB?.price  || '0');
-    if (!baseMintPrice || !quoteMintPrice) { showToast('Pool price unavailable', 'red'); setIdle(); return; }
-    const currentPrice = baseMintPrice / quoteMintPrice;
-    const frac = spreadFraction();
-    const priceLower = (currentPrice * (1 - frac)).toFixed(6);
-    const priceUpper = (currentPrice * (1 + frac)).toFixed(6);
+    // 1. Check the wallet really holds enough, with a fresh balance
+    setBusy('Checking balance…');
+    const base = depositBase, frac = spreadFraction();
+    const h = await cainLP.holdings(owner, BYREAL_POOL, base);
+    const short = cainLP.shortfall(h, amt);
+    if (short) throw new Error(short);
 
-    // 2. Build unsigned position tx (single-token auto-swap)
-    setBusy('Building transaction…');
-    const buildRes  = await fetch(`${BYREAL_API}/api/build-tx`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        poolAddress: BYREAL_POOL, priceLower, priceUpper, walletAddress: owner,
-        autoSwap: true, base: depositBase, amount: String(amt),
-      }),
-    });
-    const buildData = await buildRes.json();
-    if (!buildRes.ok || !buildData.unsignedTransactions?.length) {
-      const em = buildData.error || 'Failed to build transaction';
-      if (em.includes('40501') || /simulation failed/i.test(em)) {
-        throw new Error("You don't have enough tokens to complete this transaction, please try a smaller amount or deposit more tokens into your wallet.");
-      }
-      throw new Error(em);
-    }
+    // 2. Build the unsigned position tx (single-token auto-swap) and dry-run it, before any fee or signature
+    const unsignedTransactions = await cainLP.build(async () => {
+      const pd   = await fetch(`${BYREAL_API}/api/pool-details?poolAddress=${encodeURIComponent(BYREAL_POOL)}`).then(r => r.json());
+      const data = pd?.result?.data;
+      const baseMintPrice  = parseFloat(data?.baseMint?.price  || data?.mintA?.price  || '0');
+      const quoteMintPrice = parseFloat(data?.quoteMint?.price || data?.mintB?.price  || '0');
+      if (!baseMintPrice || !quoteMintPrice) throw new Error('Pool price unavailable');
+      const currentPrice = baseMintPrice / quoteMintPrice;
+      return {
+        poolAddress: BYREAL_POOL, walletAddress: owner, autoSwap: true, base, amount: String(amt),
+        priceLower: (currentPrice * (1 - frac)).toFixed(6), priceUpper: (currentPrice * (1 + frac)).toFixed(6),
+      };
+    }, { h, onTry: n => setBusy(n === 1 ? 'Building transaction…' : `Finding a swap route… (try ${n})`) });
 
     // 3. Fetch recent blockhash for fee tx
     setBusy('Fetching blockhash…');
@@ -1420,7 +1417,7 @@ async function realDeposit() {
 
     // 6. Sign position tx separately (must relay through Byreal)
     setBusy('Approve deposit in wallet…');
-    const positionTx = web3.VersionedTransaction.deserialize(b64ToBytes(buildData.unsignedTransactions[0]));
+    const positionTx = web3.VersionedTransaction.deserialize(b64ToBytes(unsignedTransactions[0]));
     const signedPosition = await w.provider.signTransaction(positionTx);
     const b64 = bytesToB64(signedPosition.serialize());
 
@@ -1480,7 +1477,7 @@ function showToast(msg, type = '') {
   t.textContent = msg;
   t.className = 'show' + (type ? ' ' + type : '');
   clearTimeout(t._t);
-  t._t = setTimeout(() => { t.className = ''; }, 3500);
+  t._t = setTimeout(() => { t.className = ''; }, Math.max(3500, msg.length * 70));   // long enough to read
 }
 
 // ══════════════════════════════════════════════════════════
