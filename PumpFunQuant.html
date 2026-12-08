@@ -5428,7 +5428,7 @@ const launch = {
     if (!rows.length) return this.say(P.ready.length ? "The chosen wallets don't hold enough SOL. Fund them, then press Refresh balances." : "No coin is ready yet. Each needs a name, symbol, metadata link and wallet.", "amb");
     const total = rows.reduce((s, r) => s + r.total, 0n), skipped = this.drafts.length - rows.length;
     if (!confirm(`Create ${rows.length} coin${rows.length === 1 ? "" : "s"} on pump.fun now?\n\n` + rows.map(r => `• ${r.d.name.trim()} (${r.d.symbol.trim()}) from ${fmt.short(r.w.address)}${r.buy > 0n ? `, first buy ${r.buySol} SOL` : ", no first buy"}`).join("\n") +
-      `\n\nAbout ${fmt.sol(Number(total) / LAMPORTS)} SOL in total. This is real and can't be undone.${skipped ? `\n${skipped} coin${skipped === 1 ? " isn't" : "s aren't"} ready and will be skipped.` : ""}`)) return;
+      `\n\nAbout ${fmt.sol(Number(total) / LAMPORTS)} SOL in total. This is real and can't be undone. Launched coins are also listed on Cain's home page.${skipped ? `\n${skipped} coin${skipped === 1 ? " isn't" : "s aren't"} ready and will be skipped.` : ""}`)) return;
     this.busy = "launch"; let done = 0, failed = 0;
     try {
       await this.prepareMints(rows.length);
@@ -5443,6 +5443,7 @@ const launch = {
           if (signers.length !== 2 || signers[0] !== r.w.address || signers[1] !== mint.address) throw new Error("Unexpected signer list; nothing was sent.");
           const s1 = await sign(message), s2 = await mint.sign(message), raw = txb.b64(txb.wire(message, [s1, s2]));
           e.sig = b58encode(s1); this.log.unshift(e); this.saveLog(); this.renderLog();
+          window.quantLaunch?.reportSol(mint, e.sig, r.d.pin?.uri === r.d.uri.trim() ? r.d.pin.image : "");             // "Token Launches on Cain" on the home page
           const res = await trade.deliver(raw, e.sig, {venue:"curve"}, "off");
           e.status = res.status; e.err = res.err || null; e.ms = Date.now() - e.t; e.tok = sim.dTok != null ? Number(sim.dTok) : 0;
           if (res.status === "confirmed") { done++; this.drafts = this.drafts.filter(x => x.id !== r.d.id); this.images.delete(r.d.id); this.dry.delete(r.d.id); beep(1175); } else failed++;

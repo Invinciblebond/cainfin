@@ -837,6 +837,16 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
     </section>
   </div>
 
+  <!-- Token Launches on Cain: coins made on the Launch tab, from /api/launches (js/home-launches.js) -->
+  <section class="card" id="cain-launches" aria-label="Token Launches on Cain">
+    <div class="card-header">
+      <div><div class="card-title-row"><span class="live-dot off" id="cl-dot"></span><h2 class="card-title">Token Launches on Cain</h2></div><p class="card-desc" style="margin-top:4px">New coins launched by Cain users, as they happen. Anyone can launch one, so do your own research.</p></div>
+      <a class="btn btn-primary" href="/PumpFunQuant.html#/launch">Launch a coin</a>
+    </div>
+    <div id="cl-body"><div class="empty">Loading launches…</div></div>
+  </section>
+  <script src="/js/home-launches.js" defer></script>
+
   <!-- Onboarding -->
   <section class="card" id="earning-banner">
     <div class="card-header">
@@ -904,6 +914,7 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
         document.querySelectorAll('#vault-rows tr, #featured-cards > a').forEach(function(el){var c=' '+(el.getAttribute('data-f')||'')+' ';el.style.display=(f==='all'||c.indexOf(' '+f+' ')>=0)?'':'none';});});})();
       </script>
     </div>
+    <div class="row wrap" style="margin-top:16px"><a class="btn btn-ghost" href="/Pools.html">Show more pools</a><span class="muted small">Trending pools on Byreal, with search</span></div>
   </section>
 
   <!-- Private vaults -->

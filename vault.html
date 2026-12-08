@@ -779,7 +779,7 @@
       <span id="vault-badge" data-badge="" data-cls="xl"></span>
       <div>
         <h1 class="page-title"><span id="pool-title">…</span></h1>
-        <div class="row wrap" style="gap:8px;margin-top:4px"><span class="muted">Concentrated Liquidity Pool · <span id="pool-pair-badge">…</span></span><span class="tag tag-buy">Audited</span><span class="tag tag-neutral">Byreal CLMM</span></div>
+        <div class="row wrap" style="gap:8px;margin-top:4px"><span class="muted">Concentrated Liquidity Pool · <span id="pool-pair-badge">…</span></span><span class="tag tag-buy" id="vault-audited" hidden>Audited</span><span class="tag tag-neutral">Byreal CLMM</span></div>
       </div>
     </div>
     <div class="pill-group" id="page-tabs">
@@ -921,6 +921,7 @@
         </div>
         <span id="deposit-split" hidden></span>
         <button id="deposit-btn" class="btn btn-primary btn-lg btn-block hidden" style="margin-top:16px">Deposit USDC</button>
+        <p id="no-deposit" class="note" style="margin-top:12px" hidden>Cain can't open positions in this pool yet. You can add liquidity on <a class="link" href="https://www.byreal.io" target="_blank" rel="noopener">byreal.io</a> instead.</p>
         <div id="byreal-load-status" class="note" style="text-align:center;margin-top:8px"></div>
       </div>
 
@@ -968,10 +969,15 @@ const PERF_FEE_PCT = 0.30;
 const _poolParam = (new URLSearchParams(location.search)).get('pool');
 if (!_poolParam) { location.replace('/'); throw new Error('No pool param - redirecting'); }
 const BYREAL_POOL = _poolParam;
+const CAIN_POOLS  = ['9GTj99g9tbz9U6UYDsX6YeRTgUnkYG6GTnHv3qLa5aXq', '27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy', 'DmHek82VP6HtBmSz56wDrfr4nJysmtGQhpY7D5HVkGnX', 'Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa', '2AsusAS7VM9L1PV8QEJJk74eM667HH7NPq4rNr1Fde8y', '5pobXosbeGSCRG3HdaRiw2TaihDDQMXkHFVbUTF24weM', 'GjLusGo2z3mnXPmebhhNt9ocMDJgfdxrDFctVF8Ev3Kg', '5bWgqeKbHpxVGxdxSEJ9FGjU8AyNhCMuGGhHFBoakQvj', 'DyzGYEhdgSn5EEUt4XXviavZ7v7SV2YGrYV8HX3Aw5XT', '81sG64oGK7Z1nhwGRnTNCgJq2zHZL2J14uH29cokUUtn'];   // same list as POOLS in server/api.js
 let   BASE_SYM   = 'Token';   // pool side A, shown in the price and split labels
 let   QUOTE_SYM  = 'USDC';    // pool side B, the token you deposit (USD1 in the SOL/USD1 pool)
 const BYREAL_API  = 'https://cainfin.onrender.com';
 const depositBase = 'MintB';   // deposits are in side B, QUOTE_SYM
+// The Pools page links every Byreal pool here. Deposits are sized in dollars and the range is sent with
+// 6 decimals, so they only work when side B is a dollar coin and side A isn't worth a tiny fraction of it.
+const canDeposit = (a, b) => b > 0.95 && b < 1.05 && a / b >= 0.001;
+const NO_DEPOSIT = "Cain can't open positions in this pool yet. You can add liquidity on byreal.io instead.";
 
 // base64 <-> bytes helpers (for (de)serializing unsigned transactions)
 function b64ToBytes(b64) {
@@ -1378,6 +1384,7 @@ async function realDeposit() {
     const baseMintPrice  = parseFloat(data?.baseMint?.price  || data?.mintA?.price  || '0');
     const quoteMintPrice = parseFloat(data?.quoteMint?.price || data?.mintB?.price  || '0');
     if (!baseMintPrice || !quoteMintPrice) { showToast('Pool price unavailable', 'red'); setIdle(); return; }
+    if (data.displayReversed || !canDeposit(baseMintPrice, quoteMintPrice)) { showToast(NO_DEPOSIT, 'red'); setIdle(); return; }   // before any fee or signature
     const currentPrice = baseMintPrice / quoteMintPrice;
     const frac = spreadFraction();
     const priceLower = (currentPrice * (1 - frac)).toFixed(6);
@@ -1529,6 +1536,8 @@ function applyPoolToUI(p) {
     document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(m => m.setAttribute('content', pair + ' LP - Cain'));
     document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(m => m.setAttribute('content', a + ' ' + b + ' Cain Liquidity Pool on Solana'));
   }
+  document.getElementById('vault-audited').hidden = !CAIN_POOLS.includes(BYREAL_POOL);
+  if (p.a.price && p.b.price) document.getElementById('no-deposit').hidden = canDeposit(p.a.price, p.b.price);
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   set('deposit-apy', PoolInfo.pct(p.apr24h));
   set('deposit-tvl', fmtUSD(p.tvl));

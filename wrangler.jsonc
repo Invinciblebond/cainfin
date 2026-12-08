@@ -1,13 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cainfin",
-  // The site's own backend: answers /api/... only. Its keys come from .env:
-  //   wrangler deploy -c wrangler.jsonc --secrets-file .env
+  // The site's own backend: answers /api/... only. Pushing to GitHub publishes it.
+  // Its keys are set in the Cloudflare dashboard: cainfin > Settings > Variables and Secrets, type Secret.
   "main": "server/api.js",
   "compatibility_date": "2026-05-19",
   "ratelimits": [
     { "name": "API_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
     { "name": "PIN_LIMIT", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  // Coins launched on Cain, shown on the home page. The database is made in
+  // the dashboard (D1 > Create Database); its id goes here as "database_id" (it isn't a secret).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cain-launches", "database_id": "44d383aa-9678-4913-9ba0-25fb7d1cf4a9" }
   ],
   "observability": {
     "enabled": true

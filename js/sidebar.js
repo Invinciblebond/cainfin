@@ -32,7 +32,7 @@
   var TABS = [
     { label: 'Earn', href: '/',
       /* Vault detail pages live under Earn, so they highlight it too. */
-      match: ['/', '/index.html', '/vault.html', '/sp500lp.html', '/solusdcvault.html', '/MainVaultPage.html'] },
+      match: ['/', '/index.html', '/vault.html', '/sp500lp.html', '/solusdcvault.html', '/MainVaultPage.html', '/Pools.html'] },
     { label: 'Swap', href: '/Swap.html', match: ['/Swap.html'] },
     { label: 'Lending', href: '/Lending.html', match: ['/Lending.html'] },
     { label: 'Portfolio', href: '/Portfolio.html', match: ['/Portfolio.html'] },
@@ -44,6 +44,7 @@
   var MORE = [
     { head: 'Data' },
     { label: 'Yields & Market', href: '/YieldLeaderboard.html', match: ['/YieldLeaderboard.html', '/MarketInfo.html'] },
+    { label: 'Byreal Pools', href: '/Pools.html', match: ['/Pools.html'] },
     { label: 'User Wallet Search', href: '/WalletSearch.html', match: ['/WalletSearch.html'] },
     { head: 'Cain' },
     { label: 'Blog', href: '/blog.html', match: ['/blog.html', '/blog/post.html'] },

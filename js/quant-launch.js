@@ -8,6 +8,8 @@
  *     builds and dry-runs the call; the visitor's browser wallet signs and sends.
  *   Images go to /api/pin, our own backend. Flap and Four.meme only show coins
  *     whose image sits on their own servers, so those two upload there.
+ *   Every launch is reported to /api/launches, which checks it on-chain and lists
+ *   it under "Token Launches on Cain" on the home page.
  *   Nothing is sent before the review step, and every launch that fails its dry
  *   run stops there.
  * Loaded after PumpFunQuant.html's main script.
@@ -86,12 +88,13 @@
       say("Uploading to Flap…"); const fd = new FormData();
       fd.append("operations", JSON.stringify({query:"mutation Create($file: Upload!, $meta: MetadataInput!) { create(file: $file, meta: $meta) }", variables:{file:null, meta:{website:f.website || null, twitter:f.twitter || null, telegram:f.telegram || null, description:f.description, creator:"0x0000000000000000000000000000000000000000"}}})); fd.append("map", '{"0":["variables.file"]}'); fd.append("0", S.img.file, S.img.file.name);
       let j; try { j = await (await fetch("https://funcs.flap.sh/api/upload", {method:"POST", body:fd})).json(); } catch { throw new Error("Flap's upload service didn't answer. Try again."); }
-      const cid = j?.data?.create; if (!/^[A-Za-z0-9]{40,80}$/.test(cid || "")) throw new Error("Flap refused the upload" + (j?.errors?.[0]?.message ? ": " + String(j.errors[0].message).slice(0, 140) : ".")); v = {cid};
+      const cid = j?.data?.create; if (!/^[A-Za-z0-9]{40,80}$/.test(cid || "")) throw new Error("Flap refused the upload" + (j?.errors?.[0]?.message ? ": " + String(j.errors[0].message).slice(0, 140) : "."));
+      v = {cid, image:(await Promise.race([pin(f, S.img.file).catch(() => null), sleep(10000)]))?.image || ""};   // Flap gives no image link: this copy is for Cain's home page
     } else if (P().up === "four") {
       const w = W(); say("Sign in to Four.meme in your wallet. This signature costs nothing.");
       if (!S.four || S.four.a !== w.address) { const n = (await jpost("four/nonce", {address:w.address})).data, sig = await w.p.request({method:"personal_sign", params:["0x" + [...enc("You are sign in Meme " + n)].map(b => b.toString(16).padStart(2, "0")).join(""), w.address]}); S.four = {a:w.address, t:(await jpost("four/login", {address:w.address, signature:sig})).data}; }
       const h = {"X-Four-Session":S.four.t}, fd = new FormData(); fd.append("file", S.img.file, "image"); say("Uploading to Four.meme…");
-      try { const imgUrl = (await api("four/upload", {method:"POST", headers:h, body:fd})).data; v = {four:(await jpost("four/create", {name:f.name, symbol:f.symbol, description:f.description, website:f.website, twitter:f.twitter, telegram:f.telegram, buy:f.buy, imgUrl}, h)).data}; }
+      try { const imgUrl = (await api("four/upload", {method:"POST", headers:h, body:fd})).data; v = {four:(await jpost("four/create", {name:f.name, symbol:f.symbol, description:f.description, website:f.website, twitter:f.twitter, telegram:f.telegram, buy:f.buy, imgUrl}, h)).data, image:imgUrl}; }
       catch (e) { S.four = null; throw e; }
       if (!v.four?.createArg || !v.four.signature) throw new Error("Four.meme sent an incomplete answer. Try again.");
       return v;   // signed for one launch: never reused
@@ -127,6 +130,28 @@
   }
   const solWhy = s => { const m = /custom program error: 0x([0-9a-f]+)/i.exec((s.logs || []).filter(l => l.startsWith("Program " + LL)).join("\n")), t = m && LL_ERR[parseInt(m[1], 16)]; return t || s.error; };
 
+  /* ======================================================================== TOKEN LAUNCHES ON CAIN (home page)
+   * The server only lists coins made here. Proof on Solana: the new coin's key signs the report. On EVM: the
+   * launch call is registered before it is sent. Reports wait in this browser until the server has seen the
+   * launch on-chain, so closing the tab early doesn't lose one. None of this can stop a launch. */
+  const sent = () => { const q = lsGet("pw.lpSend"); return Array.isArray(q) ? q : []; }; let flushing = false, flushT, wait = 3000;
+  const later = ms => { clearTimeout(flushT); flushT = setTimeout(flush, ms); };
+  async function flush() {
+    if (flushing) return; flushing = true;
+    for (const x of sent()) {
+      let s = 0; try { s = (await fetch("/api/launches", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(x.r)})).status; } catch {}
+      const over = s === 200 || s === 400 || s === 422 || x.n >= 30, q = sent(), y = q.find(z => z.r.tx === x.r.tx); if (y) y.n++;   // 400 and 422: refused for good
+      lsSet("pw.lpSend", over ? q.filter(z => z !== y) : q);
+    }
+    flushing = false; if (sent().length) later(wait = Math.min(wait * 2, 120000));
+  }
+  function report(r) { lsSet("pw.lpSend", [...sent(), {r, n:0}].slice(-100)); later(wait = 3000); }
+  async function reportSol(mint, tx, image = "") { try { report({chain:"solana", token:mint.address, tx, image, sig:b58encode(await mint.sign(enc(`cain.finance launch\n${mint.address}\n${tx}\n${image}`)))}); } catch {} }
+  async function register(data, image) {
+    const b = Uint8Array.from(data.slice(2).match(/../g), x => parseInt(x, 16)), hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map(x => x.toString(16).padStart(2, "0")).join("");
+    await jpost("launches/plan", {hash, size:b.length, image:image || ""}); return hash;
+  }
+
   /* ======================================================================== CHECK -> REVIEW -> LAUNCH */
   const PRIO = 500000;   // 0.0005 SOL
   function read() {
@@ -153,7 +178,7 @@
     say("Checking the launch on " + chainSel.name(S.chain) + "…");
     if (!b.approve) { const s = await K.simulate(b.tx, w.address, {rich:true}); if (!s.ok) throw new Error(s.error); }
     const c = await K.cost(b.tx, w.address), pay = b.tx.value + (S.pad === "argus" ? K.util.parseEther(f.buy) : 0n), total = pay + (c.gasCost || 0n);
-    return {at:Date.now(), f:full, b, short:c.balance < total, rows:[["First buy", n6(f.buy) + " " + sym], ["Launch fee", b.fee ? n6(F(b.fee)) + " " + sym : "Free"], ["Network fee", c.gasCost ? about(F(c.gasCost)) + " " + sym : "shown by your wallet"], ["Total", n6(F(total)) + " " + sym, 1], ["In your wallet", n6(F(c.balance)) + " " + sym]]};
+    return {at:Date.now(), f:full, b, reg:register(b.tx.data, full.image).catch(() => null), short:c.balance < total, rows:[["First buy", n6(f.buy) + " " + sym], ["Launch fee", b.fee ? n6(F(b.fee)) + " " + sym : "Free"], ["Network fee", c.gasCost ? about(F(c.gasCost)) + " " + sym : "shown by your wallet"], ["Total", n6(F(total)) + " " + sym, 1], ["In your wallet", n6(F(c.balance)) + " " + sym]]};
   }
   const check = () => run(async () => { const f = read(); if (!W()) throw new Error("Connect a wallet first."); S.plan = await prepare(f); S.stage = "review"; say(""); });
   const send = () => run(async () => {
@@ -163,7 +188,7 @@
       const b = await solIxs(w.address, p.mint.address, p.f, p.lam, {cu:Math.ceil(p.s.units * 1.3) + 10000, prio:PRIO, min:p.s.dTok ? p.s.dTok * 95n / 100n : 1n}), bh = (await trpc("getLatestBlockhash", [{commitment:"confirmed"}])).value.blockhash, {message, signers} = txb.compile(w.address, b.ixs, bh);
       if (signers.length !== 2 || signers[0] !== w.address || signers[1] !== p.mint.address) throw new Error("Unexpected signer list; nothing was sent.");
       say("Confirm the launch in your wallet…"); const r = await w.sign(message), raw = txb.wire(r.message, [r.sig, await p.mint.sign(r.message)]); if (raw.length > 1232) throw new Error("The transaction is too big for Solana. Shorten the name.");
-      e.token = p.mint.address; e.tx = b58encode(r.sig); note(e); say("Sent. Waiting for Solana…");
+      e.token = p.mint.address; e.tx = b58encode(r.sig); note(e); reportSol(p.mint, e.tx, p.f.image); say("Sent. Waiting for Solana…");
       const res = await trade.deliver(txb.b64(raw), e.tx, {venue:"curve"}, "off"); e.status = res.status === "confirmed" ? "live" : res.status; note(e);
       if (res.status !== "confirmed") { S.stage = "form"; throw new Error(res.status === "failed" ? "Solana refused the launch: " + res.err : "Solana didn't confirm the launch within 45 seconds. Check the link under Your launches before trying again."); }
     } else {
@@ -172,7 +197,8 @@
       const go = t => w.p.request({method:"eth_sendTransaction", params:[K.hexTx(t, w.address)]});
       if (p.b.approve) { say("Step 1 of 2: allow Argus to take your first buy in USDC…"); const r = await K.receipt(id, await go(p.b.approve)); if (r.status !== "success") throw new Error("The USDC approval failed. Nothing was launched."); delete p.b.approve; }
       const s = await K.simulate(p.b.tx, w.address); if (!s.ok) throw new Error(s.error);   // last check with the real balance
-      say("Confirm the launch in your wallet…"); e.tx = await go(p.b.tx); note(e); say("Sent. Waiting for " + chainSel.name(S.chain) + "…");
+      await Promise.race([p.reg, sleep(4000)]);
+      say("Confirm the launch in your wallet…"); e.tx = await go(p.b.tx); note(e); p.reg.then(hash => { if (hash) report({chain:e.chain, tx:e.tx, hash}); }); say("Sent. Waiting for " + chainSel.name(S.chain) + "…");
       let r; try { r = await K.receipt(id, e.tx); } catch { S.stage = "form"; throw new Error("No confirmation yet. Check the link under Your launches before trying again."); }
       e.status = r.status === "success" ? "live" : "failed"; e.token = r.status === "success" ? K.tokenFrom(r) || p.b.token || null : null; note(e); if (r.status !== "success") { S.stage = "form"; throw new Error("The launch failed on-chain. Only the network fee was spent."); }
     }
@@ -202,7 +228,7 @@
   }
   const review = () => { const p = S.plan, f = p.f; return `<div class="card lp-card"><div class="lp-rv">${S.img ? `<img src="${S.img.url}" alt="">` : ""}<div><h2>${esc(f.name)} <span>${esc(f.symbol)}</span></h2><p class="sub">${esc(P().name)} on ${esc(chainSel.name(S.chain))}${P().fee ? ` · ${f.tax}% trade fee` : ""}</p></div></div>
     <dl class="lp-dl">${p.rows.map(r => `<div class="${r[2] ? "tot" : ""}"><dt>${r[0]}</dt><dd class="mono">${esc(r[1])}</dd></div>`).join("")}${p.tokens ? `<div><dt>You get about</dt><dd class="mono">${compact(p.tokens)} ${esc(f.symbol)}</dd></div>` : ""}</dl>
-    <p class="note">${p.b?.approve ? "Two confirmations: first your wallet allows the USDC for the first buy, then it launches. " : "The dry run passed. "}Launching is real and can't be undone, and the coin's details can't be edited later.</p>
+    <p class="note">${p.b?.approve ? "Two confirmations: first your wallet allows the USDC for the first buy, then it launches. " : "The dry run passed. "}Launching is real and can't be undone, and the coin's details can't be edited later. It will also be listed on Cain's home page.</p>
     <div class="lp-go"><button type="button" class="btn primary lg" data-a="send"${S.busy || p.short ? " disabled" : ""}>${S.busy ? "Working…" : p.short ? "Not enough in this wallet" : "Launch now"}</button><button type="button" class="btn lg" data-a="back"${S.busy ? " disabled" : ""}>Back</button><span class="lp-note ${S.cls}" id="lpNote" role="status" aria-live="polite">${esc(S.note)}</span></div></div>`; };
   const done = () => { const e = S.done; return `<div class="card lp-card"><h2 class="lp-ok">${esc(e.name)} is live</h2>${e.token ? `<p class="mono lp-ad">${esc(e.token)}</p>` : ""}<div class="lp-go">${e.token ? `<a class="btn primary lg" href="${esc(page(e))}">Open coin page</a><button type="button" class="btn lg" data-a="copy">Copy address</button>` : ""}<a class="btn lg" href="${EXP(e.chain)}/tx/${esc(e.tx)}" target="_blank" rel="noopener">Transaction ↗</a><button type="button" class="btn lg" data-a="again">Launch another</button></div></div>`; };
   const log = () => S.log.length ? `<div class="card"><div class="card-h"><h2>Your launches</h2><span class="sub">kept in this browser</span></div><div class="tablewrap" style="min-height:0"><table class="lb qm-t"><thead><tr><th>Coin</th><th>Launchpad</th><th>Chain</th><th>When</th><th>Status</th><th></th></tr></thead><tbody>${S.log.map(e => `<tr><td><b>${esc(e.symbol)}</b> <span class="sub">${esc(e.name)}</span></td><td>${esc(PADS[e.pad]?.name || e.pad)}</td><td>${esc(chainSel.name(e.chain))}</td><td class="mono">${fmt.date(e.t)}</td><td class="${e.status === "live" ? "up" : e.status === "failed" ? "dn" : "amb"}">${esc({live:"Live", failed:"Failed", sent:"Sent", expired:"Not confirmed"}[e.status] || e.status)}</td><td>${e.status === "live" && e.token ? `<a class="btn xs" href="${esc(page(e))}">Open</a> ` : ""}<a class="btn xs" href="${EXP(e.chain)}/tx/${esc(e.tx)}" target="_blank" rel="noopener">Transaction ↗</a></td></tr>`).join("")}</tbody></table></div></div>` : "";
@@ -239,7 +265,7 @@
   XRENDER.launch = () => { const k = location.hash.split("/")[2]; if (PADS[k]) { if (!S.busy) pickPad(k); history.replaceState(null, "", "#/launch"); if (!S.busy) return; } discover(); if (S.pad === "bulk") studio(); render(); setTimeout(() => { if (route.page === "launch" && !S.busy && S.stage === "form" && !W() && !box.contains(document.activeElement)) render(); }, 400); };
 
   /* the bulk studio uploads through our backend too */
-  launch.uploadOne = async d => { const f = launch.images.get(d.id)?.file; if (!f) throw new Error("no image chosen"); d.uri = (await pin(d, f, true)).uri; d.uploaded = true; };
+  launch.uploadOne = async d => { const f = launch.images.get(d.id)?.file; if (!f) throw new Error("no image chosen"); const up = await pin(d, f, true); d.uri = up.uri; d.pin = up; d.uploaded = true; };
 
   const css = document.createElement("style"); css.textContent = `
 #p-launch.alt>:not(.lp){display:none!important}
@@ -258,6 +284,7 @@
 @media(max-width:1024px){.lp-pads{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:768px){.lp-pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lp-pads button{padding:12px}.lp-pads small{display:none}.lp-card{padding:18px 16px!important}.lp-main{grid-template-columns:1fr}.lp-img{aspect-ratio:auto;height:150px}.lp-img:has(img){width:150px}.lp-2 .lp-f:only-child{grid-column:1/-1}.lp-3{grid-template-columns:1fr}.lp-go .btn.lg{flex:1 1 auto}.lp-note{flex-basis:100%}}`;
   document.head.append(css);
-  window.quantLaunch = {S, PADS, labIxs, solWhy, check, send, kit};
+  window.quantLaunch = {S, PADS, labIxs, solWhy, check, send, kit, reportSol, register, report};
+  if (sent().length) later(4000);
   if (route.page === "launch") XRENDER.launch(); else el.classList.toggle("alt", S.pad !== "bulk");
 })();

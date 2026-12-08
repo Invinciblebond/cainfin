@@ -28,6 +28,7 @@ const PUBLIC = [
   { url: '/Portfolio.html',              priority: '0.7', changefreq: 'weekly'  },
   { url: '/CainToken.html',              priority: '0.9', changefreq: 'weekly'  },
   { url: '/YieldLeaderboard.html',       priority: '0.8', changefreq: 'daily'   },
+  { url: '/Pools.html',                  priority: '0.8', changefreq: 'daily'   },
   { url: '/WalletSearch.html',           priority: '0.7', changefreq: 'weekly'  },
   { url: '/PumpFunQuant.html',           priority: '0.8', changefreq: 'daily'   },
   { url: '/sp500lp.html',                priority: '0.8', changefreq: 'weekly'  },

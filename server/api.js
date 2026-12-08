@@ -2,8 +2,8 @@
 // the website (see "main" in wrangler.jsonc), so pages call /api/... on cain.finance
 // and no separate Worker is needed. Everything that isn't /api/ is a normal page.
 //
-// Keys come from .env. After changing it:  wrangler deploy -c wrangler.jsonc --secrets-file .env
-// Local test:                              wrangler dev -c wrangler.jsonc   (reads .env)
+// Publish:     push to GitHub. Keys:  Cloudflare dashboard > cainfin > Settings > Variables and Secrets (type Secret)
+// Local test:  wrangler dev -c wrangler.jsonc   (reads .env)
 //
 // Callers can't send their own queries or URLs: every route below is fixed.
 //   GET  /api/health                                       which keys are set (true/false only)
@@ -16,8 +16,17 @@
 //   GET  /api/pool/history?id=..                           its hourly (about 6 weeks) and daily (6 months) candles;
 //                                                          &backup=1: 30 days, from Bitquery
 //   GET  /api/pool/trades?id=..                            its latest trades
+//   GET  /api/byreal                                       every pool on Byreal, for the Pools page
+//   GET  /api/byreal/yields?part=0                         Byreal's own APR, TVL and volume, 12 pools at a time
 //   POST /api/pin            form: image, name, symbol, description, twitter, telegram, website
 //   POST /api/four/nonce|login|upload|create               Four.meme's launch steps
+//   GET  /api/launches                                     "Token Launches on Cain": the newest coins made here
+//   POST /api/launches/plan  {hash, size, image}           EVM: registers a launch just before it is sent
+//   POST /api/launches       {chain, tx, ...}              adds a launch once it is on-chain
+//
+// Launches are kept in a D1 database (binding DB, see wrangler.jsonc). The tables are made on
+// first use. To take a coin off the home page: Cloudflare dashboard > D1 > cain-launches > Console, then run
+//   UPDATE launches SET hidden = 1 WHERE token = '<address>'      (EVM addresses in lower case)
 
 const BITQUERY = 'https://streaming.bitquery.io/graphql', PINATA = 'https://api.pinata.cloud', FOUR = 'https://four.meme/meme-api/v1';
 const NETS = new Set(['elysium', 'robinhood']), HOURS = new Set(['1', '6', '24', '72', '168']);
@@ -228,6 +237,31 @@ async function poolTrades(id) {
   return { trades: (j?.data || []).slice(0, 300).map(({ attributes: t }) => ({ t: Date.parse(t.block_timestamp), tx: t.tx_hash, who: t.tx_from_address, from: t.from_token_address, sold: fin(t.from_token_amount), got: fin(t.to_token_amount), usd: fin(t.volume_in_usd) })) };
 }
 
+/* ---------- The Pools page: every pool on Byreal. GeckoTerminal has the whole list (20 a page) but no yields;
+   those come from Byreal pool by pool, in parts, because one request here may only make 50 of its own. */
+const PART = 12;
+async function byrealList() {
+  const out = new Map();
+  for (let page = 1; page <= 8; page++) {
+    const j = await getJson(`${GECKO.replace('/pools/', '/dexes/byreal/pools')}?include=base_token,quote_token&page=${page}`, { headers: { Accept: 'application/json' } }); if (!Array.isArray(j?.data)) throw new ApiError('The pool list is busy.', 502);
+    const tokens = new Map((j.included || []).map(t => [t.id, t.attributes]));
+    const side = (p, k) => { const t = tokens.get(p.relationships?.[k + '_token']?.data?.id); return t && { symbol: clean(t.symbol, 16), name: clean(t.name, 48), mint: t.address, image: /^https:\/\/[^\s"'<>]+$/.test(t.image_url || '') ? t.image_url : '' }; };
+    for (const p of j.data) {
+      const x = p.attributes, a = side(p, 'base'), b = side(p, 'quote'); if (!a || !b || !MINT.test(x.address)) continue;
+      out.set(x.address, { id: x.address, a, b, price: fin(x.base_token_price_usd), change: fin(x.price_change_percentage?.h24), tvl: fin(x.reserve_in_usd), volume: fin(x.volume_usd?.h24), traders: x.transactions?.h24?.unique_traders ?? null, created: Date.parse(x.pool_created_at) || null });
+    }
+    if (j.data.length < 20) break;
+  }
+  if (!out.size) throw new ApiError('The pool list is busy.', 502);
+  const pools = [...out.values()].sort((a, b) => a.id < b.id ? -1 : 1); return { pools, parts: Math.ceil(pools.length / PART) };   // fixed order, so a part always means the same pools
+}
+const byrealPools = (url, ctx) => cached(url, 'byreal-list', 300, byrealList, ctx, 86400);
+async function byrealYields(part, url, ctx) {
+  const ids = (await (await byrealPools(url, ctx)).json()).pools.slice(part * PART, (part + 1) * PART).map(p => p.id); if (!ids.length) throw new ApiError('No such part.', 404);
+  const got = (await Promise.all(ids.map(id => byreal(id).then(summary).catch(() => null)))).filter(Boolean); if (!got.length) throw new ApiError("Byreal didn't answer.", 502);
+  return { all: got.length === ids.length, yields: got.map(p => ({ id: p.id, tvl: p.tvl, volume: p.volume24h, apr: p.apr24h, apr7d: p.apr7d })) };
+}
+
 /* ---------- Pinata: one image + its metadata file */
 const text = (v, max) => (typeof v === 'string' ? v : '').trim().slice(0, max);
 const link = v => { const s = text(v, 200); if (!s) return ''; try { const u = new URL(s); if (u.protocol === 'https:' || u.protocol === 'http:') return u.href; } catch {} throw new ApiError('Links must start with https://', 400); };
@@ -295,6 +329,106 @@ async function four(step, request) {
   return json({ data: step === 'create' ? { createArg: j.data?.createArg, signature: j.data?.signature } : j.data });
 }
 
+/* ---------- Token Launches on Cain. Only coins launched from this site get in, and what is shown (name,
+   symbol, creator, time) is read from the chain, never taken from the browser. Proof that Cain's page made it:
+     Solana: the new coin's own key signs the report. That key only ever exists in the tab that launched it.
+     EVM: the page registers a hash of the launch call before sending it. The call can't be known in advance
+          by anyone else (it holds a random salt or a fresh upload), and it has to land after it was registered. */
+const PUMP_CREATE = [214, 144, 76, 236, 95, 139, 49, 180], LAB = 'LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj', LAB_CREATE = [[67, 153, 175, 39, 218, 16, 38, 32], [37, 190, 126, 222, 44, 154, 171, 17]], BONK = 'FfYek5vEz23cMkWsdJwG2oa6EphsvXSHrGpdALN4g6W1';
+const CLANKER = '0xca111dcdd2ce924c3378d6514fdcbc46217bca16';
+const EVM = {   // node, and the launch contracts js/src/launch-kit.src.js sends to
+  bsc: { rpc: 'https://bsc-rpc.publicnode.com', to: { [CLANKER]: 'clanker', '0x5c952063c7fc8610ffdb798152d69f0b9550762b': 'four', '0xe2ce6ab80874fa9fa2aae65d277dd6b8e65c9de0': 'flap', '0x52609d5dc0f34b4d077dc6f568b17beb0878ab67': 'genius', '0x070e71483e07b219b0509193a885e514fe4aa33e': 'genius' } },
+  base: { rpc: 'https://base-rpc.publicnode.com', to: { '0x572e88d3cd7f23e4241eb6cedd96667271bf09a0': 'clanker', '0x0000bc1c4fd15dd79029af8f5d77d68ae4490000': 'flap' } },
+  robinhood: { rpc: 'https://rpc.mainnet.chain.robinhood.com', to: { [CLANKER]: 'clanker', '0x26605f322f7ff986f381bb9a6e3f5dab0beaeb09': 'flap', '0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e': 'pons', '0xe33e9e479df8802cb0866d5d05258bec4cf62948': 'pons', '0xe8cc4431adf8b5a847c113ef0c6af9043219cb37': 'bags' } },
+  elysium: { rpc: 'https://rpc.elysium.kinetiq.xyz', to: { [CLANKER]: 'clanker', '0x38d3ef3a06d18fa3286fb5deafe611be725fcd15': 'montra' } },
+  arc: { rpc: 'https://arc-rpc.publicnode.com', to: { [CLANKER]: 'clanker', '0xb021be536808f551b31789422fd28a6c9c6e97da': 'argus' } },
+};
+const HASH = /^[0-9a-f]{64}$/, SIG = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/, LAUNCH_IMG = [/^https:\/\/ipfs\.io\/ipfs\/[A-Za-z0-9]{40,80}$/, /^https:\/\/([a-z0-9-]+\.)*four\.meme\/[\w./%-]{1,300}$/];
+const launchImage = v => { const s = text(v, 400); return LAUNCH_IMG.some(r => r.test(s)) ? s : ''; };
+const clean = (v, max) => [...String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, '').trim()].slice(0, max).join('');
+const notYet = () => new ApiError("The launch isn't confirmed yet.", 425, 5), refuse = why => new ApiError(why, 422);
+const hexBytes = h => Uint8Array.from(h.slice(2).match(/../g) || [], x => parseInt(x, 16));
+
+let tables;
+function db(env) {
+  if (!env.DB) throw new ApiError('The launch list is not set up on the server yet.', 503);
+  return tables ||= env.DB.batch([
+    'CREATE TABLE IF NOT EXISTS launches (chain TEXT NOT NULL, token TEXT NOT NULL, pad TEXT NOT NULL, name TEXT NOT NULL, symbol TEXT NOT NULL, image TEXT NOT NULL, creator TEXT NOT NULL, tx TEXT NOT NULL, t INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (chain, token))',
+    'CREATE INDEX IF NOT EXISTS launches_new ON launches (t DESC) WHERE hidden = 0',
+    'CREATE TABLE IF NOT EXISTS plans (hash TEXT PRIMARY KEY, size INTEGER NOT NULL, image TEXT NOT NULL, at INTEGER NOT NULL)',
+  ].map(q => env.DB.prepare(q))).then(() => env.DB, err => { tables = null; throw err; });
+}
+
+/* First node that has an answer; null when they answer but don't know it (yet). */
+async function node(urls, method, params) {
+  let up = false;
+  for (const u of urls) {
+    try { const j = await getJson(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }, 8000); if (j.error) continue; up = true; if (j.result != null) return j.result; } catch {}
+  }
+  if (!up) throw new ApiError("The blockchain node didn't answer.", 502, 15); return null;
+}
+
+function unbase58(s) {
+  let n = 0n; for (const c of s) { const i = B58.indexOf(c); if (i < 0) throw refuse('Bad base58.'); n = n * 58n + BigInt(i); }
+  const out = []; while (n) { out.unshift(Number(n & 255n)); n >>= 8n; } for (const c of s) { if (c !== '1') break; out.unshift(0); } return Uint8Array.from(out);
+}
+/* The coin a Solana transaction creates: {mint, pad, name, symbol}, or null. */
+function solanaCreate(tx) {
+  const m = tx.transaction.message, keys = [...m.accountKeys, ...(tx.meta.loadedAddresses?.writable || []), ...(tx.meta.loadedAddresses?.readonly || [])];
+  for (const ix of m.instructions) {
+    const prog = keys[ix.programIdIndex], acc = ix.accounts.map(i => keys[i]); if (prog !== PUMP[0] && prog !== LAB) continue;
+    const d = unbase58(ix.data), is = x => x.every((b, i) => d[i] === b), lab = prog === LAB; if (lab ? !LAB_CREATE.some(is) : !is(PUMP_CREATE)) continue;
+    let o = lab ? 9 : 8; const str = () => { const n = new DataView(d.buffer).getUint32(o, true), s = new TextDecoder().decode(d.subarray(o + 4, o + 4 + n)); o += 4 + n; return s; };
+    const mint = acc[lab ? 6 : 0]; if (m.accountKeys.indexOf(mint) >= m.header.numRequiredSignatures || !m.accountKeys.includes(mint)) return null;
+    return { mint, pad: !lab ? 'pump' : acc[3] === BONK ? 'bonk' : 'stonk', name: str(), symbol: str() };
+  }
+  return null;
+}
+async function solanaLaunch(b) {
+  const token = text(b.token, 44), id = text(b.tx, 90), image = launchImage(b.image), sig = text(b.sig, 90); if (!MINT.test(token) || !SIG.test(id) || !SIG.test(sig)) throw new ApiError('Bad launch report.', 400);
+  const raw = unbase58(token), proof = unbase58(sig); if (raw.length !== 32 || proof.length !== 64) throw new ApiError('Bad launch report.', 400);
+  const key = await crypto.subtle.importKey('raw', raw, { name: 'Ed25519' }, false, ['verify']).catch(() => { throw new ApiError('Bad launch report.', 400); });
+  if (!await crypto.subtle.verify({ name: 'Ed25519' }, key, proof, new TextEncoder().encode(`cain.finance launch\n${token}\n${id}\n${image}`))) throw refuse("This launch wasn't made on Cain.");
+  const tx = await node(SOLANA, 'getTransaction', [id, { encoding: 'json', maxSupportedTransactionVersion: 1, commitment: 'confirmed' }]); if (!tx?.blockTime) throw notYet();
+  if (tx.meta?.err) throw refuse('The launch failed on-chain.');
+  const c = solanaCreate(tx); if (c?.mint !== token) throw refuse("That transaction doesn't launch this coin.");
+  return { chain: 'solana', token, pad: c.pad, name: c.name, symbol: c.symbol, image, creator: tx.transaction.message.accountKeys[0], tx: id, t: tx.blockTime * 1000 };
+}
+
+const abiText = h => { try { const d = hexBytes(h), n = new DataView(d.buffer), o = n.getUint32(28), l = n.getUint32(o + 28); return new TextDecoder().decode(d.subarray(o + 32, o + 32 + l)); } catch { return ''; } };
+async function evmLaunch(b, store) {
+  const net = EVM[b.chain], id = text(b.tx, 66).toLowerCase(), hash = text(b.hash, 64); if (!/^0x[0-9a-f]{64}$/.test(id) || !HASH.test(hash)) throw new ApiError('Bad launch report.', 400);
+  const plan = await store.prepare('SELECT size, image, at FROM plans WHERE hash = ?').bind(hash).first(); if (!plan) throw refuse("This launch wasn't made on Cain.");
+  const [tx, rc] = await Promise.all([node([net.rpc], 'eth_getTransactionByHash', [id]), node([net.rpc], 'eth_getTransactionReceipt', [id])]); if (!tx || !rc?.blockNumber) throw notYet();
+  const pad = net.to[String(tx.to).toLowerCase()]; if (!pad) throw refuse("That transaction isn't a launch.");
+  const call = hexBytes(tx.input).slice(0, plan.size);   // some wallets add their own tag after the call
+  if ([...new Uint8Array(await crypto.subtle.digest('SHA-256', call))].map(x => x.toString(16).padStart(2, '0')).join('') !== hash) throw refuse("This launch wasn't made on Cain.");
+  if (rc.status !== '0x1') throw refuse('The launch failed on-chain.');
+  // same rule as tokenFrom() in the launch kit: the first contract that minted supply and isn't a position NFT
+  const log = rc.logs.find(l => l.topics[0] === '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef' && l.topics.length === 3 && /^0x0{64}$/.test(l.topics[1]) && l.data !== '0x' && BigInt(l.data) >= 10n ** 20n); if (!log) throw refuse("That transaction doesn't launch a coin.");
+  const token = log.address.toLowerCase(), read = data => node([net.rpc], 'eth_call', [{ to: token, data }, 'latest']);
+  const [block, name, symbol] = await Promise.all([node([net.rpc], 'eth_getBlockByNumber', [rc.blockNumber, false]), read('0x06fdde03'), read('0x95d89b41')]); if (!block) throw notYet();
+  const t = Number(block.timestamp) * 1000; if (t + 999 < plan.at) throw refuse("This launch wasn't made on Cain.");
+  return { chain: b.chain, token, pad, name: abiText(name), symbol: abiText(symbol), image: plan.image, creator: tx.from.toLowerCase(), tx: id, t };
+}
+async function planLaunch(request, env) {
+  const b = await request.json().catch(() => null), hash = text(b?.hash, 64), size = Number(b?.size); if (!HASH.test(hash) || !Number.isInteger(size) || size < 4 || size > 200000) throw new ApiError('Bad launch report.', 400);
+  const store = await db(env), now = Date.now();
+  await store.batch([store.prepare('DELETE FROM plans WHERE at < ?').bind(now - 2 * 864e5), store.prepare('INSERT OR IGNORE INTO plans (hash, size, image, at) VALUES (?, ?, ?, ?)').bind(hash, size, launchImage(b.image), now)]);
+  return json({ ok: true });
+}
+async function addLaunch(request, env, url) {
+  const b = await request.json().catch(() => null); if (!b || (b.chain !== 'solana' && !Object.hasOwn(EVM, b.chain))) throw new ApiError('Bad launch report.', 400);
+  const store = await db(env), x = b.chain === 'solana' ? await solanaLaunch(b) : await evmLaunch(b, store);
+  const symbol = clean(x.symbol, 24), name = clean(x.name, 64) || symbol; if (!name) throw refuse('The coin has no name.');
+  await store.prepare('INSERT OR IGNORE INTO launches (chain, token, pad, name, symbol, image, creator, tx, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(x.chain, x.token, x.pad, name, symbol, x.image, x.creator, x.tx, x.t).run();
+  await caches.default.delete(new Request(`${url.origin}/__api-cache/cain-launches`));
+  return json({ ok: true });
+}
+async function cainLaunches(env) {
+  return { launches: (await (await db(env)).prepare('SELECT chain, token, pad, name, symbol, image, creator, tx, t FROM launches WHERE hidden = 0 ORDER BY t DESC LIMIT 30').all()).results };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -305,9 +439,12 @@ export default {
       if (request.method === 'GET') {
         await limit(env, 'api', ip, 60);
         if (path === 'health') return json({ market: !!env.BITQUERY_TOKEN, pin: !!env.PINATA_JWT });
+        if (path === 'launches') return await cached(url, 'cain-launches', 15, () => cainLaunches(env), ctx, 86400);
         if (path === 'market/launches') return await cached(url, 'launches', 60, () => launches(env), ctx);
         if (path === 'market/pump') { const mint = q.get('mint') || ''; if (!MINT.test(mint)) throw new ApiError('Bad token address.', 400); return await cached(url, 'pump-' + mint, 60, () => pumpHistory(env, mint), ctx); }
         if (path === 'pools') return await cached(url, 'pools', d => d.pools.length === POOLS.length && d.pools.every(p => p.market) ? 300 : 45, () => pools(url, ctx), ctx, 7200);
+        if (path === 'byreal') return await byrealPools(url, ctx);
+        if (path === 'byreal/yields') { const part = q.get('part') || '0'; if (!/^\d{1,2}$/.test(part)) throw new ApiError('No such part.', 404); return await cached(url, 'byreal-yields-' + Number(part), d => d.all ? 600 : 60, () => byrealYields(Number(part), url, ctx), ctx, 86400); }
         if (path === 'pool' || path === 'pool/history' || path === 'pool/trades') {
           const id = q.get('id') || ''; if (!MINT.test(id)) throw new ApiError('Bad pool address.', 400);
           if (path === 'pool') return await cached(url, 'pool-' + id, d => d.market && d.holds ? 120 : 30, () => pool(id, url, ctx), ctx, 1800);
@@ -325,6 +462,7 @@ export default {
       }
       if (request.method === 'POST') {
         if (path === 'pin') { await limit(env, 'pin', ip, 10); return await pin(request, env); }
+        if (path === 'launches' || path === 'launches/plan') { await limit(env, 'launch', ip, 60); return path === 'launches' ? await addLaunch(request, env, url) : await planLaunch(request, env); }
         const m = /^four\/(nonce|login|upload|create)$/.exec(path); if (m) { await limit(env, 'api', ip, 60); return await four(m[1], request); }
       }
       throw new ApiError('Not found.', 404);

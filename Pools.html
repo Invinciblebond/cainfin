@@ -1,0 +1,66 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head>
+<link rel="icon" type="image/png" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
+<link rel="apple-touch-icon" href="https://i.postimg.cc/nLK3nxCS/6fff818b-2da5-4e55-8836-05ca193b7ffb-removebg-preview.png">
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Cain - Byreal Pools</title>
+<meta name="description" content="Every liquidity pool on Byreal in one place: trending pairs, live fee APR, liquidity and volume. Search any pair and open it on Cain.">
+<meta property="og:url" content="https://cain.finance/Pools">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cain Finance">
+<meta property="og:title" content="Cain - Byreal Pools">
+<meta property="og:description" content="Trending Byreal pools with live fee APR, liquidity and volume. Search any pair.">
+<meta property="og:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cain - Byreal Pools">
+<meta name="twitter:description" content="Trending Byreal pools with live fee APR, liquidity and volume. Search any pair.">
+<meta name="twitter:image" content="https://i.ibb.co/q4kwtJH/ee973fab-08f0-4e27-b170-ecb250a9e08a.png">
+<link rel="canonical" href="https://cain.finance/Pools">
+<meta name="theme-color" content="#060606">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="stylesheet" href="/css/cain-page.css">
+<link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/cain-theme.css">
+<link rel="stylesheet" href="/css/cain-dream.css">
+<link rel="stylesheet" href="/css/dream-ui.css">
+</head>
+<body class="cx cx-app h-full font-sans">
+<div class="flex h-full">
+
+<!-- Sidebar: shared markup lives in /js/sidebar.js - edit that one file to update every page. -->
+<script src="/js/sidebar.js"></script>
+
+<main class="flex-1 flex flex-col h-full overflow-y-auto">
+<div class="dz workspace" id="pools-page">
+
+  <!-- Wallet widget mount: moved into the top bar by /js/sidebar.js -->
+  <div class="hide-mount"><div id="cain-wallet-root"></div></div>
+
+  <a class="muted small dz-back" href="/#vaults">← Cain vaults</a>
+  <div class="page-head" style="padding-top:0">
+    <div>
+      <h1 class="page-title">Byreal <em>pools</em></h1>
+      <p class="page-sub">Every liquidity pool on Byreal. Find a pair, compare what it pays, and open it to add liquidity.</p>
+    </div>
+  </div>
+
+  <section class="card" aria-label="Pools">
+    <div class="card-header">
+      <input class="input lg" id="bp-q" type="search" placeholder="Search a coin, pair or address" aria-label="Search pools" autocomplete="off" spellcheck="false">
+      <div class="pill-group" id="bp-sort" role="group" aria-label="Sort pools">
+        <button type="button" class="pill active" data-s="traders" aria-pressed="true">Trending</button><button type="button" class="pill" data-s="apr" aria-pressed="false">Highest APR</button><button type="button" class="pill" data-s="volume" aria-pressed="false">Most volume</button><button type="button" class="pill" data-s="tvl" aria-pressed="false">Most liquidity</button><button type="button" class="pill" data-s="created" aria-pressed="false">Newest</button>
+      </div>
+    </div>
+    <div id="bp-body" aria-live="polite"><div class="empty">Loading pools…</div></div>
+    <p class="note" style="margin-top:14px">Trending ranks pools by how many wallets traded in the last 24 hours. Fee APR is the last 24 hours of trading fees over a full year, as reported by Byreal: it changes daily and isn't a promise. Cain doesn't review these pools, and anyone can create one. Check both coins before adding liquidity.</p>
+  </section>
+</div>
+</main>
+</div>
+<script src="/js/byreal-pools.js" defer></script>
+<script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
+<script src="/js/visit-beacon.js" defer></script>
+<script src="/js/cain-theme.js"></script>
+</body></html>
