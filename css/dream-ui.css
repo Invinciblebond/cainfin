@@ -688,6 +688,7 @@ body.cx main .dz .lp-bound input { flex: 1; width: 100%; min-width: 0; height: 2
 .dz .lp-tag { position: absolute; left: 8px; top: 16px; transform: translateY(-50%); padding: 2px 7px; border-radius: 6px; background: #13351f; color: #7fe9b4; font: 11px/1.45 var(--font-mono); }
 .dz .lp-x { display: flex; justify-content: space-between; margin: 10px 92px 0 0; font: 11px/1 var(--font-mono); color: #77777a; }
 .dz .lp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; } .dz .lp-live { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; } .dz .lp-live b { font-size: 20px; font-weight: 400; letter-spacing: -.5px; color: #3fd68c; font-variant-numeric: tabular-nums; }
+@media (max-width: 1024px) { #vault-page .split > aside { order: -1; } }   /* one column: the deposit form, with the chart in it, comes first */
 .dz #lp-chart-slot > .card { margin: 16px 0 0; padding: 14px; background: var(--bg-inset); border: 1px solid var(--rule-subtle); } .dz #lp-chart-slot .lp-off { background: rgba(10, 10, 11, .55); }
 @media (max-width: 640px) { .dz .lp-plot { margin-right: 74px; } .dz .lp-x { margin-right: 74px; } .dz .lp-x span:nth-child(even) { display: none; } }
 
