@@ -614,5 +614,6 @@
   window.cainSources = {
     CAIN_FEE_ON, CHAINS, QUOTE_TTL, WSOL, ZERO, chainOf, vmOf, keyOf, isNative, addressProblem, compare, track, searchEvm, evmBalance,
     evm, evmWallets, connectEvm, disconnectEvm,
+    evmTools: { chainRpc, onChain, mined, allowance, sendEvm }, // used by revert-earn.js
   };
 })();

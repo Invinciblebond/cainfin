@@ -268,7 +268,7 @@
   <div class="page-head">
     <div>
       <h1 class="page-title">Lend or <em>borrow</em></h1>
-      <p class="page-sub">Earn yield on deposits or borrow against collateral, powered by Jupiter Lend.</p>
+      <p class="page-sub">Earn yield on deposits or borrow against collateral, powered by Jupiter Lend and Revert.</p>
     </div>
     <div class="pill-group lend-tabs">
       <button class="pill lend-tab active" id="tab-earn" onclick="switchTab('earn')">Earn</button>
@@ -311,6 +311,21 @@
       </div>
       <p class="note" style="margin-top:14px">Deposits route through <b class="white" style="font-weight:400">Jupiter Lend</b>. You receive jl-tokens representing your share; interest accrues automatically. Withdrawals are subject to available liquidity. See the <a href="/Earnterms" style="color:#777;">Earn Terms</a>.</p>
     </section>
+
+    <!-- Revert's USDC vaults on Base and Ethereum: filled in by /js/revert-earn.js -->
+    <section class="card" id="revert-card">
+      <div class="card-header" style="flex-wrap:wrap;gap:10px">
+        <div class="card-title-row"><span class="live-dot"></span><span>USDC on Base and Ethereum</span></div>
+        <div class="row" id="revert-wallet" style="gap:8px;flex-wrap:wrap"></div>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Asset</th><th class="num">Deposit APR</th><th class="num">Total deposits</th><th class="num" title="USDC not lent out, so it can be withdrawn right now">Free to withdraw</th><th class="num">Your deposit</th><th class="num">Actions</th></tr></thead>
+          <tbody id="revert-body"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:14px">These vaults belong to <a href="https://revert.finance" target="_blank" rel="noopener" style="color:#777;">Revert</a>, a separate project. Cain never holds your USDC and adds no fee. Revert lends it to people who borrow against Uniswap positions. If the rest is lent out, you have to wait to withdraw, and bad loans or a contract bug could lose you money. To borrow, use Revert's own site. See the <a href="/Riskdisclosurestatement" style="color:#777;">Risk Disclosure</a>.</p>
+    </section>
   </div>
 
   <!-- BORROW -->
@@ -348,10 +363,10 @@
   function set(id, v) { var e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; }
   function sum(bodyId, col, sub) { var t = 0; document.querySelectorAll('#' + bodyId + ' > tr').forEach(function (tr) { var td = tr.children[col]; if (!td) return; var el = sub ? td.querySelector('.rv-cat') : td; t += num(el ? el.textContent : ''); }); return t; }
   function update() {
-    set('lk-supplied', usd(sum('earn-positions-body', 2)));
+    set('lk-supplied', usd(sum('earn-positions-body', 2) + sum('revert-body', 4)));
     set('lk-borrowed', usd(sum('borrow-positions-body', 2, true)));
     var best = 0, n = 0; document.querySelectorAll('#earn-markets-body > tr').forEach(function (tr) { n++; var v = num(tr.children[1] && tr.children[1].textContent); if (v > best) best = v; });
-    if (n) { set('lk-best', best.toFixed(2) + '%'); set('lk-markets', String(n + document.querySelectorAll('#borrow-markets-body > tr').length)); }
+    if (n) { set('lk-best', best.toFixed(2) + '%'); set('lk-markets', String(n + document.querySelectorAll('#borrow-markets-body > tr, #revert-body > tr').length)); }
     filter();
   }
   function filter() {
@@ -359,7 +374,7 @@
     document.querySelectorAll('#earn-markets-body > tr, #borrow-markets-body > tr').forEach(function (tr) { tr.style.display = !q || tr.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
   }
   var mo = new MutationObserver(update);
-  ['earn-positions-body', 'borrow-positions-body', 'earn-markets-body', 'borrow-markets-body'].forEach(function (id) { var e = document.getElementById(id); if (e) mo.observe(e, { childList: true, subtree: true, characterData: true }); });
+  ['earn-positions-body', 'borrow-positions-body', 'earn-markets-body', 'borrow-markets-body', 'revert-body'].forEach(function (id) { var e = document.getElementById(id); if (e) mo.observe(e, { childList: true, subtree: true, characterData: true }); });
   document.getElementById('lend-search').addEventListener('input', filter);
 })();
 </script>
@@ -675,7 +690,7 @@ function lmValidate() {
   const n = Number(v);
   const ok = modalCtx && v && n > 0 && (!modalCtx.maxUi || n <= Number(modalCtx.maxUi) * 1.0000001);
   document.getElementById('lm-usd').textContent = fmtUsd((n || 0) * (modalCtx?.price || 0));
-  if (!window.cainWallet?.ready || window.cainWallet.chain !== 'solana') {
+  if (modalCtx?.kind !== 'revert' && (!window.cainWallet?.ready || window.cainWallet.chain !== 'solana')) {
     cta.className = 'lm-cta off'; cta.textContent = 'Connect a Solana wallet'; return;
   }
   if (!v || n <= 0) { cta.className = 'lm-cta off'; cta.textContent = 'Enter an amount'; return; }
@@ -808,6 +823,7 @@ async function lmSubmit() {
   errEl.style.display = 'none';
   const amount = document.getElementById('lm-input').value.trim();
   const c = modalCtx;
+  if (c.kind === 'revert') return window.cainRevert.submit(c, amount);
   const isMax = c.maxUi && Number(amount) >= Number(c.maxUi) * 0.999999;
 
   cta.className = 'lm-cta off';
@@ -879,6 +895,10 @@ async function lmSubmit() {
   else start();
 })();
 </script>
+
+<!-- Revert vaults: the Ethereum wallet code is shared with the swap page -->
+<script src="/js/swap-sources.js"></script>
+<script src="/js/revert-earn.js"></script>
 
 <!-- Wallet widget (renders Connect button into #cain-wallet-root, sets window.cainWallet) -->
 <script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
