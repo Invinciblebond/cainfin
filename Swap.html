@@ -645,14 +645,18 @@ const _searchSeen = new Map(); // address → token object
 let _searchTimer = null;
 let _searchSeq = 0;
 
+// Coin names and logos are set by whoever made the coin: keep them from adding markup to the page.
+function safeText(v) { return String(v || '').replace(/[<>&"`\\]/g, '').replace(/'/g, '\u2019'); }
+function safeLogo(v) { return /^(https:\/\/|\/)[^\s<>"'`\\]+$/.test(v || '') ? v : ''; }
+
 function _normaliseToken(t) {
   // Jupiter Search API uses `id` for mint and `icon` for logo
   return {
-    symbol:      t.symbol || '',
-    name:        t.name || t.symbol || '',
-    address:     t.id || t.address || '',
+    symbol:      safeText(t.symbol),
+    name:        safeText(t.name || t.symbol),
+    address:     safeText(t.id || t.address),
     decimals:    t.decimals ?? 6,
-    logoURI:     t.icon || t.logoURI || '',
+    logoURI:     safeLogo(t.icon || t.logoURI),
     usdPrice:    t.usdPrice ?? null,
     mcap:        t.mcap ?? null,
     liquidity:   t.liquidity ?? null,
@@ -749,15 +753,18 @@ function flip() {
   document.getElementById('from-input').value=document.getElementById('to-input').value||'';
   updateTokenUI(); window.onAmountChange && window.onAmountChange();
 }
+const SOL_MINT = 'So11111111111111111111111111111111111111112';
+const SOL_FEE_RESERVE = 5000000n; // 0.005 SOL left for network fees and opening the new token's account
 function setPct(pct) {
-  var bal = (window._walletBalances && window._walletBalances[fromToken.address]) ? window._walletBalances[fromToken.address].amount : 0;
-  if (bal <= 0) return;
-  // For MAX (100%), leave a tiny SOL buffer for tx fees
-  var amt = bal * (pct / 100);
-  if (pct === 100 && fromToken.address === 'So11111111111111111111111111111111111111112') {
-    amt = Math.max(0, bal - 0.005);
+  const held = window._walletBalances && window._walletBalances[fromToken.address];
+  if (!held) return;
+  // Whole units, never rounded up, so MAX can't ask for more than the wallet holds.
+  let raw = BigInt(held.raw) * BigInt(pct) / 100n;
+  if (fromToken.address === SOL_MINT) {
+    const most = BigInt(held.raw) - SOL_FEE_RESERVE;
+    if (raw > most) raw = most;
   }
-  document.getElementById('from-input').value = amt > 0 ? amt.toFixed(fromToken.decimals <= 6 ? fromToken.decimals : 6) : '';
+  document.getElementById('from-input').value = raw > 0n ? window.cainSwap.fromBaseUnits(raw, held.decimals) : '';
   window.onAmountChange && window.onAmountChange();
 }
 function selectPair(from, to) {
@@ -921,10 +928,10 @@ function selectToken(addrOrSym) {
   const t = findToken(addrOrSym);
   if (!t) return;
   if (modalTarget === 'from') {
-    if (t.symbol === toToken.symbol) toToken = fromToken;
+    if (t.address === toToken.address) toToken = fromToken;
     fromToken = t;
   } else {
-    if (t.symbol === fromToken.symbol) fromToken = toToken;
+    if (t.address === fromToken.address) fromToken = toToken;
     toToken = t;
   }
   closeModal(); updateTokenUI(); window.onAmountChange && window.onAmountChange();
@@ -976,237 +983,201 @@ setTimeout(() => {
 }, 7000);
 </script>
 
-<!-- ══ Wallet balance fetch (single WalletConnect RPC call) ══ -->
+<!-- ══ Wallet balances ══ -->
 <script>
 (function () {
   var WC_RPC = 'https://rpc.walletconnect.org/v1/?chainId=solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp&projectId=1b446d8bfbc011456375ba38db461186';
+  var BACKUP_RPC = 'https://solana-rpc.publicnode.com'; // SOL balance only; it refuses token lists
+  var TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
+  var WRAPPED = 'wrapped-sol';
 
-  // One global store - populated once on connect, read everywhere
+  // mint → { mint, symbol, raw, amount, decimals, logoURI }. Read everywhere on this page.
   window._walletBalances = {};
+  var solKnown = false, tokensKnown = false; // false = not read, which is not the same as zero
+  var shownFor = null, seq = 0, readAt = 0;
+  var _metaCache = {};
 
-  function rpcCall(method, params) {
-    return fetch(WC_RPC, {
+  async function rpcCall(url, method, params) {
+    var res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }),
-    }).then(function (r) { return r.json(); });
+    });
+    var j = await res.json();
+    if (j.error || !j.result || j.result.value == null) throw new Error((j.error && j.error.message) || 'No answer (' + res.status + ')');
+    return j.result.value;
+  }
+  function readSol(address) {
+    var p = [address, { commitment: 'confirmed' }];
+    return rpcCall(WC_RPC, 'getBalance', p).catch(function () { return rpcCall(BACKUP_RPC, 'getBalance', p); });
+  }
+  function readTokens(address, programId) {
+    var p = [address, { programId: programId }, { encoding: 'jsonParsed', commitment: 'confirmed' }];
+    return rpcCall(WC_RPC, 'getTokenAccountsByOwner', p).catch(function () { return rpcCall(WC_RPC, 'getTokenAccountsByOwner', p); });
   }
 
-  // Resolve token names for non-pinned mints via Jupiter tokens API (single batch call)
-  var _metaCache = {};
+  // Names and logos, 50 coins per request
   async function resolveTokenMeta(mints) {
-    var unknown = mints.filter(function (m) { return !_metaCache[m]; });
-    if (unknown.length === 0) return;
-    try {
-      var resp = await fetch('https://tokens.jup.ag/tokens?tags=verified,community&ids=' + unknown.join(','));
-      var list = await resp.json();
-      list.forEach(function (t) {
-        _metaCache[t.address] = { symbol: t.symbol || t.name, logoURI: t.logoURI || '', decimals: t.decimals || 0 };
-      });
-    } catch (e) { console.warn('[SwapBalance] Token meta fetch failed:', e); }
+    var unknown = mints.filter(function (m) { return !_metaCache[m]; }).slice(0, 100), jobs = [];
+    for (var i = 0; i < unknown.length; i += 50) jobs.push(unknown.slice(i, i + 50));
+    await Promise.all(jobs.map(async function (part) {
+      try {
+        var res = await fetch(SEARCH_PROXY + '/search?query=' + part.join(','));
+        (await res.json()).forEach(function (t) { var n = _normaliseToken(t); if (n.address) _metaCache[n.address] = n; });
+      } catch (e) { console.warn('[SwapBalance] Token names failed:', e); }
+    }));
   }
 
-  // Format balance for display
-  function fmtBal(n, dec) {
-    if (n <= 0) return '0';
-    if (n >= 1) return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-    return n.toFixed(Math.min(dec || 6, 6));
+  // Rounded down, so typing the number shown never asks for more than the wallet holds
+  function fmtBal(t) {
+    var dp = t.amount >= 1 ? 4 : Math.min(t.decimals, 9);
+    var parts = window.cainSwap.fromBaseUnits(t.raw, t.decimals).split('.');
+    var frac = (parts[1] || '').slice(0, dp).replace(/0+$/, '');
+    return BigInt(parts[0]).toLocaleString('en-US') + '.' + frac.padEnd(2, '0');
   }
 
-  // Update #from-bal and #to-bal from the cached balances
   window.updateBalanceDisplay = function () {
-    var fromBal = window._walletBalances[window.fromToken.address];
-    var toBal   = window._walletBalances[window.toToken.address];
-    var fb = document.getElementById('from-bal');
-    var tb = document.getElementById('to-bal');
-    if (fb) fb.textContent = fromBal ? fmtBal(fromBal.amount, fromBal.decimals) : '0.00';
-    if (tb) tb.textContent = toBal   ? fmtBal(toBal.amount, toBal.decimals)     : '0.00';
+    [['from-bal', fromToken], ['to-bal', toToken]].forEach(function (x) {
+      var el = document.getElementById(x[0]), held = window._walletBalances[x[1].address];
+      var known = !shownFor || (x[1].address === SOL_MINT ? solKnown : tokensKnown);
+      if (el) el.textContent = held ? fmtBal(held) : known ? '0.00' : '-';
+    });
   };
 
-  // Build the Tokens Held dropdown list
+  // What the wallet holds of a coin in base units, or null when it could not be read
+  window.heldRaw = function (mint) {
+    var held = window._walletBalances[mint];
+    if (held) return BigInt(held.raw);
+    return shownFor && (mint === SOL_MINT ? solKnown : tokensKnown) ? 0n : null;
+  };
+
   function renderTokensHeld() {
     var list = document.getElementById('tokens-held-list');
     if (!list) return;
-    var entries = Object.values(window._walletBalances).filter(function (t) { return t.amount > 0; });
-    // Sort: SOL first, then by amount descending
-    entries.sort(function (a, b) {
-      if (a.mint === 'So11111111111111111111111111111111111111112') return -1;
-      if (b.mint === 'So11111111111111111111111111111111111111112') return 1;
-      return b.amount - a.amount;
-    });
+    var rank = function (t) { return t.mint === SOL_MINT ? 0 : t.mint === WRAPPED ? 1 : 2; };
+    var entries = Object.values(window._walletBalances).sort(function (a, b) { return rank(a) - rank(b) || b.amount - a.amount; });
     if (entries.length === 0) {
-      list.innerHTML = '<div class="tokens-held-empty">No tokens in wallet</div>';
+      list.innerHTML = '<div class="tokens-held-empty">' + (solKnown && tokensKnown ? 'No tokens in wallet' : 'Couldn\'t load your tokens') + '</div>';
       return;
     }
     list.innerHTML = entries.map(function (t) {
-      var iconInner = t.logoURI
-        ? '<img src="' + t.logoURI + '" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + (t.symbol ? t.symbol[0] : '?') + '\';" loading="lazy">'
-        : (t.symbol ? t.symbol[0] : '?');
-      var iconBg = t.logoURI ? 'transparent' : '#1a1a1a';
-      return '<div class="tokens-held-item" onclick="selectTokenFromHeld(\'' + t.mint + '\')">'
-        + '<div class="tokens-held-icon" style="background:' + iconBg + ';color:#888;">' + iconInner + '</div>'
-        + '<span class="tokens-held-symbol">' + t.symbol + '</span>'
-        + '<span class="tokens-held-amount">' + fmtBal(t.amount, t.decimals) + '</span>'
+      var letter = t.symbol ? t.symbol[0] : '?', wrapped = t.mint === WRAPPED;
+      var icon = t.logoURI
+        ? '<img src="' + t.logoURI + '" onerror="this.parentElement.textContent=\'' + letter + '\'" loading="lazy">'
+        : letter;
+      return '<div class="tokens-held-item"' + (wrapped ? ' style="cursor:default" title="Wrapped SOL is separate from your SOL. Unwrap it in your wallet to swap it."' : ' onclick="selectTokenFromHeld(\'' + t.mint + '\')"') + '>'
+        + '<div class="tokens-held-icon" style="background:' + (t.logoURI ? 'transparent' : '#1a1a1a') + ';color:#888;">' + icon + '</div>'
+        + '<span class="tokens-held-symbol">' + t.symbol + (wrapped ? ' · unwrap to swap' : '') + '</span>'
+        + '<span class="tokens-held-amount">' + fmtBal(t) + '</span>'
         + '</div>';
     }).join('');
   }
 
-  // Select a token from the Tokens Held dropdown → replaces fromToken
+  // Picking a held token makes it the one you pay with
   window.selectTokenFromHeld = function (mint) {
     var entry = window._walletBalances[mint];
     if (!entry) return;
-    // Build a token object compatible with the swap system
-    var t = window.findToken && window.findToken(mint);
+    var t = findToken(mint);
     if (!t) {
-      t = {
-        symbol: entry.symbol,
-        name: entry.symbol,
-        address: mint,
-        decimals: entry.decimals,
-        bg: '#1a1a1a',
-        fg: '#888',
-        letter: entry.symbol ? entry.symbol[0] : '?',
-        logoURI: entry.logoURI || ''
-      };
-      // Register in search cache so swap system can use it
-      if (window._searchSeen) window._searchSeen.set(mint, t);
+      t = { symbol: entry.symbol, name: entry.symbol, address: mint, decimals: entry.decimals, bg: '#1a1a1a', fg: '#888', logoURI: entry.logoURI };
+      _searchSeen.set(mint, t);
     }
-    // Swap tokens if selecting the same as toToken
-    if (mint === window.toToken.address) window.toToken = window.fromToken;
-    window.fromToken = t;
-    // Collapse the dropdown
-    var btn = document.getElementById('tokens-held-btn');
-    var panel = document.getElementById('tokens-held-panel');
+    var btn = document.getElementById('tokens-held-btn'), panel = document.getElementById('tokens-held-panel');
     if (btn) btn.classList.remove('open');
     if (panel) { panel.style.maxHeight = '0'; panel.classList.remove('open'); }
-    window.updateTokenUI && window.updateTokenUI();
-    window.onAmountChange && window.onAmountChange();
+    modalTarget = 'from';
+    selectToken(mint);
   };
 
-  // Show a toast telling user to refresh
-  function showRefreshToast() {
+  function showBalanceToast() {
     var existing = document.getElementById('balance-error-toast');
     if (existing) existing.remove();
     var toast = document.createElement('div');
     toast.id = 'balance-error-toast';
-    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 20px;font-size:13px;color:#ccc;z-index:200;font-family:Geist,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4);';
-    toast.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> Couldn\'t load wallet balances. Please refresh the page.';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 20px;font-size:13px;color:#ccc;z-index:200;font-family:Geist,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.4);';
+    toast.textContent = 'Couldn\'t load all wallet balances. Please refresh the page.';
     document.body.appendChild(toast);
-    setTimeout(function () {
-      if (toast.parentNode) { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(function () { toast.remove(); }, 300); }
-    }, 6000);
+    setTimeout(function () { toast.remove(); }, 6000);
   }
 
-  // ── Main fetch: ONE request for SOL + all SPL tokens ──
-  async function fetchAllBalances(address) {
-    try {
-      // Single RPC call: getTokenAccountsByOwner returns ALL SPL token accounts
-      // We fetch SOL balance in parallel (same single batch moment)
-      var [balRes, tokenRes] = await Promise.all([
-        rpcCall('getBalance', [address]),
-        rpcCall('getTokenAccountsByOwner', [
-          address,
-          { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' },
-          { encoding: 'jsonParsed' }
-        ])
-      ]);
-
-      var balances = {};
-
-      // SOL native balance
-      var lamports = (balRes && balRes.result && balRes.result.value) || 0;
-      var sol = lamports / 1e9;
-      if (sol > 0) {
-        balances['So11111111111111111111111111111111111111112'] = {
-          mint: 'So11111111111111111111111111111111111111112',
-          symbol: 'SOL', amount: sol, decimals: 9, logoURI: ''
-        };
-      }
-
-      // SPL tokens
-      var accounts = (tokenRes && tokenRes.result && tokenRes.result.value) || [];
-      var unknownMints = [];
-      accounts.forEach(function (a) {
-        var info = a.account.data.parsed.info;
-        var amt = info.tokenAmount.uiAmount || 0;
-        if (amt <= 0) return;
-        var mint = info.mint;
-        var dec = info.tokenAmount.decimals || 0;
-        // Check pinned tokens first
-        var pinned = null;
-        if (window.PINNED_TOKENS) {
-          for (var i = 0; i < PINNED_TOKENS.length; i++) {
-            if (PINNED_TOKENS[i].address === mint) { pinned = PINNED_TOKENS[i]; break; }
-          }
-        }
-        balances[mint] = {
-          mint: mint,
-          symbol: pinned ? pinned.symbol : (_metaCache[mint] ? _metaCache[mint].symbol : mint.slice(0, 4) + '…' + mint.slice(-4)),
-          amount: amt,
-          decimals: dec,
-          logoURI: pinned ? (pinned.logoURI || '') : (_metaCache[mint] ? _metaCache[mint].logoURI : '')
-        };
-        if (!pinned && !_metaCache[mint]) unknownMints.push(mint);
-      });
-
-      // Resolve unknown token names (single batch call to Jupiter)
-      if (unknownMints.length > 0) {
-        await resolveTokenMeta(unknownMints);
-        // Re-apply resolved names
-        unknownMints.forEach(function (mint) {
-          if (_metaCache[mint] && balances[mint]) {
-            balances[mint].symbol = _metaCache[mint].symbol;
-            balances[mint].logoURI = _metaCache[mint].logoURI;
-            balances[mint].decimals = _metaCache[mint].decimals || balances[mint].decimals;
-          }
-        });
-      }
-
-      window._walletBalances = balances;
-
-      // Show the Tokens Held button
-      var btn = document.getElementById('tokens-held-btn');
-      if (btn) btn.classList.add('visible');
-
-      // Render the held tokens list
-      renderTokensHeld();
-
-      // Update balance displays
-      window.updateBalanceDisplay();
-
-    } catch (e) {
-      console.warn('[SwapBalance] Balance fetch failed:', e);
-      showRefreshToast();
-    }
-  }
-
-  // Reset everything on disconnect
-  function resetSwapBalances() {
-    window._walletBalances = {};
-    var fb = document.getElementById('from-bal');
-    var tb = document.getElementById('to-bal');
-    if (fb) fb.textContent = '0.00';
-    if (tb) tb.textContent = '0.00';
-    // Hide Tokens Held
+  function show() {
     var btn = document.getElementById('tokens-held-btn');
+    if (btn) btn.classList.add('visible');
+    renderTokensHeld();
     var panel = document.getElementById('tokens-held-panel');
-    if (btn) { btn.classList.remove('visible', 'open'); }
+    if (panel && panel.classList.contains('open')) panel.style.maxHeight = panel.scrollHeight + 'px';
+    window.updateBalanceDisplay();
+  }
+
+  function entryFor(mint, raw, decimals) {
+    var meta = PINNED_TOKENS.find(function (p) { return p.address === mint; }) || _metaCache[mint];
+    return {
+      mint: mint, raw: raw.toString(), decimals: decimals, amount: Number(raw) / Math.pow(10, decimals),
+      symbol: (meta && meta.symbol) || mint.slice(0, 4) + '…' + mint.slice(-4), logoURI: (meta && meta.logoURI) || ''
+    };
+  }
+
+  async function fetchAllBalances(address) {
+    var mine = ++seq, quiet = shownFor === address;
+    if (!quiet) { window._walletBalances = {}; solKnown = tokensKnown = false; shownFor = address; window.updateBalanceDisplay(); }
+    readAt = Date.now();
+    var res = await Promise.allSettled([readSol(address), Promise.all(TOKEN_PROGRAMS.map(function (p) { return readTokens(address, p); }))]);
+    if (mine !== seq) return; // the wallet changed, or a newer read started
+
+    var old = window._walletBalances, next = {}, sol = res[0], tokens = res[1];
+    // A failed read keeps the last good numbers instead of showing zero.
+    if (sol.status === 'fulfilled') { solKnown = true; if (sol.value > 0) next[SOL_MINT] = entryFor(SOL_MINT, BigInt(sol.value), 9); }
+    else if (old[SOL_MINT]) next[SOL_MINT] = old[SOL_MINT];
+    if (tokens.status === 'fulfilled') {
+      tokensKnown = true;
+      var sums = new Map();
+      tokens.value.flat().forEach(function (a) {
+        var info = a.account.data.parsed.info, raw = BigInt(info.tokenAmount.amount);
+        if (raw <= 0n) return;
+        var s = sums.get(info.mint) || { raw: 0n, decimals: info.tokenAmount.decimals };
+        s.raw += raw; sums.set(info.mint, s);
+      });
+      sums.forEach(function (s, mint) {
+        // Wrapped SOL has the same address as SOL but is a separate balance that swaps can't spend.
+        if (mint === SOL_MINT) next[WRAPPED] = Object.assign(entryFor(SOL_MINT, s.raw, 9), { mint: WRAPPED, symbol: 'Wrapped SOL' });
+        else next[mint] = entryFor(mint, s.raw, s.decimals);
+      });
+    } else Object.keys(old).forEach(function (m) { if (m !== SOL_MINT) next[m] = old[m]; });
+
+    window._walletBalances = next;
+    show();
+    if (!quiet && (sol.status === 'rejected' || tokens.status === 'rejected')) showBalanceToast();
+
+    var unnamed = Object.values(next).filter(function (t) { return t.mint !== WRAPPED && !PINNED_TOKENS.some(function (p) { return p.address === t.mint; }); });
+    if (!unnamed.length) return;
+    await resolveTokenMeta(unnamed.map(function (t) { return t.mint; }));
+    if (mine !== seq) return;
+    unnamed.forEach(function (t) { next[t.mint] = entryFor(t.mint, BigInt(t.raw), t.decimals); });
+    show();
+  }
+
+  window.refreshSwapBalances = function () {
+    var w = window.cainWallet;
+    return w && w.ready && w.chain === 'solana' ? fetchAllBalances(w.address) : Promise.resolve();
+  };
+
+  function resetSwapBalances() {
+    seq++; shownFor = null; solKnown = tokensKnown = false;
+    window._walletBalances = {};
+    window.updateBalanceDisplay();
+    var btn = document.getElementById('tokens-held-btn'), panel = document.getElementById('tokens-held-panel'), list = document.getElementById('tokens-held-list');
+    if (btn) btn.classList.remove('visible', 'open');
     if (panel) { panel.style.maxHeight = '0'; panel.classList.remove('open'); }
-    var list = document.getElementById('tokens-held-list');
     if (list) list.innerHTML = '';
   }
 
-  // Listen for wallet events
-  window.addEventListener('cain:connected', function () {
-    var addr = window.cainWallet && window.cainWallet.address;
-    if (addr) fetchAllBalances(addr);
-  });
-  window.addEventListener('cain:disconnected', resetSwapBalances);
+  // A price quote is built for one wallet, so ask again whenever the wallet changes.
+  window.addEventListener('cain:connected', function () { window.refreshSwapBalances(); window.onAmountChange && window.onAmountChange(); });
+  window.addEventListener('cain:disconnected', function () { resetSwapBalances(); window.onAmountChange && window.onAmountChange(); });
+  // Coming back to the tab, for example after moving funds in the wallet
+  window.addEventListener('focus', function () { if (Date.now() - readAt > 10000) window.refreshSwapBalances(); });
 
-  // If wallet is already connected when this script runs
-  if (window.cainWallet && window.cainWallet.ready && window.cainWallet.address) {
-    fetchAllBalances(window.cainWallet.address);
-  }
+  window.refreshSwapBalances();
 })();
 </script>
 

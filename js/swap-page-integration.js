@@ -76,6 +76,7 @@
         window.cainSwap._pendingOrder = (data.transaction && data.requestId) ? {
           transaction: data.transaction,
           requestId:   data.requestId,
+          taker,
           fetchedAt:   Date.now(),
         } : null;
 
@@ -118,6 +119,11 @@
         throw new Error('Quote expired - please refresh and try again');
       }
 
+      if (order.taker !== wallet.address) {
+        window.cainSwap._pendingOrder = null;
+        throw new Error('Quote expired - wallet changed');
+      }
+
       const { VersionedTransaction } = window.solanaWeb3;
       const txBytes = Uint8Array.from(atob(order.transaction), c => c.charCodeAt(0));
       const tx = VersionedTransaction.deserialize(txBytes);
@@ -157,8 +163,25 @@
     };
   }
 
+  // ─── Say what is short instead of a bare "Insufficient funds" ───────────
+  // Returns null when the wallet's balance does not explain the failure.
+  const SOL = 'So11111111111111111111111111111111111111112';
+  const FEE_RESERVE = 5000000n; // 0.005 SOL
+  function shortfall(token, amount, quoted) {
+    if (!window.cainWallet?.ready || !window.heldRaw) return null;
+    const held = window.heldRaw(token.address), sol = window.heldRaw(SOL);
+    const want = BigInt(window.cainSwap.toBaseUnits(amount, token.decimals));
+    if (held != null && want > held) return 'Not enough ' + token.symbol;
+    if (sol == null) return null;
+    if (token.address === SOL) return want + FEE_RESERVE > sol ? 'Leave 0.005 SOL for network fees' : null;
+    return quoted && sol < FEE_RESERVE ? 'Add a little SOL for network fees' : null;
+  }
+
   // ─── Real order-driven amount handler ──────────────────────────────────
+  let _run = 0;
   async function onAmountChange() {
+    const run = ++_run;
+    window.cainSwap._pendingOrder = null; // never sign a quote for an earlier amount, token or wallet
     const fromInput = document.getElementById('from-input');
     const toInput = document.getElementById('to-input');
     const cta = document.getElementById('swap-cta');
@@ -168,6 +191,10 @@
 
     const fromSym = window.fromToken.symbol;
     const toSym = window.toToken.symbol;
+    const payToken = window.fromToken;
+    // Keep the typed digits: turning them into a number loses precision on large balances.
+    const amount = /^\d+(\.\d+)?$/.test(fromInput.value) ? fromInput.value
+      : val > 0 ? val.toFixed(Math.min(payToken.decimals, 20)) : '';
 
     if (!val || val <= 0) {
       toInput.value = '';
@@ -193,8 +220,9 @@
     clearTimeout(window.__quoteTimer);
     window.__quoteTimer = setTimeout(async () => {
       const slip = (window.slippage != null && window.slippage !== 0.5) ? window.slippage : null;
-      const q = await window.cainSwap.fetchOrder(fromSym, toSym, val, slip);
+      const q = await window.cainSwap.fetchOrder(fromSym, toSym, amount, slip);
 
+      if (run !== _run) { if (q.ok) window.cainSwap._pendingOrder = null; return; }
       if (q.error === 'stale') return;
 
       if (q.error === 'config') {
@@ -210,7 +238,7 @@
         return;
       }
       if (!q.ok) {
-        ctaFail(cta, rp, 'No route found');
+        ctaFail(cta, rp, shortfall(payToken, amount, false) || 'No route found');
         return;
       }
 
@@ -244,7 +272,10 @@
         cta.textContent = 'Connect wallet to swap';
         cta.className = 'swap-btn swap-btn-disabled';
       } else if (q.softError) {
-        cta.textContent = q.softError;
+        // The balance on screen may be old: read it again before naming what is short.
+        if (window.refreshSwapBalances) await window.refreshSwapBalances();
+        if (run !== _run) return;
+        cta.textContent = shortfall(payToken, amount, true) || q.softError;
         cta.className = 'swap-btn swap-btn-disabled';
       } else if (!q.hasTransaction) {
         cta.textContent = 'Preparing transaction…';
@@ -290,6 +321,8 @@
       return;
     }
 
+    if (!window.cainSwap._pendingOrder) return; // no quote ready for what is on screen
+
     const fromSym = window.fromToken.symbol;
     const toSym = window.toToken.symbol;
     const amount = document.getElementById('from-input').value;
@@ -303,6 +336,7 @@
 
       cta.textContent = '✓ Swap confirmed';
       renderHistory();
+      window.refreshSwapBalances?.();
 
       setTimeout(() => {
         document.getElementById('from-input').value = '';
@@ -321,7 +355,13 @@
         cta.textContent = 'Swap failed';
       }
       cta.className = 'swap-btn swap-btn-active';
-      setTimeout(() => { cta.textContent = `Swap ${fromSym} → ${toSym}`; }, 2500);
+      // A failed order can't be reused, so get a new quote; a cancelled one is still good.
+      const run = _run;
+      setTimeout(() => {
+        if (run !== _run) return;
+        if (window.cainSwap._pendingOrder) cta.textContent = `Swap ${fromSym} → ${toSym}`;
+        else onAmountChange();
+      }, 2500);
     }
   }
 

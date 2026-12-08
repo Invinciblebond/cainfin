@@ -57,6 +57,7 @@ function toBaseUnits(amount, decimals) {
 }
 
 function fromBaseUnits(raw, decimals) {
+  if (!decimals) return String(raw);
   const s = String(raw).padStart(decimals + 1, '0');
   const whole = s.slice(0, -decimals) || '0';
   const frac = s.slice(-decimals).replace(/0+$/, '');
