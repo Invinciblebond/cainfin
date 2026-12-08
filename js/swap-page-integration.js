@@ -1,469 +1,334 @@
-// Cain Finance - Swap Page Integration Layer
-// Connects the existing swap UI to the Jupiter Meta-Aggregator engine (swap.js).
+// Cain Finance - Swap page controller.
+// Connects the swap card in Swap.html to the sources in swap-sources.js: asks for quotes as the amount
+// changes, lists them best first, runs the chosen one, and follows transfers until they arrive.
 //
-// Load order in the page:
-//   <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
-//   <script>window.solanaWeb3 = solanaWeb3;</script>
-//   <script src="/js/wallet.js" defer></script>
-//   <script src="/js/swap.js" defer></script>
-//   ... keep your TOKENS array + UI helpers (updateTokenUI, flip, openModal, etc) ...
-//   <script src="/js/swap-page-integration.js" defer></script>
-//
-// DELETE from the page's inline script (this file replaces them):
-//   RATES, getRate, the demo onAmountChange, the demo doSwap, the routeTimer block.
-// KEEP: updateTokenUI, flip, setPct, selectPair, selectRoute, slippage fns,
-//       openModal/closeModal, filterTokens, selectToken, drawer, sidebar, dropdown.
+// Load order: web3.js, /js/swap.js (unit helpers, history), the page's own script, /js/swap-sources.js, this file.
 
 (function () {
-  // Cain's 0.5% swap fee. Temporarily off: set to true to charge it again.
-  // While off, Jupiter still takes its own fee: 0 to 0.1%, or 0.5% on coins under a day old.
-  const CAIN_FEE_ON = false;
+  const X = window.cainSources, { CHAINS, chainOf, vmOf, isNative } = X;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const usd = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const short = a => a.slice(0, 6) + '…' + a.slice(-4);
+  const SOL_RESERVE = 5000000n; // 0.005 SOL
 
-  function ready(fn) {
-    if (document.readyState !== 'loading') fn();
-    else document.addEventListener('DOMContentLoaded', fn);
+  // Rounded down, with enough digits to be useful for tiny amounts
+  function amountText(raw, decimals) {
+    const [whole, frac = ''] = window.cainSwap.fromBaseUnits(raw, decimals).split('.');
+    const keep = whole !== '0' ? 4 : Math.min(decimals, (/^0*/.exec(frac)[0].length) + 4);
+    const f = frac.slice(0, keep).replace(/0+$/, '');
+    return f ? whole + '.' + f : whole;
+  }
+  const commas = s => s.replace(/^\d+/, w => BigInt(w).toLocaleString('en-US'));
+
+  // ─── Wallets and the receiving address ─────────────────────────────────
+  const solAddress = () => window.cainWallet?.ready && window.cainWallet.chain === 'solana' ? window.cainWallet.address : null;
+  const walletFor = t => vmOf(t) === 'sol' ? solAddress() : X.evm.address;
+  let typedRecipient = null; // set only when the visitor types one; otherwise their connected wallet is used
+
+  // { address, problem }. Between two chains of the same kind, coins go back to the paying wallet.
+  function recipient() {
+    const to = window.toToken;
+    if (vmOf(to) === vmOf(window.fromToken)) return { address: walletFor(to), problem: null };
+    const address = (typedRecipient ?? walletFor(to) ?? '').trim();
+    return address ? { address, problem: X.addressProblem(address, to) } : { address: null, problem: null };
   }
 
-  // ─── Patch fetchOrder ─────────────────────────────────────────────────
-  // swap.js's fetchOrder has two problems this fixes:
-  // 1. It uses SOLANA_TOKENS (only USDC+SOL) - live registry tokens fail silently.
-  // 2. It treats data.error as fatal, discarding valid outAmount data.
-  //    Jupiter returns error:"Insufficient funds" on valid 200 quotes when
-  //    taker balance is low - the price is real, only the tx build failed.
-  function patchFetchOrder() {
-    const PROXY = 'https://cain-jupiter-proxy.doffecul.workers.dev';
-    let _seq = 0;
-
-    window.cainSwap.fetchOrder = async function(fromSym, toSym, uiAmount, slippagePct) {
-      const fromT = window.fromToken;
-      const toT   = window.toToken;
-
-      if (!fromT?.address || !toT?.address) {
-        return { error: 'unconfigured', message: 'Token missing mint address' };
-      }
-      if (!uiAmount || Number(uiAmount) <= 0) return { error: 'empty' };
-
-      let amount;
-      try {
-        amount = window.cainSwap.toBaseUnits(String(uiAmount), fromT.decimals);
-      } catch(e) {
-        return { error: 'amount', message: String(e.message) };
-      }
-
-      const wallet = window.cainWallet;
-      const taker = (wallet?.ready && wallet.chain === 'solana') ? wallet.address : null;
-
-      const params = new URLSearchParams({
-        inputMint: fromT.address,
-        outputMint: toT.address,
-        amount,
-      });
-      if (CAIN_FEE_ON) {
-        params.set('referralAccount', 'Ck32dSfvG7JGam2QrrWLeF1qu8vw71Szh1knM8rnrPRx');
-        params.set('referralFee', '50');
-      }
-      if (taker) params.set('taker', taker);
-      if (slippagePct != null) params.set('slippageBps', String(Math.round(slippagePct * 100)));
-
-      const seq = ++_seq;
-      try {
-        const res = await fetch(PROXY + '/order?' + params);
-        const data = await res.json();
-
-        if (seq !== _seq) return { error: 'stale' };
-
-        if (!data.outAmount) {
-          return { error: 'api', message: data.error || 'No route found' };
-        }
-
-        const outAmount = window.cainSwap.fromBaseUnits(data.outAmount, toT.decimals);
-
-        // Store executable order so execute() can be patched later to use it
-        window.cainSwap._pendingOrder = (data.transaction && data.requestId) ? {
-          transaction: data.transaction,
-          requestId:   data.requestId,
-          taker,
-          fetchedAt:   Date.now(),
-        } : null;
-
-        return {
-          ok:             true,
-          hasTransaction: !!(data.transaction && data.transaction.length > 0),
-          outAmount,
-          router:         data.router,
-          mode:           data.mode,
-          feeBps:         data.feeBps,
-          softError:      data.error || null,
-          raw:            data,
-        };
-      } catch(e) {
-        if (seq !== _seq) return { error: 'stale' };
-        return { error: 'network', message: String(e) };
-      }
-    };
+  function renderCross() {
+    const from = window.fromToken, to = window.toToken, mixed = vmOf(from) !== vmOf(to), hasEvm = vmOf(from) === 'evm' || vmOf(to) === 'evm';
+    $('evm-box').style.display = hasEvm ? '' : 'none';
+    $('recv-box').style.display = mixed ? '' : 'none';
+    if (hasEvm) {
+      const on = X.evm.address, list = X.evmWallets(), need = vmOf(from) === 'evm';
+      $('evm-state').textContent = on ? X.evm.name + ' · ' + short(on) : need ? 'Connect the wallet you pay from' : 'Optional: fills in your address';
+      $('evm-actions').innerHTML = on ? '<button type="button" class="pill sm" data-evm-off>Disconnect</button>'
+        : !list.length ? '<span class="muted small">No Ethereum wallet found in this browser</span>'
+        : list.map(w => `<button type="button" class="pill sm" data-evm="${esc(w.id)}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ''}${list.length > 1 ? esc(w.name) : 'Connect ' + esc(w.name)}</button>`).join('');
+    }
+    if (mixed) {
+      const r = recipient(), input = $('recv-input'), name = CHAINS[chainOf(to)].name;
+      if (document.activeElement !== input) input.value = typedRecipient ?? walletFor(to) ?? '';
+      input.placeholder = vmOf(to) === 'evm' ? '0x…' : 'Solana address';
+      $('recv-label').textContent = 'Receive at, on ' + name;
+      $('recv-own').style.display = walletFor(to) && typedRecipient != null && typedRecipient !== walletFor(to) ? '' : 'none';
+      $('recv-note').textContent = r.problem || 'Use a wallet you control. Exchange deposit addresses can lose the coins.';
+      $('recv-note').style.color = r.problem ? '#f87171' : '';
+    }
   }
 
-  // ─── Patch execute ────────────────────────────────────────────────────
-  // swap.js's executeJupiterSwap reads module-scoped `currentOrder` which
-  // never gets set by our patched fetchOrder. We patch execute to use
-  // window.cainSwap._pendingOrder instead.
-  function patchExecute() {
-    const PROXY = 'https://cain-jupiter-proxy.doffecul.workers.dev';
-    const QUOTE_TTL_MS = 30_000;
-
-    window.cainSwap.execute = async function() {
-      const wallet = window.cainWallet;
-      if (!wallet?.ready || wallet.chain !== 'solana') {
-        throw new Error('Connect a Solana wallet first');
-      }
-      const order = window.cainSwap._pendingOrder;
-      if (!order?.transaction || !order?.requestId) {
-        throw new Error('No executable order - get a fresh quote');
-      }
-      if (Date.now() - order.fetchedAt > QUOTE_TTL_MS) {
-        window.cainSwap._pendingOrder = null;
-        throw new Error('Quote expired - please refresh and try again');
-      }
-
-      if (order.taker !== wallet.address) {
-        window.cainSwap._pendingOrder = null;
-        throw new Error('Quote expired - wallet changed');
-      }
-
-      const { VersionedTransaction } = window.solanaWeb3;
-      const txBytes = Uint8Array.from(atob(order.transaction), c => c.charCodeAt(0));
-      const tx = VersionedTransaction.deserialize(txBytes);
-
-      const signed = await wallet.provider.signTransaction(tx);
-
-      function toWireBytes(s) {
-        if (!s) throw new Error('Signing returned nothing');
-        if (typeof s.serialize === 'function') return s.serialize();
-        const c = s.signedTransaction ?? s;
-        if (c instanceof Uint8Array) return c;
-        if (Array.isArray(c)) return Uint8Array.from(c);
-        if (c instanceof ArrayBuffer) return new Uint8Array(c);
-        if (typeof c === 'string') return Uint8Array.from(atob(c), x => x.charCodeAt(0));
-        if (typeof c.serialize === 'function') return c.serialize();
-        throw new Error('Unrecognized signed-transaction shape');
-      }
-      const wireBytes = toWireBytes(signed);
-      let bin = '';
-      for (let i = 0; i < wireBytes.length; i++) bin += String.fromCharCode(wireBytes[i]);
-      const signedB64 = btoa(bin);
-
-      const res = await fetch(`${PROXY}/execute`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ signedTransaction: signedB64, requestId: order.requestId }),
-      });
-      const result = await res.json();
-      window.cainSwap._pendingOrder = null;
-
-      if (!res.ok) throw new Error(result.error || `Execute failed (${res.status})`);
-      if (result.status !== 'Success') {
-        const codes = {'-1':'Order expired','-2':'Invalid transaction','-3':'Invalid message','-1000':'Failed to land - try again','-2003':'Quote expired','-2004':'Swap rejected'};
-        throw new Error(codes[String(result.code)] || result.error || 'Swap failed to land');
-      }
-      return { signature: result.signature, inputAmountResult: result.inputAmountResult, outputAmountResult: result.outputAmountResult };
-    };
-  }
-
-  // ─── Say what is short instead of a bare "Insufficient funds" ───────────
-  // Returns null when the wallet's balance does not explain the failure.
-  const SOL = 'So11111111111111111111111111111111111111112';
-  const FEE_RESERVE = 5000000n; // 0.005 SOL
-  function shortfall(token, amount, quoted) {
-    if (!window.cainWallet?.ready || !window.heldRaw) return null;
-    const held = window.heldRaw(token.address), sol = window.heldRaw(SOL);
-    const want = BigInt(window.cainSwap.toBaseUnits(amount, token.decimals));
-    if (held != null && want > held) return 'Not enough ' + token.symbol;
+  // ─── What is short ─────────────────────────────────────────────────────
+  // Null when the wallet's balance does not explain a failure.
+  function shortfall(token, raw, failed) {
+    const held = window.heldRaw(token);
+    if (held != null && raw > held) return 'Not enough ' + token.symbol;
+    if (vmOf(token) !== 'sol' || !failed) return null;
+    const sol = window.heldRaw({ address: X.WSOL });
     if (sol == null) return null;
-    if (token.address === SOL) return want + FEE_RESERVE > sol ? 'Leave 0.005 SOL for network fees' : null;
-    return quoted && sol < FEE_RESERVE ? 'Add a little SOL for network fees' : null;
+    if (isNative(token)) return raw + SOL_RESERVE > sol ? 'Leave 0.005 SOL for network fees' : null;
+    return sol < SOL_RESERVE ? 'Add a little SOL for network fees' : null;
   }
 
-  // ─── Real order-driven amount handler ──────────────────────────────────
-  let _run = 0;
-  async function onAmountChange() {
-    const run = ++_run;
-    window.cainSwap._pendingOrder = null; // never sign a quote for an earlier amount, token or wallet
-    const fromInput = document.getElementById('from-input');
-    const toInput = document.getElementById('to-input');
-    const cta = document.getElementById('swap-cta');
-    const det = document.getElementById('detail-block');
-    const rp = document.getElementById('route-panel');
-    const val = parseFloat(fromInput.value);
+  // ─── Quotes ────────────────────────────────────────────────────────────
+  let run = 0, timer = null, list = [], pick = -1, busy = false, keepText = false;
 
-    const fromSym = window.fromToken.symbol;
-    const toSym = window.toToken.symbol;
-    const payToken = window.fromToken;
+  function setCta(text, active) { const c = $('swap-cta'); c.textContent = text; c.className = 'swap-btn ' + (active ? 'swap-btn-active' : 'swap-btn-disabled'); }
+  function clearQuote() { list = []; pick = -1; $('to-input').value = ''; $('to-usd').textContent = ''; $('detail-block').style.display = 'none'; $('swap-warn').style.display = 'none'; }
+
+  function typedAmount() {
+    const v = $('from-input').value, n = parseFloat(v), dec = window.fromToken.decimals;
+    if (!(n > 0)) return null;
     // Keep the typed digits: turning them into a number loses precision on large balances.
-    const amount = /^\d+(\.\d+)?$/.test(fromInput.value) ? fromInput.value
-      : val > 0 ? val.toFixed(Math.min(payToken.decimals, 20)) : '';
+    const s = /^\d+(\.\d+)?$/.test(v) ? v : n.toFixed(Math.min(dec, 20));
+    const raw = BigInt(window.cainSwap.toBaseUnits(s, dec));
+    return raw > 0n ? { raw, text: s } : null;
+  }
 
-    if (!val || val <= 0) {
-      toInput.value = '';
-      document.getElementById('from-usd').textContent = '$0.00';
-      document.getElementById('to-usd').textContent = '$0.00';
-      cta.textContent = 'Enter an amount';
-      cta.className = 'swap-btn swap-btn-disabled';
-      det.style.display = 'none';
-      rp.classList.remove('visible');
-      clearTimeout(window.__quoteTimer);
-      return;
+  function onAmountChange() {
+    if (busy) return; // a swap is being signed or sent: what is on screen must stay what it was
+    const mine = ++run;
+    clearTimeout(timer);
+    clearQuote();
+    keepText = false;
+    renderCross();
+    const amount = typedAmount(), panel = $('route-panel');
+    if (!amount) {
+      $('from-usd').textContent = $('to-usd').textContent = '$0.00';
+      panel.classList.remove('visible');
+      return setCta('Enter an amount');
     }
-
-    document.getElementById('from-usd').textContent =
-      '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    rp.classList.add('visible');
-    document.getElementById('route-loading').style.display = 'block';
-    document.getElementById('route-results').style.display = 'none';
-    cta.textContent = 'Fetching best price…';
-    cta.className = 'swap-btn swap-btn-disabled';
-
-    clearTimeout(window.__quoteTimer);
-    window.__quoteTimer = setTimeout(async () => {
-      const slip = (window.slippage != null && window.slippage !== 0.5) ? window.slippage : null;
-      const q = await window.cainSwap.fetchOrder(fromSym, toSym, amount, slip);
-
-      if (run !== _run) { if (q.ok) window.cainSwap._pendingOrder = null; return; }
-      if (q.error === 'stale') return;
-
-      if (q.error === 'config') {
-        ctaFail(cta, rp, 'Proxy not configured');
-        return;
-      }
-      if (q.error === 'unconfigured') {
-        ctaFail(cta, rp, 'Token not yet supported');
-        return;
-      }
-      if (q.error === 'amount') {
-        ctaFail(cta, rp, 'Invalid amount');
-        return;
-      }
-      if (!q.ok) {
-        ctaFail(cta, rp, shortfall(payToken, amount, false) || 'No route found');
-        return;
-      }
-
-      // Fill output + details
-      const out = parseFloat(q.outAmount);
-      toInput.value = out.toFixed(4);
-      const outUsd = q.raw?.outUsdValue;
-      document.getElementById('to-usd').textContent = outUsd != null
-        ? '$' + outUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        : '';
-      const inUsd = q.raw?.inUsdValue;
-      if (inUsd != null) {
-        document.getElementById('from-usd').textContent =
-          '$' + inUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-      document.getElementById('d-rate').textContent =
-        '1 ' + fromSym + ' = ' + (out / val).toFixed(4) + ' ' + toSym;
-      const impactEl = document.getElementById('d-impact');
-      if (impactEl) {
-        impactEl.textContent = q.feeBps == null ? ' - ' : q.feeBps === 0 ? 'No fee' : (q.feeBps / 100).toFixed(2) + '% fee';
-        impactEl.style.color = '#4ade80';
-      }
-      const minEl = document.getElementById('d-min');
-      if (minEl) minEl.textContent = out.toFixed(4) + ' ' + toSym;
-      det.style.display = 'block';
-
-      renderRoute(q.router, out);
-
-      // CTA: wallet state takes priority, then soft errors, then ready-to-swap
-      if (!window.cainWallet?.ready || window.cainWallet.chain !== 'solana') {
-        cta.textContent = 'Connect wallet to swap';
-        cta.className = 'swap-btn swap-btn-disabled';
-      } else if (q.softError) {
-        // The balance on screen may be old: read it again before naming what is short.
-        if (window.refreshSwapBalances) await window.refreshSwapBalances();
-        if (run !== _run) return;
-        cta.textContent = shortfall(payToken, amount, true) || q.softError;
-        cta.className = 'swap-btn swap-btn-disabled';
-      } else if (!q.hasTransaction) {
-        cta.textContent = 'Preparing transaction…';
-        cta.className = 'swap-btn swap-btn-disabled';
-      } else {
-        cta.textContent = 'Swap ' + fromSym + ' → ' + toSym;
-        cta.className = 'swap-btn swap-btn-active';
-      }
-
-      document.getElementById('route-loading').style.display = 'none';
-      document.getElementById('route-results').style.display = 'flex';
-    }, 400);
+    const from = window.fromToken, to = window.toToken, sender = walletFor(from), r = recipient();
+    $('from-usd').textContent = '';
+    const crossing = chainOf(from) !== 'solana' || chainOf(to) !== 'solana';
+    $('route-scan').textContent = crossing ? 'Asking Relay and LI.FI for the best bridge…' : 'Asking Jupiter and Raydium for the best price…';
+    panel.classList.add('visible');
+    $('route-loading').style.display = 'block';
+    $('route-results').style.display = 'none';
+    setCta('Comparing prices…');
+    timer = setTimeout(() => quote(mine, {
+      from, to, amount: amount.raw.toString(), slippageBps: Math.max(1, Math.round((window.slippage || 0.5) * 100)),
+      sender, recipient: r.problem ? null : r.address, inputAccount: window._walletBalances?.[from.address]?.account,
+    }, r), crossing ? 800 : 400);
   }
 
-  function ctaFail(cta, rp, msg) {
-    cta.textContent = msg;
-    cta.className = 'swap-btn swap-btn-disabled';
-    document.getElementById('route-loading').style.display = 'none';
-    rp.classList.remove('visible');
-  }
-
-  // ─── Render the winning router into the existing route panel ───────────
-  function renderRoute(router, outAmount) {
-    const out0 = document.getElementById('route-0-out');
-    if (out0) out0.textContent = outAmount.toLocaleString('en-US', { maximumFractionDigits: 4 });
-
-    const labelMap = { iris: 'Metis', jupiterz: 'JupiterZ RFQ', dflow: 'DFlow', okx: 'OKX' };
-    const routerLabel = labelMap[router] || router || 'Best route';
-    const hopNote = document.querySelector('#route-results .route-option.best span[style*="margin-left:auto"]');
-    if (hopNote) hopNote.textContent = `${routerLabel} · best price`;
-
-    // Jupiter already returns the single best route - hide the demo alt row
-    const alt = document.querySelectorAll('#route-results .route-option')[1];
-    if (alt) alt.style.display = 'none';
-  }
-
-  // ─── Real swap execution ──────────────────────────────────────────────
-  async function doSwap() {
-    const cta = document.getElementById('swap-cta');
-
-    if (!window.cainWallet?.ready || window.cainWallet.chain !== 'solana') {
-      window.connectWallet?.();
-      return;
+  async function quote(mine, req, r) {
+    let found;
+    try { found = await X.compare(req); }
+    catch (e) {
+      if (mine !== run) return;
+      $('route-panel').classList.remove('visible');
+      return setCta(shortfall(req.from, BigInt(req.amount), false) || e.userText || 'No route found');
     }
-
-    if (!window.cainSwap._pendingOrder) return; // no quote ready for what is on screen
-
-    const fromSym = window.fromToken.symbol;
-    const toSym = window.toToken.symbol;
-    const amount = document.getElementById('from-input').value;
-
-    cta.textContent = 'Confirm in wallet…';
-    cta.className = 'swap-btn swap-btn-disabled';
-
-    try {
-      const result = await window.cainSwap.execute();
-      window.cainSwap.record(fromSym, toSym, amount, result.signature);
-
-      cta.textContent = '✓ Swap confirmed';
-      renderHistory();
-      window.refreshSwapBalances?.();
-
-      setTimeout(() => {
-        document.getElementById('from-input').value = '';
-        onAmountChange();
-      }, 2000);
-    } catch (e) {
-      console.error('[CainSwap] swap failed:', e);
-      const msg = String(e.message || '');
-      if (msg.includes('User rejected') || msg.includes('rejected')) {
-        cta.textContent = 'Cancelled';
-      } else if (msg.includes('expired')) {
-        cta.textContent = 'Quote expired - refreshing';
-        setTimeout(() => onAmountChange(), 600);
-        return;
-      } else {
-        cta.textContent = 'Swap failed';
-      }
-      cta.className = 'swap-btn swap-btn-active';
-      // A failed order can't be reused, so get a new quote; a cancelled one is still good.
-      const run = _run;
-      setTimeout(() => {
-        if (run !== _run) return;
-        if (window.cainSwap._pendingOrder) cta.textContent = `Swap ${fromSym} → ${toSym}`;
-        else onAmountChange();
-      }, 2500);
-    }
+    if (mine !== run) return;
+    list = found; pick = 0;
+    $('route-loading').style.display = 'none';
+    $('route-results').style.display = 'flex';
+    show();
+    if (!req.sender) return setCta(vmOf(req.from) === 'evm' ? 'Connect an Ethereum wallet to swap' : 'Connect wallet to swap', true);
+    if (!req.recipient) return setCta(r.problem || 'Enter the receiving address');
+    const lack = shortfall(req.from, BigInt(req.amount), false);
+    if (lack) return setCta(lack);
+    await ready(mine, 0, true);
   }
 
-  // ─── Recent drawer from real history ───────────────────────────────────
-  function renderHistory() {
-    const drawer = document.querySelector('#recent-drawer > div:last-child');
-    if (!drawer) return;
-    const hist = window.cainSwap.history();
-    if (!hist.length) return; // keep demo rows until first real swap
+  // Test-runs a route before offering it. From the top, a route that fails makes way for the next one.
+  async function ready(mine, start, goOn) {
+    setCta('Checking the route…');
+    let why = null;
+    for (let i = start; i < list.length; i++) {
+      const q = list[i];
+      try {
+        if (!q.ready) await q.prepare();
+        if (mine !== run) return;
+        pick = i; show();
+        return offer();
+      } catch (e) {
+        if (mine !== run) return;
+        console.info('[CainSwap] ' + q.name + ' can\'t be used:', e.message);
+        q.failed = true; why ||= e.userText; show();
+        if (!goOn) break;
+      }
+    }
+    // The balance on screen may be old: read it again before naming what is short.
+    await window.refreshSwapBalances?.();
+    if (mine !== run) return;
+    const q = list[start];
+    setCta(shortfall(q.req.from, BigInt(q.req.amount), true) || why || (goOn ? 'No route works right now' : 'This route can\'t be used now'));
+  }
 
-    drawer.innerHTML = hist.map(h => {
-      const ago = timeAgo(h.ts);
-      return `<div class="txn-row">
-        <div>
-          <div style="font-size:13px;font-weight:500;color:#ccc;">${h.from} → ${h.to}</div>
-          <div style="font-size:11px;color:#555;margin-top:2px;">${h.amount} ${h.from} · ${ago}</div>
-        </div>
-        <a href="https://solscan.io/tx/${h.sig}" target="_blank" style="display:flex;align-items:center;gap:6px;text-decoration:none;">
-          <div class="status-dot" style="background:#4ade80;"></div>
-          <span style="font-size:11px;color:#4ade80;">View</span>
-        </a>
-      </div>`;
+  const lost = q => q.inUsd > 0 && q.outUsd != null ? 1 - q.outUsd / q.inUsd : 0;
+  function offer() {
+    const q = list[pick], l = lost(q);
+    const apart = chainOf(q.req.from) !== chainOf(q.req.to);
+    setCta(l > 0.15 ? `Swap anyway, losing ${Math.round(l * 100)}%` : `Swap ${q.req.from.symbol} → ${q.req.to.symbol}${apart ? ' on ' + CHAINS[chainOf(q.req.to)].name : ''}`, true);
+  }
+
+  function selectRoute(i) {
+    if (busy || !list[i] || i === pick && list[i].ready) return;
+    pick = i; show();
+    const q = list[i];
+    if (q.req.sender && q.req.recipient && !shortfall(q.req.from, BigInt(q.req.amount), false)) ready(++run, i, false);
+  }
+
+  function arrival(s) { return s < 5 ? 'A few seconds' : s < 60 ? '≈ ' + Math.round(s) + ' seconds' : '≈ ' + Math.round(s / 60) + ' min'; }
+
+  // Fills the card and the route list from the picked quote
+  function show() {
+    const q = list[pick], { from, to } = q.req, out = amountText(q.out, to.decimals);
+    $('to-input').value = out;
+    $('from-usd').textContent = q.inUsd != null ? usd(q.inUsd) : '';
+    $('to-usd').textContent = q.outUsd != null ? usd(q.outUsd) : '';
+    const each = Number(q.out) / 10 ** to.decimals / (Number(q.req.amount) / 10 ** from.decimals);
+    $('d-rate').textContent = `1 ${from.symbol} = ${each >= 1 ? each.toLocaleString('en-US', { maximumFractionDigits: 4 }) : each.toPrecision(4)} ${to.symbol}`;
+    $('d-impact').textContent = q.fee;
+    $('d-min').textContent = commas(amountText(q.min, to.decimals)) + ' ' + to.symbol;
+    if (q.ready?.lamports) q.network = '≈ ' + (q.ready.lamports / 1e9).toFixed(6) + ' SOL';
+    $('d-network').textContent = q.network;
+    const apart = chainOf(from) !== chainOf(to);
+    $('d-time-row').style.display = apart ? '' : 'none';
+    $('d-time').textContent = q.seconds ? arrival(q.seconds) : '-';
+    $('detail-block').style.display = 'block';
+    const l = lost(q), warn = $('swap-warn');
+    warn.style.display = l > 0.03 ? '' : 'none';
+    warn.textContent = l > 0.03 ? `You get back about ${(l * 100).toFixed(l < 0.1 ? 1 : 0)}% less than you pay in (${usd(q.inUsd)} in, ${usd(q.outUsd)} out). ${apart ? 'Fixed bridge costs hit small amounts hardest.' : 'This coin may have little liquidity.'}` : '';
+
+    const top = list.find(x => !x.failed) || list[0];
+    // Between chains the costs paid on top differ a lot, so routes are compared after them, as compare() ranked them.
+    const crossing = chainOf(from) !== 'solana' || chainOf(to) !== 'solana';
+    const worth = x => crossing && x.outUsd != null ? x.outUsd - (x.extraUsd || 0) : Number(x.out);
+    $('route-count').textContent = list.length > 1 ? list.length + ' compared' + (crossing ? ', after network costs' : '') : '1 available';
+    $('route-results').innerHTML = list.map((x, i) => {
+      const gap = x === top ? null : (worth(x) / worth(top) - 1) * 100;
+      const badge = x.failed ? 'Unavailable' : x === top ? 'Best' : (gap > -0.005 && gap < 0.005 ? 'Same' : (gap > 0 ? '+' : '') + gap.toFixed(2) + '%');
+      return `<button type="button" class="route-option${i === pick ? ' best' : ''}" data-route="${i}" aria-pressed="${i === pick}">
+        <div class="row-between" style="margin-bottom:8px"><span class="row" style="gap:8px"><span class="white">${esc(x.name)}</span><span class="route-badge ${x === top && !x.failed ? 'badge-best' : 'badge-alt'}">${badge}</span></span><span>${esc(commas(amountText(x.out, to.decimals)))} ${esc(to.symbol)}</span></div>
+        <div class="row-between muted small"><i>${esc([x.detail && 'via ' + x.detail, x.fee === 'No fee' ? 'No added fee' : 'Fee ' + x.fee].filter(Boolean).join(' · '))}</i><i>${x.seconds && apart ? arrival(x.seconds) : ''}</i></div>
+      </button>`;
     }).join('');
   }
 
+  // ─── Swap ──────────────────────────────────────────────────────────────
+  async function doSwap() {
+    if (busy) return;
+    const from = window.fromToken;
+    if (!walletFor(from)) {
+      if (vmOf(from) === 'sol') return window.connectWallet?.();
+      const w = X.evmWallets();
+      if (w.length === 1) return connect(w[0].id);
+      return $('evm-box').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    const q = list[pick];
+    if (!q?.ready || q.used || q.failed || keepText) return; // nothing ready for what is on screen
+    const r = recipient();
+    if (q.req.sender !== walletFor(from) || q.req.recipient !== r.address || r.problem) return onAmountChange();
+    if (Date.now() - q.at > X.QUOTE_TTL) { setCta('Quote expired - refreshing'); return onAmountChange(); }
+
+    busy = true;
+    const { to } = q.req, rec = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 8), ts: Date.now(), from: from.symbol, to: to.symbol, amount: $('from-input').value, via: q.name };
+    if (chainOf(from) !== chainOf(to)) rec.path = CHAINS[chainOf(from)].name + ' to ' + CHAINS[chainOf(to)].name;
+    let after = null;
+    try {
+      const sent = await q.run(text => setCta(text));
+      const moving = !!sent.track;
+      save({ ...rec, sig: sent.hash, url: sent.url, track: sent.track, landed: true, state: moving ? 'pending' : 'done' });
+      setCta(moving ? `✓ Sent - arriving on ${CHAINS[chainOf(to)].name}` : '✓ Swap confirmed');
+      after = () => { $('from-input').value = ''; onAmountChange(); };
+    } catch (e) {
+      console.error('[CainSwap] swap failed:', e);
+      if (e.unconfirmed) {
+        // It may still land, so keep following it and don't offer the same swap again.
+        save({ ...rec, sig: e.sent?.hash, url: e.sent?.url, src: e.sent?.src, track: e.sent?.track, state: e.sent?.src ? 'pending' : 'unsure' });
+        setCta(e.userText);
+        keepText = true;
+      } else {
+        const cancelled = !e.userText && (e.code === 4001 || /reject|denied|cancel/i.test(e.message || '') || e.name === 'WalletSignTransactionError');
+        setCta(cancelled ? 'Cancelled' : e.userText || 'Swap failed');
+        // A cancelled quote is still good while it is fresh. Anything else needs a new one.
+        after = () => cancelled && !q.used && Date.now() - q.at < X.QUOTE_TTL ? offer() : onAmountChange();
+      }
+    }
+    busy = false;
+    window.refreshSwapBalances?.();
+    const mine = run;
+    if (after) setTimeout(() => { if (mine === run && !busy) after(); }, 2500);
+    follow();
+  }
+
+  async function connect(id) {
+    try { await X.connectEvm(id); }
+    catch (e) { $('evm-state').textContent = e.userText || (e.code === 4001 ? 'Cancelled in the wallet' : 'The wallet did not connect'); }
+  }
+
+  // ─── Recent swaps, kept in this browser ────────────────────────────────
+  const KEY = 'cain_swaps';
+  const history = () => { try { const h = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(h) ? h : []; } catch (_) { return []; } };
+  function store(h) { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (_) { /* private window */ } renderHistory(h); }
+  function save(rec) { store([rec, ...history()].filter((h, i) => i < 25 || h.state === 'pending')); }
+
+  const STATES = {
+    done: ['View', '#4ade80'], pending: ['On the way', '#fbbf24'], unsure: ['Check', '#fbbf24'], partial: ['Arrived as another coin', '#fbbf24'],
+    refunded: ['Refunded', '#fbbf24'], failed: ['Failed', '#f87171'], gone: ['Not sent', '#f87171'],
+  };
+  function renderHistory(h = history()) {
+    const box = document.querySelector('#recent-drawer > div:last-child');
+    if (!box || !h.length) return;
+    box.innerHTML = h.map(x => {
+      const [text, colour] = STATES[x.state || 'done'] || STATES.unsure, url = x.url || (x.sig ? CHAINS.solana.tx + x.sig : '');
+      const right = `<div class="status-dot"></div><span style="font-size:12px">${x.state === 'pending' && !x.track ? 'Checking' : text}</span>`, at = `class="txn-state" style="display:flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0;color:${colour} !important"`;
+      return `<div class="txn-row"><div>
+          <div style="font-size:13px;font-weight:500;color:#ccc;">${esc(x.from)} → ${esc(x.to)}</div>
+          <div style="font-size:11px;color:#777;margin-top:2px;">${esc([x.amount + ' ' + x.from, x.path, x.via, timeAgo(x.ts)].filter(Boolean).join(' · '))}</div>
+        </div>${/^https:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener" ${at}>${right}</a>` : `<span ${at}>${right}</span>`}</div>`;
+    }).join('');
+  }
   function timeAgo(ts) {
     const s = Math.floor((Date.now() - ts) / 1000);
-    if (s < 60) return `${s}s ago`;
-    if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-    if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-    return `${Math.floor(s / 86400)}d ago`;
+    return s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago';
   }
 
-  // ─── Wallet UI bridge (this page's #wallet-connected / #wallet-disconnected) ──
-  // wallet.js syncUI() targets #wallet-btn which doesn't exist on the swap page,
-  // so we mirror the real connection state into this page's own markup here.
-  function syncSwapWalletUI() {
-    const disc = document.getElementById('wallet-disconnected');
-    const conn = document.getElementById('wallet-connected');
-    if (!disc || !conn) return;
-
-    const w = window.cainWallet;
-    if (w?.ready && w.address) {
-      disc.style.display = 'none';
-      conn.style.display = 'inline-block';
-
-      const short = `${w.address.slice(0, 6)}...${w.address.slice(-4)}`;
-      const isSol = w.chain === 'solana';
-
-      // Top button: chain badge + short address
-      const badge = conn.querySelector('.eth-badge');
-      if (badge) {
-        badge.textContent = isSol ? 'SOL' : 'ETH';
-        badge.style.background = isSol ? 'rgba(168,159,242,0.2)' : 'rgba(99,102,241,0.2)';
-        badge.style.color = isSol ? '#a78bfa' : '#818cf8';
+  // Checks unfinished transfers, often at first and then less, also after the page was closed and reopened
+  let following = false;
+  async function follow() {
+    if (following) return;
+    following = true;
+    try {
+      for (;;) {
+        const open = history().filter(h => h.state === 'pending' && Date.now() - h.ts < 7 * 86400000);
+        if (!open.length) break;
+        for (const h of open) {
+          const state = await X.track(h).catch(() => 'pending');
+          if (state === 'pending') continue;
+          store(history().map(x => x.id === h.id ? { ...x, state } : x)); // read again: another tab may have changed it
+          window.refreshSwapBalances?.();
+        }
+        const age = Date.now() - Math.max(...open.map(h => h.ts));
+        await new Promise(r => setTimeout(r, age < 120000 ? 5000 : age < 900000 ? 20000 : 60000));
       }
-      const btnAddr = conn.querySelector('.connected-btn span[style*="monospace"]');
-      if (btnAddr) btnAddr.textContent = short;
-
-      // Dropdown body: full short address + balance
-      const ddAddr = conn.querySelector('.wallet-addr');
-      if (ddAddr) ddAddr.textContent = short;
-      const ddBal = conn.querySelector('.wallet-bal');
-      if (ddBal) ddBal.textContent = w.balance != null
-        ? `${w.balance} ${isSol ? 'SOL' : 'ETH'}`
-        : ' - ';
-    } else {
-      disc.style.display = 'inline-block';
-      conn.style.display = 'none';
-    }
+    } finally { following = false; }
   }
 
-  // ─── Wire overrides ────────────────────────────────────────────────────
-  ready(() => {
-    if (!CAIN_FEE_ON) {
-      // The holder discount in this tooltip only means something while the fee is on.
-      const title = document.querySelector('.fee-tooltip-title'), body = document.querySelector('.fee-tooltip-body');
-      if (title) title.textContent = 'No Cain fee';
-      if (body) body.textContent = 'Cain is not charging a swap fee right now. Any fee shown is charged by Jupiter.';
-    }
-    patchFetchOrder();
-    patchExecute();
+  // ─── Wire up ───────────────────────────────────────────────────────────
+  if (!X.CAIN_FEE_ON) {
+    // The holder discount in this tooltip only means something while the fee is on.
+    document.querySelector('.fee-tooltip-title').textContent = 'No Cain fee';
+    document.querySelector('.fee-tooltip-body').textContent = 'Cain is not charging a swap fee right now. Any fee shown goes to the swap or bridge service, and is already taken off the amount you receive.';
+  }
+  window.onAmountChange = onAmountChange;
+  window.doSwap = doSwap;
+  window.swapBusy = () => busy;
+  window.tokensChanged = () => { typedRecipient = null; renderCross(); };
 
-    window.onAmountChange = onAmountChange;
-    window.doSwap = doSwap;
-
-    // Replace this page's demo connect/disconnect with the real wallet.
-    window.simulateConnect = () => window.connectWallet?.();
-    window.simulateDisconnect = () => window.disconnectWallet?.();
-
-    renderHistory();
-    syncSwapWalletUI();
-
-    // Keep wallet UI in sync - does NOT re-fetch prices (only fetches on input change).
-    window.__cainSwapObs = setInterval(() => {
-      syncSwapWalletUI();
-    }, 3000);
+  $('route-results').addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b) selectRoute(Number(b.dataset.route)); });
+  $('evm-actions').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || busy) return;
+    if ('evmOff' in b.dataset) X.disconnectEvm(); else connect(b.dataset.evm);
   });
+  $('recv-input').addEventListener('input', e => { typedRecipient = e.target.value.trim(); onAmountChange(); });
+  $('recv-own').addEventListener('click', () => { typedRecipient = null; onAmountChange(); });
+  window.addEventListener('cain:evm', () => { window.refreshSwapBalances?.(); onAmountChange(); });
+  window.addEventListener('cain:evm-wallets', renderCross);
+
+  renderHistory();
+  renderCross();
+  follow();
 })();

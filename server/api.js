@@ -20,6 +20,7 @@
 //   GET  /api/byreal/yields?ids=..,..                      Byreal's own APR, TVL and volume, up to 12 pools
 //   POST /api/pin            form: image, name, symbol, description, twitter, telegram, website
 //   POST /api/four/nonce|login|upload|create               Four.meme's launch steps
+//   POST /api/relay/quote    {user, recipient, ...}        a cross-chain price from Relay, for the Swap page
 //   GET  /api/launches                                     "Token Launches on Cain": the newest coins made here
 //   POST /api/launches/plan  {hash, size, image}           EVM: registers a launch just before it is sent
 //   POST /api/launches       {chain, tx, ...}              adds a launch once it is on-chain
@@ -428,6 +429,22 @@ async function cainLaunches(env) {
   return { launches: (await (await db(env)).prepare('SELECT chain, token, pad, name, symbol, image, creator, tx, t FROM launches WHERE hidden = 0 ORDER BY t DESC LIMIT 30').all()).results };
 }
 
+/* ---------- Relay: cross-chain prices for the Swap page. Only these fields, on these chains, are passed on. */
+const RELAY_EVM = new Set([1, 56, 8453]), RELAY_SOLANA = 792703809;
+async function relayQuote(request, env) {
+  if (!env.RELAY_API_KEY) throw new ApiError('Cross-chain quotes are not set up on the server yet.', 503);
+  const text = await request.text(); let b = null; if (text.length < 2000) try { b = JSON.parse(text); } catch {}
+  const chain = id => id === RELAY_SOLANA ? MINT : RELAY_EVM.has(id) ? /^0x[0-9a-fA-F]{40}$/ : null, from = chain(b?.originChainId), to = chain(b?.destinationChainId);
+  const is = (re, v) => typeof v === 'string' && re.test(v);
+  if (!from || !to || !is(from, b.user) || !is(from, b.refundTo) || !is(from, b.originCurrency) || !is(to, b.recipient) || !is(to, b.destinationCurrency)
+    || !is(/^[1-9]\d{0,39}$/, b.amount) || !is(/^\d{1,4}$/, b.slippageTolerance)) throw new ApiError('Bad swap details.', 400);
+  const body = { user: b.user, recipient: b.recipient, refundTo: b.refundTo, originChainId: b.originChainId, destinationChainId: b.destinationChainId, originCurrency: b.originCurrency, destinationCurrency: b.destinationCurrency, amount: b.amount, tradeType: 'EXACT_INPUT', slippageTolerance: b.slippageTolerance };
+  let r, j; try { r = await fetch('https://api.relay.link/quote/v3', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': env.RELAY_API_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) }); j = await r.json(); } catch { throw new ApiError("Relay didn't answer. Try again.", 502); }
+  if (r.ok) return json(j);
+  if (r.status === 400) return json({ message: String(j?.message || 'No route').slice(0, 200), errorCode: String(j?.errorCode || '').slice(0, 60) }, 400);
+  console.error('relay', r.status, j?.errorCode); throw new ApiError('Relay is not available right now.', r.status === 429 ? 429 : 502, r.status === 429 ? 60 : undefined);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -437,7 +454,7 @@ export default {
       if (!sameSite(request, url)) throw new ApiError('Not allowed.', 403);
       if (request.method === 'GET') {
         await limit(env, 'api', ip, 60);
-        if (path === 'health') return json({ market: !!env.BITQUERY_TOKEN, pin: !!env.PINATA_JWT });
+        if (path === 'health') return json({ market: !!env.BITQUERY_TOKEN, pin: !!env.PINATA_JWT, relay: !!env.RELAY_API_KEY });
         if (path === 'launches') return await cached(url, 'cain-launches', 15, () => cainLaunches(env), ctx, 86400);
         if (path === 'market/launches') return await cached(url, 'launches', 60, () => launches(env), ctx);
         if (path === 'market/pump') { const mint = q.get('mint') || ''; if (!MINT.test(mint)) throw new ApiError('Bad token address.', 400); return await cached(url, 'pump-' + mint, 60, () => pumpHistory(env, mint), ctx); }
@@ -462,6 +479,7 @@ export default {
       if (request.method === 'POST') {
         if (path === 'pin') { await limit(env, 'pin', ip, 10); return await pin(request, env); }
         if (path === 'launches' || path === 'launches/plan') { await limit(env, 'launch', ip, 60); return path === 'launches' ? await addLaunch(request, env, url) : await planLaunch(request, env); }
+        if (path === 'relay/quote') { await limit(env, 'relay', ip, 30); return await relayQuote(request, env); }
         const m = /^four\/(nonce|login|upload|create)$/.exec(path); if (m) { await limit(env, 'api', ip, 60); return await four(m[1], request); }
       }
       throw new ApiError('Not found.', 404);

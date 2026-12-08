@@ -18,12 +18,12 @@ twq('config','rd44t');
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cain Finance">
 <meta property="og:title" content="Cain - Swap">
-<meta property="og:description" content="Swap tokens on Solana at the best available route - powered by Jupiter, built into Cain Finance.">
+<meta property="og:description" content="Swap tokens on Solana, Ethereum, Base and BNB Chain. Cain Finance compares several swap services and shows the best route first.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Cain - Swap">
-<meta name="twitter:description" content="Swap tokens on Solana at the best available route - powered by Jupiter, built into Cain Finance.">
+<meta name="twitter:description" content="Swap tokens on Solana, Ethereum, Base and BNB Chain. Cain Finance compares several swap services and shows the best route first.">
 <link rel="canonical" href="https://cain.finance/Swap">
-<meta name="description" content="Swap tokens on Solana at the best available route - powered by Jupiter, built into Cain Finance.">
+<meta name="description" content="Swap tokens on Solana, Ethereum, Base and BNB Chain. Cain Finance compares several swap services and shows the best route first.">
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
@@ -271,6 +271,22 @@ twq('config','rd44t');
   .tl-stat-val.up { color:#4ade80; }
   .tl-stat-val.down { color:#f87171; }
 
+  /* ── Chains ── */
+  .on-chain, .on-chain > span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+  .on-chain > span { color:#e2e2e2; }
+  .on-chain img, .chain-tabs img, #evm-actions img { width:14px; height:14px; border-radius:50%; }
+  .dz .field.cross-box { margin-top:10px; }
+  .chain-tabs { display:flex; flex-wrap:wrap; gap:6px; }
+  .chain-tabs button { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px; border:0; border-radius:8px; background:#161518; color:#8a8a8e; font-size:12px; cursor:pointer; }
+  .chain-tabs button[aria-pressed="true"] { background:#232226; color:#fff; }
+  .swap-warn { margin-top:14px; padding:10px 14px; border-radius:10px; background:rgba(251,191,36,0.08); color:#fbbf24; font-size:12px; line-height:1.5; }
+  .dz button.route-option { display:block; width:100%; text-align:left; font:inherit; font-size:13px; color:inherit; }
+  .dz button.route-option i { font-style:normal; }
+  .dz .split > .stack { min-width:0; } /* lets the card shrink to a phone's width */
+  .dz .dz-txns .txn-row .txn-state span { color:inherit !important; white-space:nowrap; }
+  .dz .dz-txns .txn-state .status-dot { background:currentColor !important; box-shadow:0 0 8px currentColor; }
+  @media (max-width:480px) { .dz .field-label { flex-wrap:wrap; } }
+
   /* ── Fee discount tooltip ── */
   .fee-info-wrap { position:relative; display:inline-flex; align-items:center; }
   .fee-info-icon { width:13px; height:13px; border-radius:50%; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#444; font-size:8px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:5px; font-family:'Geist',sans-serif; transition:color 0.15s,border-color 0.15s; }
@@ -481,9 +497,9 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
   <div class="page-head">
     <div>
       <h1 class="page-title">Swap, <em>then get paid</em></h1>
-      <p class="page-sub">Secure, instant exchange routed through Jupiter across every Solana DEX. Each $CAIN swap earns ≈0.3% back in $CAIN.</p>
+      <p class="page-sub">Compares several swap services and uses the one that gives you the most, on Solana and across chains. Each $CAIN swap earns ≈0.3% back in $CAIN.</p>
     </div>
-    <div class="card banner" style="padding:10px 16px"><span class="tag tag-orange">Soon</span><span class="muted small">Cross-chain swaps are coming</span></div>
+    <div class="card banner" style="padding:10px 16px"><span class="tag tag-blue">New</span><span class="muted small">Swap between Solana, Ethereum, Base and BNB Chain</span></div>
   </div>
 
   <div class="split">
@@ -517,7 +533,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
           </div>
 
       <div class="field">
-        <div class="field-label"><span>You pay</span><span class="row" style="gap:6px"><span class="mono">Bal: <span id="from-bal">0.00</span></span><button class="pill sm" onclick="setPct(25)">25%</button><button class="pill sm" onclick="setPct(50)">50%</button><button class="pill sm" onclick="setPct(100)">MAX</button></span></div>
+        <div class="field-label"><span class="on-chain">You pay on <span id="from-chain"></span></span><span class="row" style="gap:6px"><span class="mono">Bal: <span id="from-bal">0.00</span></span><button class="pill sm" onclick="setPct(25)">25%</button><button class="pill sm" onclick="setPct(50)">50%</button><button class="pill sm" onclick="setPct(100)">MAX</button></span></div>
         <div class="amount-row">
           <input id="from-input" class="amount-input" type="number" placeholder="0.00" oninput="onAmountChange()" inputmode="decimal" />
           <button class="token-btn token-selector" onclick="openModal('from')"><div class="token-icon asset-badge" id="from-icon" style="background:#2563eb;color:#fff;">U</div><span class="token-name" id="from-name">USDC</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -526,7 +542,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
       </div>
       <button class="flip" onclick="flip()" aria-label="Flip tokens"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16m0 0l-4-4m4 4l4-4M17 20V4m0 0l-4 4m4-4l4 4"/></svg></button>
       <div class="field">
-        <div class="field-label"><span>You receive</span><span class="mono">Bal: <span id="to-bal">0.00</span></span></div>
+        <div class="field-label"><span class="on-chain">You receive on <span id="to-chain"></span></span><span class="mono">Bal: <span id="to-bal">0.00</span></span></div>
         <div class="amount-row">
           <input id="to-input" class="amount-input" type="number" placeholder="0.00" readonly />
           <button class="token-btn token-selector" onclick="openModal('to')"><div class="token-icon asset-badge" id="to-icon" style="background:#132040;color:#5b9bd5;">α</div><span class="token-name" id="to-name">nALPHA</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -534,13 +550,24 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
         <div class="muted small" style="margin-top:6px" id="to-usd">$0.00</div>
       </div>
 
+      <div class="field cross-box" id="evm-box" style="display:none">
+        <div class="row-between wrap"><div><div class="small white">Ethereum wallet</div><div class="muted small" id="evm-state"></div></div><div class="row wrap" style="gap:6px" id="evm-actions"></div></div>
+      </div>
+      <div class="field cross-box" id="recv-box" style="display:none">
+        <div class="field-label"><label for="recv-input" id="recv-label"></label><button type="button" class="pill sm" id="recv-own">Use my wallet</button></div>
+        <input class="input mono" id="recv-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="muted small" style="margin-top:8px" id="recv-note"></div>
+      </div>
+
       <div id="detail-block" style="display:none; margin-top:14px; padding:14px 16px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06); border-radius:14px;">
             <div class="detail-row"><span>Rate</span><span class="val" id="d-rate">-</span></div>
             <div class="detail-row"><span>Fee</span><span class="val" style="display:flex;align-items:center;"><span id="d-impact" style="color:#4ade80;">-</span><span class="fee-info-wrap"><span class="fee-info-icon">i</span><div class="fee-tooltip"><div class="fee-tooltip-arrow"></div><div class="fee-tooltip-title"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Fee Discount</div><div class="fee-tooltip-body">Hold <span class="fee-tooltip-highlight">5+ CAIN</span> tokens to unlock reduced fees - as low as <span class="fee-tooltip-highlight">0.04%</span> instead of the standard rate.<div class="fee-tooltip-cain">✦ CAIN holder perk</div></div></div></span></span></div>
             <div class="detail-row"><span>Min. received</span><span class="val" id="d-min">-</span></div>
-            <div class="detail-row"><span>Network fee</span><span class="val">Handled by Jupiter</span></div>
+            <div class="detail-row"><span>Network fee</span><span class="val" id="d-network">-</span></div>
+            <div class="detail-row" id="d-time-row" style="display:none"><span>Arrives in</span><span class="val" id="d-time">-</span></div>
           </div>
 
+      <div class="swap-warn" id="swap-warn" role="alert" style="display:none"></div>
       <button id="swap-cta" class="swap-btn swap-btn-disabled" onclick="doSwap()">Enter an amount</button>
     </section>
 
@@ -556,41 +583,14 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
     <!-- Right column -->
     <div class="stack">
       <section class="card route-panel" id="route-panel">
-        <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Route</span></div><span class="muted small">Jupiter · every Solana DEX</span></div>
-        <div class="route-idle inset empty" style="padding:28px 16px">Enter an amount to see the best route.</div>
+        <div class="card-header"><div class="card-title-row"><span class="live-dot"></span><span>Route</span></div><span class="muted small" id="route-count"></span></div>
+        <div class="route-idle inset empty" style="padding:28px 16px">Enter an amount to compare routes.</div>
         <div id="route-loading" class="route-card" style="text-align:center; padding:28px 20px;">
           <div class="loading-dots" style="margin-bottom:14px;"><span></span><span></span><span></span></div>
           <p style="font-size:13px; font-weight:500; color:#777; margin:0 0 6px;">Finding best swap</p>
-          <p style="font-size:11px; color:#444; line-height:1.6; margin:0;">Scanning Solana DEXes to find<br>the best deal…</p>
+          <p style="font-size:11px; color:#444; line-height:1.6; margin:0;" id="route-scan"></p>
         </div>
-        <div id="route-results" style="display:none; flex-direction:column; gap:8px;">
-          <div class="route-option best" onclick="selectRoute(this,0)">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-              <span class="route-badge badge-best">Best rate</span>
-              <span style="font-size:13px; font-weight:600; color:#e2e2e2;" id="route-0-out">-</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#555;">
-              <span id="route-0-from" style="background:rgba(37,99,235,0.2); color:#60a5fa; border-radius:5px; padding:2px 8px;">USDC</span>
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#444" stroke-width="1.5"><path d="M2 5h6M6 3l2 2-2 2"/></svg>
-              <span id="route-0-to" style="background:rgba(19,32,64,0.5); color:#5b9bd5; border-radius:5px; padding:2px 8px;">nALPHA</span>
-              <span style="margin-left:auto; color:#555;">Best price</span>
-            </div>
-          </div>
-          <div class="route-option" onclick="selectRoute(this,1)" style="opacity:0.7;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-              <span class="route-badge badge-alt">Alt route</span>
-              <span style="font-size:13px; font-weight:600; color:#777;" id="route-1-out">-</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#555;">
-              <span id="route-1-from" style="background:rgba(37,99,235,0.2); color:#60a5fa; border-radius:5px; padding:2px 8px;">USDC</span>
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#444" stroke-width="1.5"><path d="M2 5h6M6 3l2 2-2 2"/></svg>
-              <span style="background:rgba(255,255,255,0.05); color:#888; border-radius:5px; padding:2px 8px;">SOL</span>
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#444" stroke-width="1.5"><path d="M2 5h6M6 3l2 2-2 2"/></svg>
-              <span id="route-1-to" style="background:rgba(19,32,64,0.5); color:#5b9bd5; border-radius:5px; padding:2px 8px;">nALPHA</span>
-              <span style="margin-left:auto; color:#555;">Alt</span>
-            </div>
-          </div>
-        </div>
+        <div id="route-results" style="display:none; flex-direction:column; gap:8px;"></div>
       </section>
 
       <section class="card">
@@ -601,7 +601,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
             <tr class="click" onclick="selectPair('USDC','nTBILL')"><td><div class="contract-cell"><span class="badge-stack"><span class="asset-badge"><img src="https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp" alt="" onerror="this.replaceWith('$')"></span><span class="asset-badge" style="background:#42a5d4;color:#111">T</span></span><span class="primary">USDC / nTBILL</span></div></td><td class="num primary">2.88% APY</td></tr>
             <tr class="click" onclick="selectPair('USDC','nBASIS')"><td><div class="contract-cell"><span class="badge-stack"><span class="asset-badge"><img src="https://static.datapi.jup.ag/token-icons/6c4e5669d2a438653105399865445682e4a6cb51e19e1e61dc97578cd27bb9b2.webp" alt="" onerror="this.replaceWith('$')"></span><span class="asset-badge" style="background:#f5b841;color:#111">B</span></span><span class="primary">USDC / nBASIS</span></div></td><td class="num primary">4.27% APY</td></tr>
         </tbody></table>
-        <p class="note" style="margin-top:12px">Swaps route through Jupiter across all Solana DEXes for best execution. All vault tokens are backed 1:1 by their underlying real-world assets. Redemption periods may apply - check each vault's terms before swapping.</p>
+        <p class="note" style="margin-top:12px">Solana swaps compare Jupiter and Raydium. Cross-chain swaps compare Relay and LI.FI. All vault tokens are backed 1:1 by their underlying real-world assets. Redemption periods may apply - check each vault's terms before swapping.</p>
       </section>
     </div>
   </div>
@@ -618,7 +618,8 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
       <h3 style="font-size:15px; font-weight:600; color:#e2e2e2; margin:0;">Select token</h3>
       <button onclick="closeModal()" style="color:#555; background:none; border:none; cursor:pointer; font-size:20px; line-height:1;">✕</button>
     </div>
-    <input class="token-search" id="token-search" placeholder="Search name or symbol…" oninput="filterTokens(this.value)">
+    <div class="chain-tabs" id="chain-tabs"></div>
+    <input class="token-search" id="token-search" placeholder="Search name or paste address…" oninput="filterTokens(this.value)">
     <div id="token-registry-status" style="display:none;align-items:center;gap:8px;font-size:11px;color:#555;padding:4px 2px;">
       <span style="display:inline-block;width:10px;height:10px;border:1px solid #444;border-top-color:#888;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;"></span>
       <span>Loading token list…</span>
@@ -635,15 +636,29 @@ const PINNED_TOKENS = [
   { symbol:'SOL',  name:'Solana',   address:'So11111111111111111111111111111111111111112',  decimals:9, bg:'#9945ff', fg:'#fff', letter:'◎', logoURI:'/assets/chains/solana.png' },
 ];
 
+// Solana coins have no `chain`. The same address can exist on several other chains, so those are keyed by both.
+const chainOf = t => t.chain || 'solana';
+const tokenKey = t => t.chain ? t.chain + ':' + t.address.toLowerCase() : t.address;
+const CHAIN_INFO = { solana: ['Solana', '/assets/chains/solana.png'], ethereum: ['Ethereum', '/assets/chains/ethereum.png'], base: ['Base', '/assets/chains/base.png'], bsc: ['BNB Chain', '/assets/chains/bsc.png'] };
+const _usdc = { symbol:'USDC', name:'USD Coin', decimals:6, bg:'#2563eb', fg:'#fff', logoURI: PINNED_TOKENS[0].logoURI };
+const _usdt = { symbol:'USDT', name:'Tether USD', decimals:6, bg:'#26a17b', fg:'#fff', logoURI:'https://coin-images.coingecko.com/coins/images/39963/large/usdt.png' };
+const _coin = (symbol, name, logoURI) => ({ symbol, name, address:'0x0000000000000000000000000000000000000000', decimals:18, bg:'#1a1a1a', fg:'#fff', logoURI });
+const EVM_TOKENS = {
+  ethereum: [_coin('ETH', 'Ether', '/assets/chains/ethereum.png'), { ..._usdc, address:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' }, { ..._usdt, address:'0xdAC17F958D2ee523a2206206994597C13D831ec7' }],
+  base:     [_coin('ETH', 'Ether', '/assets/chains/ethereum.png'), { ..._usdc, address:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' }, { ..._usdt, address:'0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2' }],
+  bsc:      [_coin('BNB', 'BNB', '/assets/chains/bsc.png'), { ..._usdc, decimals:18, address:'0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d' }, { ..._usdt, decimals:18, address:'0x55d398326f99059fF775485246999027B3197955' }],
+};
+
 // ── On-demand token search via Jupiter Search API ──
 const SEARCH_PROXY = 'https://cain-jupiter-proxy.doffecul.workers.dev';
 // Cache search results by query string for this page session
 const _searchCache = new Map();
 // All tokens returned by search this session - used by findToken()
-const _searchSeen = new Map(); // address → token object
+const _searchSeen = new Map(); // tokenKey → token object
 
 let _searchTimer = null;
 let _searchSeq = 0;
+for (const chain in EVM_TOKENS) EVM_TOKENS[chain].forEach(t => { t.chain = chain; _searchSeen.set(tokenKey(t), t); });
 
 // Coin names and logos are set by whoever made the coin: keep them from adding markup to the page.
 function safeText(v) { return String(v || '').replace(/[<>&"`\\]/g, '').replace(/'/g, '\u2019'); }
@@ -677,6 +692,20 @@ async function _fetchSearch(query) {
   tokens.forEach(t => { if (t.address) _searchSeen.set(t.address, t); });
   _searchCache.set(query, tokens);
   return tokens;
+}
+
+async function _fetchSearchEvm(chain, query) {
+  const id = chain + '|' + query.toLowerCase();
+  if (!_searchCache.has(id)) {
+    const own = new Set(EVM_TOKENS[chain].map(tokenKey));
+    const list = (await window.cainSources.searchEvm(chain, query)).map(t => ({
+      chain, symbol: safeText(t.symbol).slice(0, 20), name: safeText(t.name).slice(0, 60), address: t.address, decimals: t.decimals,
+      logoURI: safeLogo(t.metadata && t.metadata.logoURI), unverified: !(t.metadata && t.metadata.verified),
+    })).filter(t => !own.has(tokenKey(t)));
+    list.forEach(t => { if (!_searchSeen.has(tokenKey(t))) _searchSeen.set(tokenKey(t), t); });
+    _searchCache.set(id, list);
+  }
+  return _searchCache.get(id);
 }
 
 // ── Render a token icon: real logo if available, letter fallback ──
@@ -733,22 +762,21 @@ function updateTokenUI() {
   const ti = document.getElementById('to-icon');
   updateSelectorIcon(ti, toToken);
   document.getElementById('to-name').textContent = toToken.symbol;
-  ['route-0-from','route-1-from'].forEach(id=>{
-    const el=document.getElementById(id);
-    el.style.background=(fromToken.bg||'#1a1a1a')+'44'; el.style.color=fromToken.fg||'#888'; el.textContent=fromToken.symbol;
-  });
-  ['route-0-to','route-1-to'].forEach(id=>{
-    const el=document.getElementById(id);
-    el.style.background=(toToken.bg||'#1a1a1a')+'55'; el.style.color=toToken.fg||'#888'; el.textContent=toToken.symbol;
+  [['from-chain', fromToken], ['to-chain', toToken]].forEach(([id, t]) => {
+    const [name, icon] = CHAIN_INFO[chainOf(t)];
+    document.getElementById(id).innerHTML = `<img src="${icon}" alt="">${name}`;
   });
   syncState();
   if (window.updateBalanceDisplay) window.updateBalanceDisplay();
+  if (window.refreshEvmBalances) window.refreshEvmBalances();
+  if (window.tokensChanged) window.tokensChanged();
 }
 
-// NOTE: onAmountChange + doSwap are provided by /js/swap-page-integration.js.
-// Demo RATES/getRate/routeTimer logic has been removed (Step 5c).
+// onAmountChange, doSwap and the route list are in /js/swap-page-integration.js.
+const swapLocked = () => window.swapBusy && window.swapBusy(); // a swap is being signed or sent
 
 function flip() {
+  if (swapLocked()) return;
   [fromToken,toToken]=[toToken,fromToken];
   document.getElementById('from-input').value=document.getElementById('to-input').value||'';
   updateTokenUI(); window.onAmountChange && window.onAmountChange();
@@ -756,27 +784,23 @@ function flip() {
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
 const SOL_FEE_RESERVE = 5000000n; // 0.005 SOL left for network fees and opening the new token's account
 function setPct(pct) {
-  const held = window._walletBalances && window._walletBalances[fromToken.address];
-  if (!held) return;
+  const held = window.heldOf && window.heldOf(fromToken);
+  if (!held || swapLocked()) return;
   // Whole units, never rounded up, so MAX can't ask for more than the wallet holds.
   let raw = BigInt(held.raw) * BigInt(pct) / 100n;
-  if (fromToken.address === SOL_MINT) {
-    const most = BigInt(held.raw) - SOL_FEE_RESERVE;
+  if (window.cainSources.isNative(fromToken)) {
+    const most = BigInt(held.raw) - (fromToken.chain ? window.cainSources.CHAINS[fromToken.chain].keep : SOL_FEE_RESERVE);
     if (raw > most) raw = most;
   }
   document.getElementById('from-input').value = raw > 0n ? window.cainSwap.fromBaseUnits(raw, held.decimals) : '';
   window.onAmountChange && window.onAmountChange();
 }
 function selectPair(from, to) {
+  if (swapLocked()) return;
   fromToken = findToken(from) || fromToken;
   toToken   = findToken(to)   || toToken;
   updateTokenUI(); window.onAmountChange && window.onAmountChange();
 }
-function selectRoute(el,idx) {
-  document.querySelectorAll('.route-option').forEach(r=>{ r.classList.remove('best'); r.style.opacity='0.7'; });
-  el.classList.add('best'); el.style.opacity='1';
-}
-
 function toggleSlippage() { const p=document.getElementById('slip-panel'); p.style.display=p.style.display==='none'?'block':'none'; }
 function setSlip(val,btn) {
   slippage=parseFloat(val);
@@ -786,17 +810,27 @@ function setSlip(val,btn) {
 }
 function setSlipCustom(val) {
   if(!val) return;
-  slippage=parseFloat(val);
-  document.getElementById('slip-display').textContent=val+'%';
+  const pct = parseFloat(val);
+  if (!(pct >= 0.01 && pct <= 50)) return;
+  slippage=pct;
+  document.getElementById('slip-display').textContent=pct+'%';
   document.querySelectorAll('.slip-opt').forEach(b=>b.classList.remove('active'));
   syncState(); window.onAmountChange && window.onAmountChange();
 }
 
+let modalChain = 'solana';
+function pickChain(chain) {
+  modalChain = chain;
+  document.getElementById('chain-tabs').innerHTML = Object.entries(CHAIN_INFO).map(([id, [name, icon]]) =>
+    `<button type="button" aria-pressed="${id === chain}" onclick="pickChain('${id}')"><img src="${icon}" alt="">${name}</button>`).join('');
+  filterTokens(document.getElementById('token-search').value);
+}
 function openModal(target) {
+  if (swapLocked()) return;
   modalTarget = target;
   document.getElementById('token-search').value = '';
   document.getElementById('token-modal').classList.add('open');
-  filterTokens('');
+  pickChain(chainOf(target === 'from' ? fromToken : toToken));
   setTimeout(() => document.getElementById('token-search').focus(), 50);
 }
 function closeModal() { document.getElementById('token-modal').classList.remove('open'); }
@@ -827,7 +861,7 @@ function _fmtPrice(n) {
 
 var _infoIdCounter = 0;
 function renderTokenRow(t) {
-  var addr = (t.address || t.symbol).replace(/'/g, "\\'");
+  var addr = tokenKey(t).replace(/'/g, "\\'");
   var infoId = 'tl-info-' + (++_infoIdCounter);
   var priceHTML = t.usdPrice != null ? '<div class="tl-price">' + _fmtPrice(t.usdPrice) + '</div>' : '';
   var hasDetail = t.liquidity != null || t.holderCount != null || t.stats5m || t.stats1h;
@@ -853,7 +887,7 @@ function renderTokenRow(t) {
 
   return '<div class="token-list-item" onclick="selectToken(\'' + addr + '\')">'
     + tokenIconHTML(t, 36)
-    + '<div><div class="tl-name">' + t.symbol + '</div><div class="tl-full">' + t.name + '</div></div>'
+    + '<div><div class="tl-name">' + t.symbol + '</div><div class="tl-full">' + t.name + (t.unverified ? ' <span style="color:#fbbf24">· Unverified, check the address</span>' : '') + '</div></div>'
     + '<div class="tl-price-col">' + priceHTML + mcapRow + '</div>'
     + detail
     + '</div>';
@@ -879,16 +913,19 @@ function _renderTokenList(pinned, live, q) {
 function filterTokens(q) {
   const query = (q || '').trim();
   const statusEl = document.getElementById('token-registry-status');
+  const chain = modalChain, popular = chain === 'solana' ? PINNED_TOKENS : EVM_TOKENS[chain];
   clearTimeout(_searchTimer);
+  const seq = ++_searchSeq;
 
   if (!query) {
     if (statusEl) statusEl.style.display = 'none';
-    _renderTokenList(PINNED_TOKENS, [], '');
+    _renderTokenList(popular, [], '');
     return;
   }
 
   // Show pinned matches immediately while waiting for network
-  const pinnedMatch = PINNED_TOKENS.filter(t =>
+  const pinnedMatch = popular.filter(t =>
+    t.address.toLowerCase() === query.toLowerCase() ||
     t.symbol.toLowerCase().includes(query.toLowerCase()) ||
     t.name.toLowerCase().includes(query.toLowerCase())
   );
@@ -896,10 +933,9 @@ function filterTokens(q) {
 
   if (statusEl) { statusEl.style.display = 'flex'; statusEl.querySelector('span:last-child').textContent = 'Searching…'; }
 
-  const seq = ++_searchSeq;
   _searchTimer = setTimeout(async () => {
     try {
-      const results = await _fetchSearch(query);
+      const results = chain === 'solana' ? await _fetchSearch(query) : await _fetchSearchEvm(chain, query);
       if (seq !== _searchSeq) return;
       const pinnedAddrs = new Set(PINNED_TOKENS.map(t => t.address));
       const live = results.filter(t => !pinnedAddrs.has(t.address));
@@ -913,13 +949,13 @@ function filterTokens(q) {
   }, 300);
 }
 
-function findToken(addrOrSym) {
-  const pinned = PINNED_TOKENS.find(t => t.address === addrOrSym || t.symbol === addrOrSym);
+function findToken(keyOrSym) {
+  const pinned = PINNED_TOKENS.find(t => t.address === keyOrSym || t.symbol === keyOrSym);
   if (pinned) return pinned;
   // Check all tokens seen via search this session
-  if (_searchSeen.has(addrOrSym)) return _searchSeen.get(addrOrSym);
+  if (_searchSeen.has(keyOrSym)) return _searchSeen.get(keyOrSym);
   for (const t of _searchSeen.values()) {
-    if (t.symbol === addrOrSym) return t;
+    if (!t.chain && t.symbol === keyOrSym) return t;
   }
   return null;
 }
@@ -928,10 +964,10 @@ function selectToken(addrOrSym) {
   const t = findToken(addrOrSym);
   if (!t) return;
   if (modalTarget === 'from') {
-    if (t.address === toToken.address) toToken = fromToken;
+    if (tokenKey(t) === tokenKey(toToken)) toToken = fromToken;
     fromToken = t;
   } else {
-    if (t.address === fromToken.address) fromToken = toToken;
+    if (tokenKey(t) === tokenKey(fromToken)) fromToken = toToken;
     toToken = t;
   }
   closeModal(); updateTokenUI(); window.onAmountChange && window.onAmountChange();
@@ -971,7 +1007,6 @@ document.addEventListener('click',e=>{
 });
 
 updateTokenUI();
-filterTokens('');
 
 // Coming soon toast - dismiss after 2s
 setTimeout(() => {
@@ -1038,17 +1073,33 @@ setTimeout(() => {
 
   window.updateBalanceDisplay = function () {
     [['from-bal', fromToken], ['to-bal', toToken]].forEach(function (x) {
-      var el = document.getElementById(x[0]), held = window._walletBalances[x[1].address];
-      var known = !shownFor || (x[1].address === SOL_MINT ? solKnown : tokensKnown);
+      var el = document.getElementById(x[0]), held = window.heldOf(x[1]);
+      var known = x[1].chain ? !evmFor : !shownFor || (x[1].address === SOL_MINT ? solKnown : tokensKnown);
       if (el) el.textContent = held ? fmtBal(held) : known ? '0.00' : '-';
     });
   };
 
+  // Coins on Ethereum, Base and BNB Chain: only the two on screen are read
+  var evmHeld = new Map(), evmFor = null;
+  window.refreshEvmBalances = async function () {
+    var X = window.cainSources, who = X && X.evm.address;
+    if (who !== evmFor) { evmHeld.clear(); evmFor = who || null; window.updateBalanceDisplay(); }
+    if (!who) return;
+    await Promise.all([fromToken, toToken].filter(function (t) { return t.chain; }).map(async function (t) {
+      try {
+        var raw = await X.evmBalance(t, who);
+        if (who === evmFor) evmHeld.set(tokenKey(t), { raw: raw.toString(), decimals: t.decimals, amount: Number(raw) / Math.pow(10, t.decimals) });
+      } catch (e) { console.warn('[SwapBalance] ' + t.symbol + ' on ' + t.chain + ':', e.message); }
+    }));
+    window.updateBalanceDisplay();
+  };
+
+  window.heldOf = function (t) { return t.chain ? evmHeld.get(tokenKey(t)) : window._walletBalances[t.address]; };
   // What the wallet holds of a coin in base units, or null when it could not be read
-  window.heldRaw = function (mint) {
-    var held = window._walletBalances[mint];
+  window.heldRaw = function (t) {
+    var held = window.heldOf(t);
     if (held) return BigInt(held.raw);
-    return shownFor && (mint === SOL_MINT ? solKnown : tokensKnown) ? 0n : null;
+    return !t.chain && shownFor && (t.address === SOL_MINT ? solKnown : tokensKnown) ? 0n : null;
   };
 
   function renderTokensHeld() {
@@ -1076,7 +1127,7 @@ setTimeout(() => {
   // Picking a held token makes it the one you pay with
   window.selectTokenFromHeld = function (mint) {
     var entry = window._walletBalances[mint];
-    if (!entry) return;
+    if (!entry || swapLocked()) return;
     var t = findToken(mint);
     if (!t) {
       t = { symbol: entry.symbol, name: entry.symbol, address: mint, decimals: entry.decimals, bg: '#1a1a1a', fg: '#888', logoURI: entry.logoURI };
@@ -1134,13 +1185,14 @@ setTimeout(() => {
       tokens.value.flat().forEach(function (a) {
         var info = a.account.data.parsed.info, raw = BigInt(info.tokenAmount.amount);
         if (raw <= 0n) return;
-        var s = sums.get(info.mint) || { raw: 0n, decimals: info.tokenAmount.decimals };
+        var s = sums.get(info.mint) || { raw: 0n, decimals: info.tokenAmount.decimals, most: 0n };
+        if (raw > s.most) { s.most = raw; s.account = a.pubkey; } // the account to pay from
         s.raw += raw; sums.set(info.mint, s);
       });
       sums.forEach(function (s, mint) {
         // Wrapped SOL has the same address as SOL but is a separate balance that swaps can't spend.
         if (mint === SOL_MINT) next[WRAPPED] = Object.assign(entryFor(SOL_MINT, s.raw, 9), { mint: WRAPPED, symbol: 'Wrapped SOL' });
-        else next[mint] = entryFor(mint, s.raw, s.decimals);
+        else next[mint] = Object.assign(entryFor(mint, s.raw, s.decimals), { account: s.account });
       });
     } else Object.keys(old).forEach(function (m) { if (m !== SOL_MINT) next[m] = old[m]; });
 
@@ -1152,13 +1204,13 @@ setTimeout(() => {
     if (!unnamed.length) return;
     await resolveTokenMeta(unnamed.map(function (t) { return t.mint; }));
     if (mine !== seq) return;
-    unnamed.forEach(function (t) { next[t.mint] = entryFor(t.mint, BigInt(t.raw), t.decimals); });
+    unnamed.forEach(function (t) { next[t.mint] = Object.assign({}, t, entryFor(t.mint, BigInt(t.raw), t.decimals)); });
     show();
   }
 
   window.refreshSwapBalances = function () {
     var w = window.cainWallet;
-    return w && w.ready && w.chain === 'solana' ? fetchAllBalances(w.address) : Promise.resolve();
+    return Promise.all([window.refreshEvmBalances(), w && w.ready && w.chain === 'solana' ? fetchAllBalances(w.address) : null]);
   };
 
   function resetSwapBalances() {
@@ -1181,7 +1233,8 @@ setTimeout(() => {
 })();
 </script>
 
-<!-- Swap integration layer - overrides onAmountChange + doSwap with real Jupiter calls -->
+<!-- Quotes, signing and tracking, then the page controller (onAmountChange, doSwap, routes) -->
+<script src="/js/swap-sources.js" defer></script>
 <script src="/js/swap-page-integration.js" defer></script>
 <!-- ══ Global wallet manager - Solana Wallet Adapter (matches index.html) ══ -->
 <script src="/wallet-widget/dist/cain-wallet-widget.iife.js" defer></script>
