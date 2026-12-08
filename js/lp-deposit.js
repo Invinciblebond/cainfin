@@ -1,5 +1,6 @@
-// Shared by the LP deposit pages (vault, solusdcvault, sp500lp, byreal): what the wallet holds of the token
-// being deposited, and building a deposit that has passed a dry run before anything is signed or charged.
+// Shared by the LP pages (vault, solusdcvault, sp500lp, byreal, Portfolio): the maths of a price range, what the
+// wallet holds of the token being deposited, and building a deposit that has passed a dry run before anything is
+// signed or charged.
 window.cainLP = (function () {
   const API = 'https://cainfin.onrender.com';
   const WC_RPC = 'https://rpc.walletconnect.org/v1/?chainId=solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp&projectId=1b446d8bfbc011456375ba38db461186';
@@ -97,6 +98,59 @@ window.cainLP = (function () {
     return null;
   }
 
+  // ─── Price ranges. Byreal works in "ticks", price steps of 0.01%, and a range can only start and end on every
+  // `spacing`-th one. Prices here are raw (smallest units of B per smallest unit of A); × scale gives the shown price.
+  const STEP = Math.log(1.0001), atTick = t => Math.pow(1.0001, t);
+
+  // Byreal's pool details plus the pool's own account (same layout as Raydium's CLMM), as plain numbers
+  function readPool(d) {
+    const bytes = Uint8Array.from(atob(d.accountBase64), c => c.charCodeAt(0)), v = new DataView(bytes.buffer);
+    const u128 = o => Number(v.getBigUint64(o, true)) + Number(v.getBigUint64(o + 8, true)) * 2 ** 64;
+    const side = m => ({ symbol: m.mintInfo.symbol, mint: m.mintInfo.address, decimals: Number(m.mintInfo.decimals), price: Number(m.price) });
+    const a = side(d.mintA), b = side(d.mintB), root = u128(253) / 2 ** 64, scale = 10 ** (a.decimals - b.decimals);
+    if (bytes[233] !== a.decimals || bytes[234] !== b.decimals || !(root > 0) || !(a.price > 0) || !(b.price > 0)) throw new Error('Pool price unavailable');
+    return {
+      a, b, root, scale, spacing: v.getUint16(235, true), liquidity: u128(237), price: root * root * scale, tick: Math.log(root) * 2 / STEP,
+      fees24h: Number(d.volumeUsd24h) * Number(d.feeRate.fixFeeRate) / 1e6,
+      // Byreal's builder prices A with baseMint and B with quoteMint, which are swapped in pools it shows reversed
+      builderUsd: (amountA, amountB) => amountA * Number(d.baseMint.price) + amountB * Number(d.quoteMint.price),
+    };
+  }
+
+  const tickPrice = (P, t) => atTick(t) * P.scale;
+  // Always leaves the current price inside the range
+  function aroundPrice(P, lo, hi) {
+    const s = P.spacing, below = Math.ceil(P.tick / s - 1) * s, above = Math.floor(P.tick / s + 1) * s, end = Math.floor(443636 / s) * s;
+    return { lo: Math.max(-end, Math.min(lo, below)), hi: Math.min(end, Math.max(hi, above)) };
+  }
+  // ±fraction around the current price, rounded to ticks the way Byreal rounds them
+  function spread(P, fraction) {
+    const snap = x => { const n = Math.floor(Math.log(x) / STEP) / P.spacing; return (n < 0 ? Math.floor(n) : Math.ceil(n)) * P.spacing; };
+    return aroundPrice(P, snap(P.root ** 2 * (1 - Math.min(fraction, 0.99))), snap(P.root ** 2 * (1 + fraction)));
+  }
+  const nearestTick = (P, price) => Math.round(Math.log(price / P.scale) / STEP / P.spacing) * P.spacing;
+  const inRange = (P, r) => P.tick >= r.lo && P.tick < r.hi;
+
+  // Tokens held per unit of liquidity at the raw price root²
+  function holdsAt(P, r, root) {
+    const lo = atTick(r.lo / 2), hi = atTick(r.hi / 2), s = Math.max(lo, Math.min(hi, root));
+    return { a: (1 / s - 1 / hi) / 10 ** P.a.decimals, b: (s - lo) / 10 ** P.b.decimals };
+  }
+
+  // Byreal's own estimate (calculateApr in its SDK): the last 24 hours of fees, shared out by liquidity at the
+  // current price, times 365. Fees only: no price growth, no impermanent loss. Like Byreal's site it assumes $1
+  // until an amount is entered. `open`: the position already exists, so its liquidity is already in the pool's.
+  function estimate(P, r, usd, open) {
+    const h = holdsAt(P, r, P.root), worth = h.a * P.a.price + h.b * P.b.price;
+    const mine = (usd > 0 ? usd : 1) / worth;
+    const apr = !inRange(P, r) ? 0 : P.liquidity > 0 ? P.fees24h * 36500 / (worth * (P.liquidity + (open ? 0 : mine))) : null;
+    return { apr, aPerUsd: h.a / worth, bPerUsd: h.b / worth, liquidity: mine };
+  }
+
+  // The builder rounds prices to ticks itself; the middle of a tick always lands on that tick. Never 1e-7 style.
+  const plain = (n, places) => { const s = n.toFixed(places); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; };
+  function tickText(P, t) { const n = tickPrice(P, t + 0.5); return plain(n, Math.min(30, Math.max(6, 11 - Math.floor(Math.log10(n))))); }
+
   const post = (path, body) => fetch(API + path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   }).then(r => r.json());
@@ -104,14 +158,16 @@ window.cainLP = (function () {
   // Byreal swaps part of a one-token deposit through whichever exchange is cheapest at that moment, and its own
   // check fails on some of them (every HumidiFi route when tested) whatever the wallet holds. A new try gets a new
   // route. makeBody is called for each try so the price range stays current.
-  async function build(makeBody, { onTry, h } = {}) {
+  async function build(makeBody, { onTry, h, tries = MAX_TRIES } = {}) {
     const start = Date.now();
-    for (let n = 1; n <= MAX_TRIES && (n === 1 || Date.now() - start < MAX_MS); n++) {
+    for (let n = 1; n <= tries && (n === 1 || Date.now() - start < MAX_MS); n++) {
       if (n > 1) await new Promise(r => setTimeout(r, 1000));
       if (onTry) onTry(n);
       const built = await post('/api/build-tx', await makeBody());
       if (!built.unsignedTransactions?.length) {
         const em = String(built.error || 'Failed to build transaction');
+        if (/41318/.test(em)) throw new Error('This deposit is too big for auto-swap here: the swap would move the price too much. Try a smaller amount, or turn auto-swap off and deposit both tokens.');
+        if (/41323/.test(em)) throw new Error("This pool's price is too far from the wider market for auto-swap right now. Try again later, or turn auto-swap off and deposit both tokens.");
         if (/40501|40303|41319|simulation failed/i.test(em)) continue;
         throw new Error(em);
       }
@@ -131,5 +187,5 @@ window.cainLP = (function () {
     throw new Error('Byreal could not prepare this deposit right now. Nothing was charged or moved. Please try again in a minute.' + low);
   }
 
-  return { holdings, label, percent, shortfall, build };
+  return { holdings, label, percent, shortfall, build, readPool, tickPrice, aroundPrice, spread, nearestTick, inRange, holdsAt, estimate, tickText, plain };
 })();

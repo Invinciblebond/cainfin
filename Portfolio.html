@@ -285,6 +285,8 @@
   #empty-state { text-align: center; padding: 60px 0; color: var(--text2); font-size: 13px; }
 
   /* ── POSITION CARD ── */
+  .pos-card.pos-new { animation: pos-new 2.4s ease 400ms 2; }
+  @keyframes pos-new { 50% { box-shadow: 0 0 0 2px #3fd68c, 0 0 32px rgba(63,214,140,.28); } }
   .pos-card {
     background: var(--bg2);
     border: 1px solid var(--border);
@@ -585,6 +587,9 @@
     </div>
   </section>
 
+  <!-- Shown after a deposit until Byreal lists the new position -->
+  <section class="card row" id="new-wait" style="display:none;"><span class="spinner" style="flex:none;margin:0 8px"></span><div><div class="white" id="new-wait-title">Your new position is on its way</div><div class="cell-sub" id="new-wait-sub">Byreal usually lists it within a minute. It will appear here by itself.</div></div></section>
+
   <!-- Totals (shown when positions exist) -->
   <section class="card kpi-grid c4 summary-bar" id="summary-bar" style="display:none;" aria-label="Totals">
     <div class="kpi-cell"><span class="kpi-label">Total pooled</span><span class="summary-val" id="sum-tvl">-</span></div>
@@ -623,6 +628,7 @@
   window.CAIN_TREASURY_USDC_ATA = 'YOUR_TREASURY_USDC_TOKEN_ACCOUNT';
 </script>
 
+<script src="/js/lp-deposit.js"></script>
 <script>
 // ─── CONSTANTS ───────────────────────────────────────────────────────────────
 const BYREAL_API = 'https://cainfin.onrender.com';
@@ -648,6 +654,11 @@ function fmtUSD(n, decimals = 2) {
   else if (abs >= 1e3) s = '$' + (abs / 1e3).toFixed(1) + 'K';
   else s = '$' + abs.toFixed(decimals);
   return n < 0 ? '-' + s : s;
+}
+// Tiny prices keep five digits instead of rounding to 0.0004
+function fmtPrice(n) {
+  if (n == null) return ' - ';
+  return n >= 1 || !(n > 0) ? n.toFixed(4) : n.toFixed(Math.min(20, 4 - Math.floor(Math.log10(n))));
 }
 function fmtPct(n) {
   if (n == null || isNaN(Number(n))) return ' - ';
@@ -716,7 +727,36 @@ function showConnectWall() {
 function onWalletConnect() {
   document.getElementById('connect-wall').style.display = 'none';
   document.getElementById('refresh-row').style.display = 'flex';
-  loadAllPositions();
+  loadAllPositions().then(showNewPosition);
+}
+
+// ─── JUST OPENED (/Portfolio?position=<id>, from the deposit screen) ──────────
+let newPosition = new URLSearchParams(location.search).get('position');
+async function showNewPosition() {
+  const id = newPosition, pk = connectedPubkey(), box = document.getElementById('new-wait');
+  if (!id || !pk) return;
+  newPosition = null;   // once per visit
+  const card = () => [...document.querySelectorAll('.pos-card')].find(c => c.dataset.nft === id);
+  for (let n = 0; !card() && n < 24; n++) {
+    box.style.display = '';
+    await new Promise(r => setTimeout(r, 5000));
+    if (connectedPubkey() !== pk) { box.style.display = 'none'; return; }
+    const body = await fetch(`${BYREAL_API}/api/positions?userAddress=${pk}`).then(r => r.json()).catch(() => null);
+    if (body?.result?.data?.positions?.some(p => p.nftMintAddress === id)) { await loadAllPositions(); break; }
+  }
+  const found = card();
+  if (!found) {
+    box.querySelector('.spinner').style.display = 'none';
+    document.getElementById('new-wait-title').textContent = "Your new position isn't listed yet";
+    document.getElementById('new-wait-sub').textContent = 'Byreal is taking longer than usual. Press Refresh in a few minutes.';
+    return;
+  }
+  box.style.display = 'none';
+  history.replaceState(null, '', location.pathname);
+  found.parentNode.prepend(found);
+  found.classList.add('pos-new');
+  found.querySelector('.pair-label').insertAdjacentHTML('afterend', '<span class="badge badge-green">NEW</span>');
+  found.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // ─── LOAD POSITIONS (ALL POOLS) ───────────────────────────────────────────────
@@ -776,6 +816,13 @@ async function loadAllPositions() {
         if (feeApr) poolAprMap[addr] = feeApr * 100;
       } catch(_) {}
     }));
+    // Byreal gives no APR per position, and the pool's average ignores the range: work it out the way the deposit page does
+    positions.forEach(p => {
+      try {
+        const P = cainLP.readPool(poolDetailMap[p.poolAddress]), r = { lo: p.lowerTick, hi: p.upperTick };
+        p.rangeApr = cainLP.estimate(P, r, parseFloat(p.liquidityUsd), true).apr;
+      } catch (_) {}
+    });
 
     // Build positionsIndex for close flow
     positionsIndex = {};
@@ -863,9 +910,9 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
   const pnlNum   = parseFloat(p.pnlUsd     || 0);
   const tvlNum   = parseFloat(p.liquidityUsd || 0);
   const feesNum  = parseFloat(p.earnedUsd   || 0);
-  let aprNum = parseFloat(p.apr || p.feeApr || 0);
-  if (!aprNum && poolAprMap[p.poolAddress]) aprNum = poolAprMap[p.poolAddress];
-  if (!aprNum && feesNum > 0 && tvlNum > 0) {
+  let aprNum = p.rangeApr ?? parseFloat(p.apr || p.feeApr || 0);
+  if (p.rangeApr == null && !aprNum && poolAprMap[p.poolAddress]) aprNum = poolAprMap[p.poolAddress];
+  if (p.rangeApr == null && !aprNum && feesNum > 0 && tvlNum > 0) {
     const openTime = p.openTime || p.createdAt || p.createTime;
     const otMs = Number(openTime) > 1e12 ? Number(openTime) : Number(openTime) * 1000;
     const daysOpen = openTime ? Math.max(1, (Date.now() - otMs) / 86400000) : 7;
@@ -875,6 +922,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
   const card = document.createElement('div');
   card.className = 'pos-card ' + (inRange === true ? 'in-range' : inRange === false ? 'out-of-range' : '');
   card.dataset.idx = idx;
+  card.dataset.nft = p.nftMintAddress || '';
 
   const rangeBadge = inRange === true
     ? '<span class="badge badge-green">▶ IN RANGE</span>'
@@ -910,9 +958,9 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
         <div class="metric-sub">vs. entry <span style="font-size:9px;color:#444;">est.</span></div>
       </div>
       <div class="metric-cell">
-        <div class="metric-label">Fee APR</div>
+        <div class="metric-label">Est. APR</div>
         <div class="metric-val ${aprNum > 0 ? 'green' : 'muted'}">${aprNum > 0 ? aprNum.toFixed(2) + '%' : ' - '}</div>
-        <div class="metric-sub">Fees ÷ TVL, ann.</div>
+        <div class="metric-sub">${p.rangeApr == null ? 'Fees ÷ TVL, ann.' : p.rangeApr > 0 ? 'Last 24h fees, your range' : inRange === false ? 'Out of range' : 'No fees today'}</div>
       </div>
       <div class="metric-cell">
         <div class="metric-label">Uncollected Fees</div>
@@ -921,7 +969,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
       </div>
       <div class="metric-cell">
         <div class="metric-label">Pool Price</div>
-        <div class="metric-val">${curPrice != null ? curPrice.toFixed(4) : ' - '}</div>
+        <div class="metric-val">${fmtPrice(curPrice)}</div>
         <div class="metric-sub">${symA}/${symB}</div>
       </div>
     </div>
@@ -930,7 +978,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
     <div class="range-section">
       <div class="range-label-row">
         <span>Range</span>
-        <span>${minPrice != null ? minPrice.toFixed(4) : ' - '} → ${maxPrice != null ? maxPrice.toFixed(4) : ' - '} ${symA}/${symB}</span>
+        <span>${fmtPrice(minPrice)} → ${fmtPrice(maxPrice)} ${symA}/${symB}</span>
       </div>
       <div class="range-track-wrap">
         <div class="range-track">
@@ -940,8 +988,8 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
         </div>
       </div>
       <div class="range-prices-row">
-        <span>Min: ${minPrice != null ? minPrice.toFixed(4) : ' - '}</span>
-        <span>Max: ${maxPrice != null ? maxPrice.toFixed(4) : ' - '}</span>
+        <span>Min: ${fmtPrice(minPrice)}</span>
+        <span>Max: ${fmtPrice(maxPrice)}</span>
       </div>
     </div>
 
@@ -1013,9 +1061,9 @@ function drawProjectionChart(p, poolAprMap, idx) {
   const canvas = document.getElementById(`proj-chart-${idx}`);
   if (!canvas) return;
   const tvl = parseFloat(p.liquidityUsd || 0);
-  let aprPct = parseFloat(p.apr || p.feeApr || 0);
-  if (!aprPct && poolAprMap[p.poolAddress]) aprPct = poolAprMap[p.poolAddress];
-  if (!aprPct) {
+  let aprPct = p.rangeApr ?? parseFloat(p.apr || p.feeApr || 0);
+  if (p.rangeApr == null && !aprPct && poolAprMap[p.poolAddress]) aprPct = poolAprMap[p.poolAddress];
+  if (p.rangeApr == null && !aprPct) {
     const f = parseFloat(p.earnedUsd || 0);
     if (f > 0 && tvl > 0) {
       const t = p.openTime || p.createdAt || p.createTime;

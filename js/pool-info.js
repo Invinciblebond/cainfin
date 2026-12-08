@@ -1,11 +1,12 @@
 /* Pool facts shared by the three pool pages (vault, sp500lp, solusdcvault).
    Each page has empty mounts: #pi-kpis, #pi-overview, #pi-returns, #pi-trades, #pi-assets, #pi-details.
    Data comes from the site's backend (/api/pool...), see server/api.js. Candles load with the page;
-   trades load when their tab is first opened. Nothing here touches deposits or withdrawals. */
+   trades load when their tab is first opened. Nothing here touches deposits or withdrawals:
+   those, and the draggable range on the price chart, are /js/lp-panel.js. */
 (function () {
   'use strict';
   var GT = 'https://api.geckoterminal.com/api/v2/networks/solana/pools/', WORKER = 'https://infofetchworker.doffecul.workers.dev/pool?id=';
-  var DAY = 864e5, RANGES = [1, 2.5, 5, 10, 20], id, P, H, T, view = 'price', span = '30D', minUsd = 0, tradesAt = 0, tries = 0, again = 0, gone = false, onData = function () {};
+  var DAY = 864e5, RANGES = [1, 2.5, 5, 10, 20], id, P, H, T, view = 'price', span = '30D', minUsd = 0, tradesAt = 0, tries = 0, again = 0, gone = false, noHistory = false, picked = false, onData = function () {};
   var $ = function (x) { return document.getElementById(x); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var has = function (v) { return v != null && isFinite(v); };
@@ -45,7 +46,7 @@
         cell('Trades', 'pi-tx', 'Last 24 hours') + cell('Traders', 'pi-who', 'Last 24 hours') + cell('Lifetime volume', 'pi-lv', 'At today\'s prices') + cell('Lifetime LP fees', 'pi-lf', 'At today\'s prices') +
         '</div><div id="pi-sides" hidden><div class="dz-splitbar pi-bs"><i></i><i></i></div><div class="row-between small" style="margin-top:8px"><span class="up" id="pi-buys"></span><span class="down" id="pi-sells"></span></div></div></section>' +
       '<section class="card"><div class="card-header"><h2 class="card-title">Choosing a range</h2></div><p class="card-desc">You earn fees only while the price is inside your range. A narrow range earns more per dollar but stops sooner.</p>' +
-        '<div class="table-wrap"><table data-keep class="tbl compact pi-tbl"><thead><tr><th>Range</th><th class="pi-wide">Prices</th><th class="num">Usually lasts</th><th class="num">Fee strength</th></tr></thead><tbody id="pi-ranges"></tbody></table></div><p class="note" id="pi-ranges-note" style="margin-top:12px"></p></section>';
+        '<div class="table-wrap"><table data-keep class="tbl compact pi-tbl"><thead><tr><th>Range</th><th class="pi-wide">Prices</th><th class="num">Usually lasts</th><th class="num">Est. APR</th></tr></thead><tbody id="pi-ranges"></tbody></table></div><p class="note" id="pi-ranges-note" style="margin-top:12px"></p></section>';
     $('pi-returns').innerHTML =
       '<section class="card kpi-grid c4" aria-label="Fees earned by the pool">' + cell('Last 24h', 'pi-y1', 'Fees as a share of TVL') + cell('Last 7 days', 'pi-y7', 'Fees as a share of TVL') + cell('24h APR', 'pi-a1', 'Today, annualised') + cell('7d APR', 'pi-a7', 'This week, annualised') + '</section>' +
       '<section class="card"><div class="card-header"><h2 class="card-title">Price moves</h2></div><div class="table-wrap"><table data-keep class="tbl compact pi-tbl"><thead><tr><th>Period</th><th class="num"><span data-a>Token</span> price</th><th class="num">Impermanent loss</th><th class="num">Volume</th></tr></thead><tbody id="pi-moves"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table></div>' +
@@ -55,10 +56,9 @@
     $('pi-details').innerHTML = '<section class="card"><h2 class="card-title" style="margin-bottom:12px">Pool facts</h2><div id="pi-facts"><div class="pi-msg">Loading…</div></div></section>';
 
     group('pi-view', 'v', function (v) { view = v; chart(); });
-    group('pi-span', 's', function (v) { span = v; chart(); });
+    group('pi-span', 's', function (v) { span = v; picked = true; chart(); });
     group('pi-min', 'm', function (v) { minUsd = +v; trades(); });
-    $('pi-ranges').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-r]'), b = tr && document.querySelector('.spread-pill[data-spread="' + tr.dataset.r + '%"]'); if (b) b.click(); });
-    var badge = $('spread-badge'); if (badge) new MutationObserver(ranges).observe(badge, { childList: true, characterData: true, subtree: true });
+    $('pi-ranges').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-r]'), r = tr && +tr.dataset.r; if (r) lpPanel.setPct(r); });
   }
   function group(gid, attr, fn) { $(gid).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(this.children, function (x) { x.classList.toggle('active', x === b); }); fn(b.dataset[attr]); }); }
 
@@ -104,12 +104,14 @@
   /* ---------- chart */
   function series() { var d = H[span === '6M' ? 'day' : 'hour'], back = { '24H': 1, '7D': 7, '30D': 30, '6M': 183 }[span] * DAY, from = Date.now() - back; return d.filter(function (c) { return c[0] >= from; }); }
   function chart() {
-    var el = $('pi-chart'); if (!H) return;
+    var el = $('pi-chart'); if (!H) { if (noHistory && view === 'price') lpPanel.chart(el, [], 0, String); return; }
     var c = series(), step = span === '24H' ? 36e5 : DAY, last = c[c.length - 1], lab = function (t) { return new Date(t).toLocaleString('en-US', span === '24H' ? { hour: 'numeric' } : { month: 'short', day: 'numeric' }); };
     if (view === 'price') {
-      if (c.length < 2) { put('pi-big', P ? price(P.a.price) : '-'); put('pi-big-sub', ''); return msg(el, 'No trades in this period.'); }
+      var pts = c.map(function (x) { return { t: x[0], v: x[4] }; });
+      if (c.length < 2) { put('pi-big', P ? price(P.a.price) : '-'); put('pi-big-sub', ''); if (!lpPanel.chart(el, pts, 0, lab)) msg(el, 'No trades in this period.'); return; }
       var ch = (last[4] / c[0][1] - 1) * 100; put('pi-big', price(last[4])); put('pi-big-sub', pct(ch, true) + ' over ' + span); $('pi-big-sub').className = 'small ' + tone(ch);
-      el.innerHTML = '<div></div>'; DZ.area(el.firstChild, c.map(function (x) { return { t: x[0], v: x[4] }; }), { h: 190, x: 5, xfmt: lab, fmt: price }); return;
+      if (lpPanel.chart(el, pts, c[0][0], lab)) return;
+      el.innerHTML = '<div></div>'; DZ.area(el.firstChild, pts, { h: 190, x: 5, xfmt: lab, fmt: price }); return;
     }
     var by = new Map(), total = 0; c.forEach(function (x) { var k = Math.floor(x[0] / step) * step; by.set(k, (by.get(k) || 0) + x[5]); total += x[5]; });
     put('pi-big', usd(total)); put('pi-big-sub', 'traded over ' + span); $('pi-big-sub').className = 'small muted';
@@ -124,23 +126,24 @@
 
   /* ---------- how long each range lasts: start a position at every past hour and see when the price leaves.
      Starts that never left count as "at least this long" (Kaplan-Meier), so calm pools aren't understated. */
-  function lasts(f) {
-    var c = H.hour, n = c.length, runs = [];
-    for (var i = 0; i < n - 1; i++) { var lo = c[i][4] * (1 - f), hi = c[i][4] * (1 + f), j = i + 1; while (j < n && c[j][4] >= lo && c[j][4] <= hi) j++; runs.push(j < n ? [c[j][0] - c[i][0], 1] : [c[n - 1][0] - c[i][0], 0]); }
+  function hours() { return lpPanel.candles() || (H ? H.hour : []); }
+  function lasts(down, up) {
+    var c = hours(), n = c.length, runs = [];
+    for (var i = 0; i < n - 1; i++) { var lo = c[i][4] * (1 - down), hi = c[i][4] * (1 + up), j = i + 1; while (j < n && c[j][4] >= lo && c[j][4] <= hi) j++; runs.push(j < n ? [c[j][0] - c[i][0], 1] : [c[n - 1][0] - c[i][0], 0]); }
     runs.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
     var alive = 1; for (var k = 0; k < runs.length; k++) { if (runs[k][1]) alive *= 1 - 1 / (runs.length - k); if (alive <= 0.5) return { ms: runs[k][0] }; }
     return { ms: c[n - 1][0] - c[0][0], more: true };
   }
-  function strength(f) { var w = function (x) { return 2 - Math.sqrt(1 - x) - 1 / Math.sqrt(1 + x); }; return w(0.2) / w(f); }
+  function stays(down, up) { if (hours().length <= 48) return null; var t = lasts(down, up); return (t.more ? 'Over ' : '') + time(t.ms); }
   function ranges() {
     var tb = $('pi-ranges'); if (!tb) return;
-    var now = parseFloat(($('spread-badge') || {}).textContent) || 1, list = RANGES.slice(), ok = H && H.hour.length > 48, p = P && P.a.price;
-    if (list.indexOf(now) < 0 && now > 0 && now < 100) list = list.concat(now).sort(function (a, b) { return a - b; });
+    var now = lpPanel.range(), list = RANGES.slice(), h = hours(), ok = h.length > 48;
+    if (now && list.indexOf(now) < 0) list = list.concat(now).sort(function (a, b) { return a - b; });
     tb.innerHTML = list.map(function (r) {
-      var f = r / 100, t = ok && lasts(f), s = strength(f);
-      return '<tr data-r="' + r + '" class="' + (RANGES.indexOf(r) >= 0 ? 'click' : '') + (r === now ? ' hl' : '') + '"><td class="primary">±' + r + '%</td><td class="mono pi-wide">' + (p ? price(p * (1 - f)) + ' – ' + price(p * (1 + f)) : '-') + '</td><td class="num">' + (t ? (t.more ? 'Over ' : '') + time(t.ms) : '-') + '</td><td class="num mono">' + (s >= 10 ? Math.round(s) : s.toFixed(1)) + '×</td></tr>';
+      var f = r / 100;
+      return '<tr data-r="' + r + '" class="click' + (r === now ? ' hl' : '') + '"><td class="primary">±' + r + '%</td><td class="mono pi-wide">' + esc(lpPanel.prices(r)) + '</td><td class="num">' + (stays(f, f) || '-') + '</td><td class="num mono up">' + lpPanel.apr(r) + '</td></tr>';
     }).join('');
-    put('pi-ranges-note', (ok ? 'Usually lasts: the median over the past ' + Math.round((H.hour[H.hour.length - 1][0] - H.hour[0][0]) / DAY) + ' days of hourly prices. ' : '') + 'Fee strength: fees per dollar while in range, compared with ±20%. Past prices don\'t predict future ones.');
+    put('pi-ranges-note', (ok ? 'Usually lasts: the median over the past ' + Math.round((h[h.length - 1][0] - h[0][0]) / DAY) + ' days of hourly prices. ' : '') + 'Est. APR: the last 24 hours of fees over a year, if the price stayed in range. Past prices and fees don\'t predict future ones.');
   }
   function moves() {
     var d = H.day, last = d[d.length - 1], rows = [7, 30, 90, 180].map(function (n) {
@@ -179,7 +182,7 @@
       return Promise.all(['hour', 'day'].map(function (k) { return direct('/ohlcv/' + k + '?aggregate=1&limit=1000&currency=usd'); })).then(function (r) { return { hour: rows(r[0]), day: rows(r[1]) }; });
     }).catch(function () { return api('pool/history?backup=1&id=' + id); }).then(function (h) {
       H = h; $('pi-span').lastChild.hidden = !!h.days; if (h.days && span === '6M') { span = '30D'; $('pi-span').children[2].classList.add('active'); }   // the backup has 30 days
-      chart(); ranges(); moves(); }).catch(function () { if (H || gone) return; msg($('pi-chart'), 'The chart didn\'t load.', loadHistory); $('pi-moves').innerHTML = '<tr><td colspan="4" class="muted">Price history didn\'t load.</td></tr>'; });
+      chart(); ranges(); moves(); }).catch(function () { if (H || gone) return; noHistory = true; msg($('pi-chart'), 'The chart didn\'t load.', loadHistory); chart(); $('pi-moves').innerHTML = '<tr><td colspan="4" class="muted">Price history didn\'t load.</td></tr>'; });
   }
   function load() {
     return api('pool?id=' + id).catch(function (e) {
@@ -201,6 +204,12 @@
       id = encodeURIComponent(pool); onData = cb; frames(); ranges(); load(); loadHistory();
       setInterval(function () { if (!document.hidden) load(); }, 3e5);   // every 5 minutes while the tab is visible
     },
-    trades: loadTrades
+    trades: loadTrades, stays: stays,
+    redraw: function () {
+      if (!id) return;
+      var w = lpPanel.width(), fit = w < 0.035 ? '24H' : w < 0.15 ? '7D' : '30D';   // a narrow range needs a closer look, until the visitor picks a span
+      if (!picked && w && fit !== span) { span = fit; [].forEach.call($('pi-span').children, function (b) { b.classList.toggle('active', b.dataset.s === span); }); }
+      chart(); ranges();
+    }
   };
 })();

@@ -376,68 +376,7 @@
   #perf-canvas { display: block; }
 
   /* ── SPREAD SELECTOR ── */
-  .spread-section {
-    margin-bottom: 18px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
-  .spread-label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .spread-label {
-    font-size: 11px;
-    font-weight: 600;
-    color: #52525b;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-  }
-  .spread-selected-badge {
-    font-size: 11px;
-    font-weight: 700;
-    color: #fff;
-    font-family: 'Geist', monospace;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 5px;
-    padding: 2px 8px;
-    min-width: 38px;
-    text-align: center;
-  }
-  .spread-pills {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
-    margin-bottom: 8px;
-  }
   /* ── Deposit token selector (SOL / USDC) ── */
-  .dep-token-toggle {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .dep-token-pill {
-    padding: 8px 4px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 600;
-    color: #71717a;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.12s;
-    font-family: 'Geist', sans-serif;
-  }
-  .dep-token-pill:hover { color: #d4d4d8; background: rgba(255,255,255,0.06); }
-  .dep-token-pill.active {
-    color: #fff;
-    background: rgba(99,102,241,0.18);
-    border-color: rgba(99,102,241,0.5);
-  }
   /* ── Open positions list ── */
   .positions-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
   .positions-list .empty-state { text-align: center; color: #52525b; font-size: 13px; padding: 28px 8px; }
@@ -473,77 +412,6 @@
   }
   .close-options button:hover { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.5); }
   .close-options .opt-sub { font-size: 11px; font-weight: 400; color: #a1a1aa; }
-  .spread-pill {
-    padding: 7px 4px;
-    text-align: center;
-    font-size: 11px;
-    font-weight: 500;
-    color: #52525b;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 7px;
-    cursor: pointer;
-    transition: all 0.12s;
-    white-space: nowrap;
-    font-family: 'Geist', sans-serif;
-    letter-spacing: 0.01em;
-  }
-  .spread-pill:hover {
-    color: #a1a1aa;
-    background: rgba(255,255,255,0.06);
-    border-color: rgba(255,255,255,0.12);
-  }
-  .spread-pill.active {
-    color: #fff;
-    background: rgba(255,255,255,0.1);
-    border-color: rgba(255,255,255,0.28);
-    font-weight: 600;
-  }
-  .spread-custom-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .spread-custom-input {
-    flex: 1;
-    background: rgba(255,255,255,0.04) !important;
-    background-color: rgba(255,255,255,0.04) !important;
-    border: 1px solid rgba(255,255,255,0.08) !important;
-    border-radius: 7px;
-    padding: 6px 10px;
-    font-size: 12px;
-    color: #e5e5e5 !important;
-    font-family: 'Geist', sans-serif;
-    outline: none !important;
-    box-shadow: none !important;
-    transition: border-color 0.15s, background 0.15s;
-    width: 100%;
-  }
-  .spread-custom-input:focus {
-    border-color: rgba(255,255,255,0.2) !important;
-    background: rgba(255,255,255,0.06) !important;
-  }
-  .spread-custom-input::placeholder { color: #3f3f46 !important; }
-  .spread-custom-input.error { border-color: rgba(239,68,68,0.45) !important; }
-  .spread-custom-apply {
-    padding: 6px 12px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 600;
-    color: #a1a1aa;
-    cursor: pointer;
-    font-family: 'Geist', sans-serif;
-    transition: all 0.12s;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .spread-custom-apply:hover {
-    color: #fff;
-    background: rgba(255,255,255,0.1);
-    border-color: rgba(255,255,255,0.2);
-  }
 
   /* ── LP WIDTH SELECTOR (shown after entering deposit amount) ── */
   #lp-width-section {
@@ -749,6 +617,7 @@
 <script src="/js/sidebar.js"></script>
 <script src="/js/pool-info.js"></script>
 <script src="/js/lp-deposit.js"></script>
+<script src="/js/lp-panel.js"></script>
   <!-- ══ END SIDEBAR ══ -->
 
   <!-- ══════════════ MAIN ══════════════ -->
@@ -781,8 +650,8 @@
           <div class="pi-mount" id="pi-overview"></div>
           <section class="card">
             <h2 class="card-title" style="margin-bottom:10px">About</h2>
-            <p class="card-desc">The S&amp;P500 LP vault accepts USDC deposits on Solana and zaps 100% of capital into the Bitget-backed byreal CLMM SPYx-USDC pool at a user-selected LP width.</p>
-            <p class="card-desc">Returns come from trading fees earned on the SPYx-USDC pair and are reflected directly in the S&amp;P500 LP token price rather than distributed as yield - providing passive, compounding exposure to concentrated liquidity returns entirely on-chain. Upon redemption, USDC is returned with no fees.</p>
+            <p class="card-desc">The S&amp;P500 LP vault accepts SPYx or USDC deposits on Solana and zaps 100% of capital into the Bitget-backed byreal CLMM SPYx-USDC pool at a user-selected LP width.</p>
+            <p class="card-desc">Returns come from trading fees earned on the SPYx-USDC pair and are reflected directly in the S&amp;P500 LP token price rather than distributed as yield - providing passive, compounding exposure to concentrated liquidity returns entirely on-chain. Upon redemption you can take both tokens, or have everything swapped into one.</p>
             <p class="card-desc">The vault is designed for users who want LP yield without manually managing tick ranges, rebalancing, or fee collection.</p>
             <div class="divider"></div>
             <h2 class="card-title" style="margin-bottom:10px">Strategy</h2>
@@ -850,7 +719,7 @@
           <div class="pi-mount" id="pi-details"></div>
           <section class="card">
             <h2 class="card-title" style="margin-bottom:12px">Vault parameters</h2>
-            <div class="kv"><span>Payout schedule</span><b>Immediate · streaming (paid as fees accrue)</b></div><div class="kv"><span>Yield type</span><b>LP fees, auto-compounded</b></div><div class="kv"><span>Performance fee</span><b>None</b></div><div class="kv"><span>Flat tx fee</span><b>$0.20 deposit &amp; withdraw</b></div><div class="kv"><span>Avg. redeem time</span><b>Instant</b></div><div class="kv"><span>Min. deposit</span><b>$1 USDC</b></div><div class="kv"><span>Security reviews</span><b>Fully audited</b></div><div class="kv"><span>Architecture</span><b>Solana · Byreal CLMM</b></div>
+            <div class="kv"><span>Payout schedule</span><b>Immediate · streaming (paid as fees accrue)</b></div><div class="kv"><span>Yield type</span><b>LP fees, auto-compounded</b></div><div class="kv"><span>Performance fee</span><b>None</b></div><div class="kv"><span>Flat tx fee</span><b>$0.20 deposit &amp; withdraw</b></div><div class="kv"><span>Avg. redeem time</span><b>Instant</b></div><div class="kv"><span>Min. deposit</span><b>$1</b></div><div class="kv"><span>Security reviews</span><b>Fully audited</b></div><div class="kv"><span>Architecture</span><b>Solana · Byreal CLMM</b></div>
           </section>
           <section class="card">
             <h2 class="card-title" style="margin-bottom:12px">Smart contracts</h2>
@@ -886,28 +755,7 @@
     <aside class="card sticky">
       <div class="pill-group" style="margin-bottom:16px"><button class="pill dtab active" data-dtab="deposit">Deposit</button><button class="pill dtab" data-dtab="withdraw">My positions</button></div>
 
-      <div id="deposit-form">
-        <div class="field">
-          <div class="field-label"><span>Amount</span><span class="row" style="gap:4px"></span></div>
-          <div class="amount-row"><input id="deposit-amount" class="amount-input" placeholder="0.00" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Deposit amount"><span class="token-btn" style="cursor:default"><span id="deposit-token-icon" class="asset-badge">$</span><span id="deposit-token-badge-label">USDC</span></span></div>
-          <div class="row-between muted small" style="margin-top:8px"><span id="deposit-usd-val">$0.00</span><span class="mono" id="deposit-balance">Balance: -</span></div>
-        </div>
-        <div class="row-between" style="margin:16px 0 8px"><span class="muted small">LP range</span><span class="mono small white" id="spread-badge">1%</span></div>
-        <div class="dz-spread"><button class="pill sm spread-pill active" data-spread="1%">1%</button><button class="pill sm spread-pill" data-spread="2.5%">2.5%</button><button class="pill sm spread-pill" data-spread="5%">5%</button><button class="pill sm spread-pill" data-spread="10%">10%</button><button class="pill sm spread-pill" data-spread="20%">20%</button></div>
-        <div class="row" style="gap:6px;margin-top:8px"><input class="input spread-custom-input grow" id="spread-custom-input" type="number" min="0.01" max="100" step="0.01" placeholder="Custom %" aria-label="Custom range in percent"><button class="pill sm" id="spread-custom-apply" style="height:34px">Apply</button></div>
-        <p class="note" style="margin-top:10px" id="pool-range-display">Pool price: - · Range: -</p>
-        <div style="margin-top:10px">
-          <div class="kv"><span>Fee APR (24h)</span><b class="up" id="deposit-apy">-</b></div>
-          <div class="dz-dup" hidden><span>Vault TVL</span><b class="mono" id="deposit-tvl">-</b></div>
-          <div class="kv"><span>You receive</span><b class="mono"><span id="receive-acain-val">-</span></b></div>
-          <div class="kv"><span>Position value</span><b class="mono" id="receive-usd-val">$0.00</b></div>
-          <div class="dz-dup" hidden><span>Range width</span><b class="mono" id="deposit-lp-width">1%</b></div>
-          <div class="kv"><span>Already in this pool</span><b class="mono" id="deposit-net">$0.00</b></div>
-        </div>
-        <span id="deposit-split" hidden></span>
-        <button id="deposit-btn" class="btn btn-primary btn-lg btn-block hidden" style="margin-top:16px">Deposit USDC</button>
-        <div id="byreal-load-status" class="note" style="text-align:center;margin-top:8px"></div>
-      </div>
+      <div id="deposit-form"></div><!-- filled by /js/lp-panel.js -->
 
       <div id="withdraw-form" class="hidden">
         <div class="row-between" style="margin-bottom:12px"><span class="muted small">Your open positions in this pool <span title="Could take a small bit to load correctly for recent lp position creations" style="cursor:help">ⓘ</span></span><button id="positions-refresh" class="pill sm">Refresh</button></div>
@@ -940,20 +788,10 @@
 <div id="toast"></div>
 
 <script>
-// ─── CONSTANTS ───────────────────────────
-const ACAIN_PRICE  = 1.140;
-const COST_BASIS   = 1.000;
-const FLAT_FEE     = 0.20;
-const FEE_WALLET   = 'Kd3Rfno1ja3ABNhWEFDBmb2FEzXPBSiUooopm98xHwZ';
-const FEE_LAMPORTS = 2000000; // 0.002 SOL - matches byreal.html
-const PERF_FEE_PCT = 0.30;
-
 // ─── BYREAL LP CONFIG ─────────────────────
 // To repoint this page at a different pool, change BYREAL_POOL on this one line.
 const BYREAL_POOL = '27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy';
-let   BASE_SYM   = 'SPYx';   // pool side A, shown in the price and split labels
 const BYREAL_API  = 'https://cainfin.onrender.com';
-const depositBase = 'MintB';   // SPYx/USDC pool - USDC deposits only
 
 // base64 <-> bytes helpers (for (de)serializing unsigned transactions)
 function b64ToBytes(b64) {
@@ -968,17 +806,7 @@ function bytesToB64(bytes) {
   return btoa(bin);
 }
 
-// Spread selector (the always-visible pills/badge) controls the LP range width.
-function currentSpreadLabel() {
-  return (document.getElementById('spread-badge').textContent || '1%').trim();
-}
-function spreadFraction() {
-  const v = parseFloat(currentSpreadLabel().replace('%', ''));
-  return (!isNaN(v) && v > 0) ? v / 100 : 0.01;
-}
-
-// SPYx/USDC pool - USDC-only deposits, no token selector needed.
-
+lpPanel.start(BYREAL_POOL);   // makes the deposit form
 
 // ─── PAGE TABS ───────────────────────────
 document.querySelectorAll('#page-tabs button').forEach(btn => {
@@ -1017,16 +845,15 @@ let walletAddress = null;
 
 function onConnect(address) {
   walletAddress = address;
-  clearBalance();
   showWalletForms();
-  loaded.balance = false; loaded.positions = false; loaded.announced = false;
-  loadByrealData();
+  lpPanel.wallet();
+  loadPositions();
 }
 
 function onDisconnect() {
   walletAddress = null;
-  clearBalance();
   showWalletForms();
+  lpPanel.wallet();
 }
 
 // The form is always visible; only the action button depends on the wallet.
@@ -1071,108 +898,9 @@ async function connectViaProvider() {
   setTimeout(() => window.open('https://metamask.io/download/', '_blank'), 800);
 }
 
-// ─── BYREAL LIVE DATA (price, range, balance, invested split) ──────────
-let poolPriceUsdcPerSol = null;   // USDC per SOL
-let solUsd  = null;               // SOL price in USD
-let usdcUsd = null;               // USDC price in USD
-let held = null;                  // what the wallet holds of the deposit token, and its SOL
-let investedUsd = 0;              // user's current liquidity in BYREAL_POOL (USD)
-const loaded = { price: false, balance: false, positions: false, announced: false };
-
-function maybeAllLoaded() {
-  const el = document.getElementById('byreal-load-status');
-  if (loaded.price && loaded.balance && loaded.positions) {
-    if (el) { el.textContent = 'Live info'; el.style.color = '#4ade80'; }
-    if (!loaded.announced) { loaded.announced = true; showToast('All info loaded successfully', 'green'); }
-  } else if (el) {
-    el.textContent = 'Loading pool info…'; el.style.color = '';
-  }
-}
-
 function connectedPubkey() {
   const w = window.cainWallet;
   return (w && w.provider && w.provider.publicKey) ? w.provider.publicKey.toString() : (walletAddress || null);
-}
-
-// Estimated SPYx/USDC split for a single-token deposit into the chosen range.
-// Uses the standard concentrated-liquidity value ratio for a symmetric range.
-function computeSplit() {
-  const amt = parseFloat(document.getElementById('deposit-amount').value) || 0;
-  if (!amt || poolPriceUsdcPerSol == null || !solUsd || !usdcUsd) return null;
-  const p = poolPriceUsdcPerSol, f = spreadFraction();
-  const pa = p * (1 - f), pb = p * (1 + f);
-  const sp = Math.sqrt(p), spa = Math.sqrt(pa), spb = Math.sqrt(pb);
-  // value(SOL) / value(USDC) for a position centred at current price
-  const R = (sp * (spb - sp)) / (spb * (sp - spa));
-  const totalUsd = amt * (depositBase === 'MintA' ? solUsd : usdcUsd);
-  const usdcVal  = totalUsd / (1 + R);
-  const solVal   = totalUsd - usdcVal;
-  return { solAmt: solVal / solUsd, usdcAmt: usdcVal / usdcUsd, totalUsd };
-}
-
-function updateRangeDisplay() {
-  const el = document.getElementById('pool-range-display');
-  if (!el) return;
-  if (poolPriceUsdcPerSol == null) { el.textContent = 'Pool price: - · Range: -'; return; }
-  const f = spreadFraction();
-  const lo = poolPriceUsdcPerSol * (1 - f), hi = poolPriceUsdcPerSol * (1 + f);
-  el.textContent = `Pool price: ${poolPriceUsdcPerSol.toFixed(2)} USDC/${BASE_SYM} · Range (${currentSpreadLabel()}): ${lo.toFixed(2)} – ${hi.toFixed(2)}`;
-}
-
-function updateSplitDisplay() {
-  const recvA   = document.getElementById('receive-acain-val');
-  const recvUsd = document.getElementById('receive-usd-val');
-  const splitEl = document.getElementById('deposit-split');
-  const usdEl   = document.getElementById('deposit-usd-val');
-  const s = computeSplit();
-  if (!s) {
-    if (recvA)   { recvA.textContent = `0.0000 ${BASE_SYM} + 0.00 USDC`; }
-    if (recvUsd) recvUsd.textContent = '$0.00';
-    if (splitEl) splitEl.textContent = ' - ';
-    if (usdEl)   usdEl.textContent = '$0.00';
-    return;
-  }
-  const label = `${s.solAmt.toFixed(4)} ${BASE_SYM} + ${s.usdcAmt.toFixed(2)} USDC`;
-  if (recvA)   { recvA.textContent = label; }
-  if (recvUsd) recvUsd.textContent = '$' + s.totalUsd.toFixed(2);
-  if (splitEl) splitEl.textContent = label;
-  if (usdEl)   usdEl.textContent = '$' + s.totalUsd.toFixed(2);
-}
-
-function updateInvestedDisplay() {
-  const dn = document.getElementById('deposit-net');
-  if (dn) dn.textContent = '$' + investedUsd.toFixed(2);
-}
-
-async function fetchPoolPrice() {
-  try {
-    const pd   = await fetch(`${BYREAL_API}/api/pool-details?poolAddress=${encodeURIComponent(BYREAL_POOL)}`).then(r => r.json());
-    const data = pd?.result?.data;
-    const b = parseFloat(data?.baseMint?.price  || data?.mintA?.price || '0');
-    const q = parseFloat(data?.quoteMint?.price || data?.mintB?.price || '0');
-    if (b && q) {
-      solUsd = b; usdcUsd = q; poolPriceUsdcPerSol = b / q;
-      updateRangeDisplay(); updateSplitDisplay();
-      loaded.price = true; maybeAllLoaded();
-    }
-  } catch (e) { console.warn('[byreal] pool price fetch failed:', e); }
-}
-
-function clearBalance() {
-  held = null;
-  document.getElementById('deposit-balance').textContent = cainLP.label(null);
-}
-
-async function fetchWalletBalance() {
-  const pk = connectedPubkey(), base = depositBase;
-  if (!pk) return;
-  try {
-    const h = await cainLP.holdings(pk, BYREAL_POOL, base);
-    if (pk !== connectedPubkey() || base !== depositBase) return;   // wallet or token changed meanwhile
-    held = h;
-    document.getElementById('deposit-balance').textContent = cainLP.label(h);
-    if ((h.isSol ? h.sol : h.token) != null) { loaded.balance = true; maybeAllLoaded(); }
-  } catch (e) { console.warn('[byreal] balance fetch failed:', e); }
 }
 
 // ─── OPEN POSITIONS (byreal-style, filtered to this pool) ──────────────
@@ -1192,9 +920,7 @@ async function loadPositions() {
     const positions = (data?.positions ?? []).filter(p => p.poolAddress === BYREAL_POOL);
 
     positionsIndex = {};
-    investedUsd = positions.reduce((s, p) => s + (parseFloat(p.liquidityUsd) || 0), 0);
-    updateInvestedDisplay();
-    loaded.positions = true; maybeAllLoaded();
+    lpPanel.invested(positions.reduce((s, p) => s + (parseFloat(p.liquidityUsd) || 0), 0));
 
     if (!positions.length) { if (list) list.innerHTML = '<li class="empty-state">No open positions in this pool.</li>'; return; }
 
@@ -1272,7 +998,7 @@ async function executeClose(nftMint, autoSwap, outputMint, receiveLabel) {
     const { signature } = await signSimulateSubmitVerify(buildData.unsignedTransactions, 'close');
     showToast(`Closed ${pairLabel} · ${signature.slice(0, 8)}… · received ${receiveLabel}`, 'green');
     loadPositions();
-    fetchWalletBalance();
+    lpPanel.wallet();
   } catch (e) {
     const rejected = e?.code === 4001 || /reject|denied|cancel/i.test(String(e?.message || e));
     showToast(rejected ? 'Transaction cancelled' : ('Failed: ' + (e.message || e)), 'red');
@@ -1323,142 +1049,6 @@ async function signSimulateSubmitVerify(unsignedTxsB64, verb) {
   return { signature: sig };
 }
 
-function loadByrealData() {
-  fetchPoolPrice();
-  if (connectedPubkey()) { fetchWalletBalance(); loadPositions(); }
-}
-
-// ─── DEPOSIT CALCULATOR ──────────────────
-document.getElementById('deposit-amount').addEventListener('input', updateDeposit);
-
-function updateDeposit() {
-  const spreadEl = document.getElementById('deposit-lp-width');
-  if (spreadEl) spreadEl.textContent = currentSpreadLabel();
-  updateRangeDisplay();
-  updateSplitDisplay();
-}
-
-
-// ─── DEPOSIT ACTION (Byreal LP via Render backend) ──────────
-async function realDeposit() {
-  const btn = document.getElementById('deposit-btn');
-  const tokenSym = 'USDC'; // SPYx/USDC pool - USDC only
-  const amt = parseFloat(document.getElementById('deposit-amount').value);
-  if (!amt || amt <= 0) { showToast('Enter an amount to deposit', 'red'); return; }
-
-  const w = window.cainWallet;
-  const publicKey = w && w.provider && w.provider.publicKey;
-  if (!publicKey) { document.getElementById('connect-card-btn').click(); return; }
-  const owner = publicKey.toString();
-
-  const web3 = window.solanaWeb3;
-  if (!web3 || !web3.VersionedTransaction) { showToast('Solana web3 not loaded - refresh the page', 'red'); return; }
-
-  const setBusy = (label) => { btn.disabled = true; btn.textContent = label; };
-  const setIdle = () => { btn.disabled = false; btn.textContent = 'Deposit ' + tokenSym; };
-
-  try {
-    // 1. Check the wallet really holds enough, with a fresh balance
-    setBusy('Checking balance…');
-    const base = depositBase, frac = spreadFraction();
-    const h = await cainLP.holdings(owner, BYREAL_POOL, base);
-    const short = cainLP.shortfall(h, amt);
-    if (short) throw new Error(short);
-
-    // 2. Build the unsigned position tx (single-token auto-swap) and dry-run it, before any fee or signature
-    const unsignedTransactions = await cainLP.build(async () => {
-      const pd   = await fetch(`${BYREAL_API}/api/pool-details?poolAddress=${encodeURIComponent(BYREAL_POOL)}`).then(r => r.json());
-      const data = pd?.result?.data;
-      const baseMintPrice  = parseFloat(data?.baseMint?.price  || data?.mintA?.price  || '0');
-      const quoteMintPrice = parseFloat(data?.quoteMint?.price || data?.mintB?.price  || '0');
-      if (!baseMintPrice || !quoteMintPrice) throw new Error('Pool price unavailable');
-      const currentPrice = baseMintPrice / quoteMintPrice;
-      return {
-        poolAddress: BYREAL_POOL, walletAddress: owner, autoSwap: true, base, amount: String(amt),
-        priceLower: (currentPrice * (1 - frac)).toFixed(6), priceUpper: (currentPrice * (1 + frac)).toFixed(6),
-      };
-    }, { h, onTry: n => setBusy(n === 1 ? 'Building transaction…' : `Finding a swap route… (try ${n})`) });
-
-    // 3. Fetch recent blockhash for fee tx
-    setBusy('Fetching blockhash…');
-    const bhData = await fetch(`${BYREAL_API}/api/blockhash`).then(r => r.json());
-    if (!bhData.blockhash) throw new Error(bhData.error || 'Failed to fetch blockhash');
-
-    // 4. Build fee transfer VersionedTransaction (0.002 SOL → Cain multisig)
-    const { VersionedTransaction, TransactionMessage, SystemProgram, PublicKey } = web3;
-    const feePayer = new PublicKey(owner);
-    const feeMsg = new TransactionMessage({
-      payerKey:        feePayer,
-      recentBlockhash: bhData.blockhash,
-      instructions: [SystemProgram.transfer({
-        fromPubkey: feePayer,
-        toPubkey:   new PublicKey(FEE_WALLET),
-        lamports:   FEE_LAMPORTS,
-      })],
-    }).compileToV0Message();
-    const feeTx = new VersionedTransaction(feeMsg);
-
-    // 5. Send fee tx - prefer signAndSendTransaction (Phantom controls full lifecycle,
-    //    avoids the sign-then-relay warning). Falls back to sign+relay if unavailable.
-    setBusy('Approve fee in wallet…');
-    if (typeof w.provider.signAndSendTransaction === 'function') {
-      const feeResult = await w.provider.signAndSendTransaction(feeTx);
-      const feeSig = typeof feeResult === 'string' ? feeResult : feeResult.signature;
-      if (!feeSig) throw new Error('Failed to submit fee transaction');
-    } else {
-      const signedFee = await w.provider.signTransaction(feeTx);
-      const b64Fee = bytesToB64(signedFee.serialize());
-      const feeRes = await fetch(`${BYREAL_API}/api/send-fee-tx`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transaction: b64Fee }),
-      }).then(r => r.json());
-      if (!feeRes.signature) throw new Error(feeRes.error || 'Failed to submit fee transaction');
-    }
-
-    // 6. Sign position tx separately (must relay through Byreal)
-    setBusy('Approve deposit in wallet…');
-    const positionTx = web3.VersionedTransaction.deserialize(b64ToBytes(unsignedTransactions[0]));
-    const signedPosition = await w.provider.signTransaction(positionTx);
-    const b64 = bytesToB64(signedPosition.serialize());
-
-    // 7. Simulate position tx
-    setBusy('Simulating…');
-    const sim = await fetch(`${BYREAL_API}/api/simulate-tx`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transaction: b64 }),
-    }).then(r => r.json());
-    if (sim.err) {
-      const insufficient = sim.logs?.find(l => l.includes('insufficient lamports'));
-      if (insufficient) throw new Error('Insufficient SOL for account rent - add a little SOL and retry.');
-      throw new Error('Simulation failed: ' + JSON.stringify(sim.err));
-    }
-
-    // 8. Submit position tx to Byreal
-    setBusy('Submitting…');
-    const sendData = await fetch(`${BYREAL_API}/api/send-tx`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ transactions: [b64] }),
-    }).then(r => r.json());
-    let sig = sendData.signatures?.[sendData.signatures.length - 1];
-    if (!sig && sendData.error) {
-      try { const raw = JSON.parse(sendData.error); if (raw?.result?.data?.length) sig = raw.result.data[raw.result.data.length - 1]; } catch (_) {}
-    }
-    if (!sig) throw new Error(sendData.error || 'Failed to submit transaction');
-
-    showToast('Position opened · ' + sig.slice(0, 8) + '… · spread ' + currentSpreadLabel(), 'green');
-    document.getElementById('deposit-amount').value = '';
-    updateDeposit();
-    loadPositions();
-    fetchWalletBalance();
-  } catch (e) {
-    const rejected = e?.code === 4001 || /reject|denied|cancel/i.test(String(e?.message || e));
-    showToast(rejected ? 'Transaction cancelled' : ('Failed: ' + (e.message || e)), 'red');
-  } finally {
-    setIdle();
-  }
-}
-
-document.getElementById('deposit-btn').addEventListener('click', realDeposit);
 document.getElementById('positions-refresh').addEventListener('click', loadPositions);
 
 // ─── COPY ADDRESS BUTTONS ────────────────
@@ -1490,9 +1080,6 @@ const fmtUSD = PoolInfo.usd;
 
 function applyPoolToUI(p) {
   _poolData = p;
-  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  set('deposit-apy', PoolInfo.pct(p.apr24h));
-  set('deposit-tvl', fmtUSD(p.tvl));
   if (_simOpen) drawIncomeSimulator();
 }
 
@@ -1577,9 +1164,7 @@ function dzBadges(a, b) {
     if (sym) el.innerHTML = DZ.badge(sym, el.dataset.cls);
   });
 }
-document.getElementById('deposit-token-icon').innerHTML = DZ.badge('USDC');
 dzBadges();
-updateDeposit();
 
 // ─── Boot ─────────────────────────────────────────────────
 window.addEventListener('resize', () => {
@@ -1587,7 +1172,7 @@ window.addEventListener('resize', () => {
 });
 
 PoolInfo.start(BYREAL_POOL, applyPoolToUI);
-loadByrealData();   // Byreal pool price (+ balance/positions once a wallet is connected)
+lpPanel.live();   // pool price, range and estimated APR, refreshed every 20 seconds
 
 // ─── LEGAL DROPDOWN ──────────────────────
 (function() {
@@ -1623,44 +1208,6 @@ loadByrealData();   // Byreal pool price (+ balance/positions once a wallet is c
       dropdown.classList.add('hidden');
     }
   });
-})();
-
-// ─── SPREAD SELECTOR ─────────────────────
-(function() {
-  const pills       = document.querySelectorAll('.spread-pill');
-  const badge       = document.getElementById('spread-badge');
-  const customInput = document.getElementById('spread-custom-input');
-  const customApply = document.getElementById('spread-custom-apply');
-
-  pills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      pills.forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
-      badge.textContent = pill.dataset.spread;
-      customInput.value = '';
-      customInput.classList.remove('error');
-      if (typeof updateDeposit === 'function') updateDeposit();
-    });
-  });
-
-  function applyCustom() {
-    const raw = customInput.value.trim();
-    const val = parseFloat(raw);
-    if (!raw || isNaN(val) || val <= 0 || val > 100) {
-      customInput.classList.add('error');
-      setTimeout(() => customInput.classList.remove('error'), 1200);
-      return;
-    }
-    pills.forEach(p => p.classList.remove('active'));
-    const label = (val % 1 === 0 ? val.toFixed(0) : val.toString().replace(/\.?0+$/, '')) + '%';
-    badge.textContent = label;
-    customInput.classList.remove('error');
-    if (typeof updateDeposit === 'function') updateDeposit();
-  }
-
-  customApply.addEventListener('click', applyCustom);
-  customInput.addEventListener('keydown', e => { if (e.key === 'Enter') applyCustom(); });
-  customInput.addEventListener('input', () => customInput.classList.remove('error'));
 })();
 </script>
 
