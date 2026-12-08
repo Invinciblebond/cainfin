@@ -15,6 +15,10 @@
 //       openModal/closeModal, filterTokens, selectToken, drawer, sidebar, dropdown.
 
 (function () {
+  // Cain's 0.5% swap fee. Temporarily off: set to true to charge it again.
+  // While off, Jupiter still takes its own fee: 0 to 0.1%, or 0.5% on coins under a day old.
+  const CAIN_FEE_ON = false;
+
   function ready(fn) {
     if (document.readyState !== 'loading') fn();
     else document.addEventListener('DOMContentLoaded', fn);
@@ -53,9 +57,11 @@
         inputMint: fromT.address,
         outputMint: toT.address,
         amount,
-        referralAccount: 'Ck32dSfvG7JGam2QrrWLeF1qu8vw71Szh1knM8rnrPRx',
-        referralFee: '50',
       });
+      if (CAIN_FEE_ON) {
+        params.set('referralAccount', 'Ck32dSfvG7JGam2QrrWLeF1qu8vw71Szh1knM8rnrPRx');
+        params.set('referralFee', '50');
+      }
       if (taker) params.set('taker', taker);
       if (slippagePct != null) params.set('slippageBps', String(Math.round(slippagePct * 100)));
 
@@ -258,7 +264,7 @@
         '1 ' + fromSym + ' = ' + (out / val).toFixed(4) + ' ' + toSym;
       const impactEl = document.getElementById('d-impact');
       if (impactEl) {
-        impactEl.textContent = q.feeBps != null ? (q.feeBps / 100).toFixed(2) + '% fee' : ' - ';
+        impactEl.textContent = q.feeBps == null ? ' - ' : q.feeBps === 0 ? 'No fee' : (q.feeBps / 100).toFixed(2) + '% fee';
         impactEl.style.color = '#4ade80';
       }
       const minEl = document.getElementById('d-min');
@@ -436,6 +442,12 @@
 
   // ─── Wire overrides ────────────────────────────────────────────────────
   ready(() => {
+    if (!CAIN_FEE_ON) {
+      // The holder discount in this tooltip only means something while the fee is on.
+      const title = document.querySelector('.fee-tooltip-title'), body = document.querySelector('.fee-tooltip-body');
+      if (title) title.textContent = 'No Cain fee';
+      if (body) body.textContent = 'Cain is not charging a swap fee right now. Any fee shown is charged by Jupiter.';
+    }
     patchFetchOrder();
     patchExecute();
 
