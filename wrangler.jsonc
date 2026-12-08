@@ -12,7 +12,7 @@
   // Coins launched on Cain, shown on the home page. The database is made in
   // the dashboard (D1 > Create Database); its id goes here as "database_id" (it isn't a secret).
   "d1_databases": [
-    { "binding": "DB", "database_name": "cain-launches", "database_id": "44d383aa-9678-4913-9ba0-25fb7d1cf4a9" }
+    { "binding": "DB", "database_name": "cain-launches", "database_id": "aee95e3d-b55d-4f01-ab1a-9e52b8bd0494" }
   ],
   "observability": {
     "enabled": true
