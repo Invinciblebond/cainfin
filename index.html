@@ -864,8 +864,11 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
   <section class="card" id="vaults">
     <div class="card-header">
       <div class="card-title-row"><span class="white" style="font-size:18px">Explore our vaults</span><span class="muted">· 10 vaults</span></div>
-      <div class="pill-group" id="vault-filter">
-        <button class="pill active" data-f="all">All</button><button class="pill" data-f="stocks">Stocks</button><button class="pill" data-f="funds">Funds</button><button class="pill" data-f="lending">Lending</button><button class="pill" data-f="crypto">Cryptocurrency</button>
+      <div class="row wrap">
+        <div class="pill-group" id="vault-filter">
+          <button class="pill active" data-f="all">All</button><button class="pill" data-f="stocks">Stocks</button><button class="pill" data-f="funds">Funds</button><button class="pill" data-f="lending">Lending</button><button class="pill" data-f="crypto">Cryptocurrency</button>
+        </div>
+        <a class="btn btn-primary" href="/Pools.html">View More Pools</a>
       </div>
     </div>
 
@@ -914,7 +917,6 @@ html[data-cain-ab="a"] [data-ab-only="b"] { display: none !important; }
         document.querySelectorAll('#vault-rows tr, #featured-cards > a').forEach(function(el){var c=' '+(el.getAttribute('data-f')||'')+' ';el.style.display=(f==='all'||c.indexOf(' '+f+' ')>=0)?'':'none';});});})();
       </script>
     </div>
-    <div class="row wrap" style="margin-top:16px"><a class="btn btn-ghost" href="/Pools.html">Show more pools</a><span class="muted small">Trending pools on Byreal, with search</span></div>
   </section>
 
   <!-- Private vaults -->

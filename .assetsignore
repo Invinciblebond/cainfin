@@ -20,3 +20,4 @@ worker.js
 bitqueryproxyworker.js
 js/src
 build-sitemap.js
+build-pools.js

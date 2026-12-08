@@ -17,7 +17,7 @@
 //                                                          &backup=1: 30 days, from Bitquery
 //   GET  /api/pool/trades?id=..                            its latest trades
 //   GET  /api/byreal                                       every pool on Byreal, for the Pools page
-//   GET  /api/byreal/yields?part=0                         Byreal's own APR, TVL and volume, 12 pools at a time
+//   GET  /api/byreal/yields?ids=..,..                      Byreal's own APR, TVL and volume, up to 12 pools
 //   POST /api/pin            form: image, name, symbol, description, twitter, telegram, website
 //   POST /api/four/nonce|login|upload|create               Four.meme's launch steps
 //   GET  /api/launches                                     "Token Launches on Cain": the newest coins made here
@@ -238,7 +238,8 @@ async function poolTrades(id) {
 }
 
 /* ---------- The Pools page: every pool on Byreal. GeckoTerminal has the whole list (20 a page) but no yields;
-   those come from Byreal pool by pool, in parts, because one request here may only make 50 of its own. */
+   those come from Byreal pool by pool, 12 at a time, because one request here may only make 50 of its own.
+   The page names the pools, so yields still work while GeckoTerminal is limiting this server. */
 const PART = 12;
 async function byrealList() {
   const out = new Map();
@@ -253,13 +254,11 @@ async function byrealList() {
     if (j.data.length < 20) break;
   }
   if (!out.size) throw new ApiError('The pool list is busy.', 502);
-  const pools = [...out.values()].sort((a, b) => a.id < b.id ? -1 : 1); return { pools, parts: Math.ceil(pools.length / PART) };   // fixed order, so a part always means the same pools
+  return { pools: [...out.values()] };
 }
-const byrealPools = (url, ctx) => cached(url, 'byreal-list', 300, byrealList, ctx, 86400);
-async function byrealYields(part, url, ctx) {
-  const ids = (await (await byrealPools(url, ctx)).json()).pools.slice(part * PART, (part + 1) * PART).map(p => p.id); if (!ids.length) throw new ApiError('No such part.', 404);
+async function byrealYields(ids) {
   const got = (await Promise.all(ids.map(id => byreal(id).then(summary).catch(() => null)))).filter(Boolean); if (!got.length) throw new ApiError("Byreal didn't answer.", 502);
-  return { all: got.length === ids.length, yields: got.map(p => ({ id: p.id, tvl: p.tvl, volume: p.volume24h, apr: p.apr24h, apr7d: p.apr7d })) };
+  return { all: got.length === ids.length, yields: got.map(p => ({ id: p.id, prices: { [p.a.mint]: p.a.price, [p.b.mint]: p.b.price }, tvl: p.tvl, volume: p.volume24h, apr: p.apr24h, apr7d: p.apr7d })) };
 }
 
 /* ---------- Pinata: one image + its metadata file */
@@ -443,8 +442,8 @@ export default {
         if (path === 'market/launches') return await cached(url, 'launches', 60, () => launches(env), ctx);
         if (path === 'market/pump') { const mint = q.get('mint') || ''; if (!MINT.test(mint)) throw new ApiError('Bad token address.', 400); return await cached(url, 'pump-' + mint, 60, () => pumpHistory(env, mint), ctx); }
         if (path === 'pools') return await cached(url, 'pools', d => d.pools.length === POOLS.length && d.pools.every(p => p.market) ? 300 : 45, () => pools(url, ctx), ctx, 7200);
-        if (path === 'byreal') return await byrealPools(url, ctx);
-        if (path === 'byreal/yields') { const part = q.get('part') || '0'; if (!/^\d{1,2}$/.test(part)) throw new ApiError('No such part.', 404); return await cached(url, 'byreal-yields-' + Number(part), d => d.all ? 600 : 60, () => byrealYields(Number(part), url, ctx), ctx, 86400); }
+        if (path === 'byreal') return await cached(url, 'byreal-list', 300, byrealList, ctx, 86400);
+        if (path === 'byreal/yields') { const ids = [...new Set((q.get('ids') || '').split(','))].sort(); if (ids.length > PART || !ids.every(x => MINT.test(x))) throw new ApiError('Bad pool address.', 400); return await cached(url, 'byreal-yields-' + ids.join('-'), d => d.all ? 600 : 60, () => byrealYields(ids), ctx, 86400); }
         if (path === 'pool' || path === 'pool/history' || path === 'pool/trades') {
           const id = q.get('id') || ''; if (!MINT.test(id)) throw new ApiError('Bad pool address.', 400);
           if (path === 'pool') return await cached(url, 'pool-' + id, d => d.market && d.holds ? 120 : 30, () => pool(id, url, ctx), ctx, 1800);

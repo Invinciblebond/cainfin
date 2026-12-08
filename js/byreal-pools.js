@@ -1,9 +1,11 @@
 /* ============================================================================
  * POOLS PAGE. Every pool on Byreal, searchable and sortable in the browser.
- *   List:   /api/byreal (GeckoTerminal's list). If the server's shared address is
- *           being rate-limited, the visitor's browser asks GeckoTerminal itself.
- *   Yields: /api/byreal/yields, Byreal's own APR, TVL and volume, filled in as each
- *           part arrives.
+ *   Figures: /api/byreal/yields, Byreal's own price, APR, TVL and volume, filled in
+ *            12 pools at a time.
+ *   List:    GeckoTerminal, which adds the 24h change, traders and new pools. It limits
+ *            how often it can be asked, so the page tries in turn: our server, the
+ *            visitor's own connection, the list this browser saved in the last 2 hours,
+ *            and the built-in /js/byreal-pools.json (made by build-pools.js).
  * A row opens /vault?pool=<address>, the same pool page Cain's own vaults use.
  * ========================================================================== */
 (() => {
@@ -28,24 +30,32 @@
       for (const p of j.data) { const x = p.attributes, a = side(p, 'base'), b = side(p, 'quote'); if (a && b) out.set(x.address, { id: x.address, a, b, price: num(x.base_token_price_usd), change: num(x.price_change_percentage?.h24), tvl: num(x.reserve_in_usd), volume: num(x.volume_usd?.h24), traders: x.transactions?.h24?.unique_traders ?? null, created: Date.parse(x.pool_created_at) || null }); }
       if (j.data.length < 20) break;
     }
-    return { pools: [...out.values()], parts: Math.ceil(out.size / 12) };
+    return { pools: [...out.values()] };
   }
 
-  const val = (p, k) => { const y = yields.get(p.id); return k === 'apr' ? y?.apr ?? null : (k === 'tvl' || k === 'volume') ? y?.[k] ?? p[k] : p[k]; };
+  const KEEP = 'cain.byrealPools', saved = age => { try { const s = JSON.parse(localStorage.getItem(KEEP)); return s.pools.length && Date.now() - s.at < age ? s : null; } catch { return null; } };
+  async function list() {
+    const s = saved(AGAIN); if (s) return s.pools;
+    try {
+      const { pools } = await get('/api/byreal').catch(direct); try { localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), pools })); } catch {} return pools;
+    } catch { return saved(7200000)?.pools || pools || (await get('/js/byreal-pools.json')).pools; }
+  }
+
+  const val = (p, k) => { const y = yields.get(p.id); return (k === 'apr' ? y?.apr : k === 'price' ? y?.prices?.[p.a.mint] ?? p.price : k === 'tvl' || k === 'volume' ? y?.[k] ?? p[k] : p[k]) ?? null; };
   function matches(p, words) {
     const a = p.a.symbol.toLowerCase(), b = p.b.symbol.toLowerCase(), hay = `${a} ${b} ${p.a.name} ${p.b.name}`.toLowerCase();
     return words.every(w => hay.includes(w) || [p.id, p.a.mint, p.b.mint].some(x => x.toLowerCase() === w));
   }
   function row(p) {
-    const ch = p.change, tr = p.traders;
+    const ch = p.change, tr = p.traders, wait = k => val(p, k) == null && loadingYields;
     return `<tr class="click" data-id="${esc(p.id)}"><td><div class="contract-cell"><span class="dz-pair">${pic(p.a, 'lg')}${pic(p.b, 'sub')}</span><div class="bp-n"><a class="primary" href="/vault?pool=${esc(p.id)}">${esc(p.a.symbol)} / ${esc(p.b.symbol)}</a><div class="cell-sub">${esc(p.a.name)}</div></div></div></td>
-      <td class="num mono">${price(p.price)}<div class="cell-sub ${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch == null ? '' : (ch > 0 ? '+' : '') + ch.toFixed(2) + '%'}</div></td>
-      <td class="num primary">${val(p, 'apr') == null && loadingYields ? '<span class="muted">…</span>' : pct(val(p, 'apr'))}</td><td class="num mono">${usd(val(p, 'tvl'))}</td><td class="num mono">${usd(val(p, 'volume'))}</td><td class="num mono">${tr == null ? '-' : tr.toLocaleString('en-US')}</td></tr>`;
+      <td class="num mono">${wait('price') ? '…' : price(val(p, 'price'))}<div class="cell-sub ${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch == null ? '' : (ch > 0 ? '+' : '') + ch.toFixed(2) + '%'}</div></td>
+      <td class="num primary">${wait('apr') ? '<span class="muted">…</span>' : pct(val(p, 'apr'))}</td><td class="num mono">${wait('tvl') ? '…' : usd(val(p, 'tvl'))}</td><td class="num mono">${wait('volume') ? '…' : usd(val(p, 'volume'))}</td><td class="num mono">${tr == null ? '-' : tr.toLocaleString('en-US')}</td></tr>`;
   }
   function render() {
     if (!pools) return;
     const words = input.value.toLowerCase().split(/[\s/,-]+/).filter(Boolean), found = words.length ? pools.filter(p => matches(p, words)) : pools;
-    const big = words.length || small ? found : found.filter(p => val(p, 'tvl') >= SMALL), hid = found.length - big.length;   // a search always looks at every pool
+    const big = words.length || small ? found : found.filter(p => val(p, 'tvl') >= SMALL || (val(p, 'tvl') == null && loadingYields)), hid = found.length - big.length;   // a search always looks at every pool
     const list = big.map(p => [val(p, sort), p]).sort((x, y) => (y[0] ?? -1) - (x[0] ?? -1) || (val(y[1], 'volume') || 0) - (val(x[1], 'volume') || 0)).map(x => x[1]);
     if (!list.length) { body.innerHTML = `<div class="empty">No Byreal pool matches “${esc(input.value.trim())}”.</div>`; return; }
     const btn = (a, t) => `<button type="button" class="btn btn-ghost" data-a="${a}">${t}</button>`;
@@ -53,18 +63,18 @@
       <div class="row wrap" style="margin-top:16px;gap:10px">${list.length > shown ? btn('more', 'Show more pools') : ''}${hid ? btn('small', `Include ${hid} pools under $1,000`) : small && !words.length ? btn('small', 'Hide pools under $1,000') : ''}<span class="muted small">Showing ${Math.min(shown, list.length)} of ${found.length}</span></div>`;
   }
 
-  async function loadYields(parts) {
-    const run = ++yieldRun, todo = Array.from({ length: parts }, (_, i) => i); loadingYields = true; render();
+  async function loadYields() {   // 12 pools a request, always cut the same way, so visitors share the server's saved answers
+    const run = ++yieldRun, ids = pools.map(p => p.id).sort(), todo = []; for (let i = 0; i < ids.length; i += 12) todo.push(ids.slice(i, i + 12).join(',')); loadingYields = true; render();
     for (let round = 0; round < 3 && todo.length; round++) {
       if (round) await sleep(20000);
-      const now = todo.splice(0), one = async () => { while (now.length) { const i = now.shift(); try { const j = await get('/api/byreal/yields?part=' + i); if (run !== yieldRun) return; for (const y of j.yields) yields.set(y.id, y); if (!j.all) todo.push(i); render(); } catch { todo.push(i); } } };
+      const now = todo.splice(0), one = async () => { while (now.length) { const i = now.shift(); try { const j = await get('/api/byreal/yields?ids=' + i); if (run !== yieldRun) return; for (const y of j.yields) yields.set(y.id, y); if (!j.all) todo.push(i); render(); } catch { todo.push(i); } } };
       await Promise.all([one(), one()]); if (run !== yieldRun) return;
     }
     loadingYields = false; render();
   }
   async function load() {
     try {
-      const j = await get('/api/byreal').catch(direct); pools = j.pools; render(); loadYields(j.parts); setTimeout(load, AGAIN);
+      pools = await list(); loadYields(); setTimeout(load, AGAIN);
     } catch { if (!pools) body.innerHTML = '<div class="empty">The pool list didn\'t load. Trying again…</div>'; setTimeout(load, 30000); }
   }
 

@@ -532,7 +532,7 @@ body.qx .btn.primary:disabled { background: #1a191c !important; color: #88888b !
 .dz-cross[hidden] { display: none !important; }
 .dz-cross i { position: absolute; left: -5px; width: 9px; height: 9px; margin-top: -4px; border-radius: 50%; background: #3779ed; box-shadow: 0 0 0 3px #111113; }
 .dz-cross span { position: absolute; top: -4px; left: 10px; padding: 5px 9px; border-radius: 8px; background: #1c1b1e; border: 1px solid #2a292d; color: #88888b; font: 11px/1.4 'Roboto Mono', monospace; white-space: nowrap; }
-.dz-cross b { color: #fff; font-weight: 400; } .dz-cross.flip span { left: auto; right: 10px; }
+.dz-cross b { color: #fff; font-weight: 400; } .dz-cross.tip-left span { left: auto; right: 10px; }
 .dz-bplot { position: relative; display: flex; align-items: stretch; gap: 10px; border-bottom: 1px solid #28272b; }
 .dz-bar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
 .dz-bar i { width: 100%; max-width: 72px; background: #3779ed; border-radius: 4px 4px 0 0; transition: background-color 120ms ease; } .dz-bar:hover i { background: #5b93f2; }

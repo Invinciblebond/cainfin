@@ -412,7 +412,7 @@
       var b = plot.getBoundingClientRect(), t = t0 + Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * tr, a = 0, z = n - 1;
       while (z - a > 1) { var m = (a + z) >> 1; if (pts[m].t <= t) a = m; else z = m; }
       var p = pts[o.step ? a : (t - pts[a].t < pts[z].t - t ? a : z)], x = X(p.t) / W * 100;
-      cr0.hidden = false; cr0.style.left = x + '%'; cr0.classList.toggle('flip', x > 70);
+      cr0.hidden = false; cr0.style.left = x + '%'; cr0.classList.toggle('tip-left', x > 70);
       cr0.firstChild.style.top = Y(p.v) + 'px';
       cr0.lastChild.innerHTML = '<b>' + h(fmt(p.v)) + '</b> ' + h(tipf(p.t));
     };
