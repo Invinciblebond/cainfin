@@ -21,3 +21,29 @@ bitqueryproxyworker.js
 js/src
 build-sitemap.js
 build-pools.js
+
+# ── Added 2026-12-09 (indexing clean-up) ─────────────────────────────────────
+# Source of separate Cloudflare Workers / the Render service. They deploy on their
+# own; the website doesn't need to publish their code. visitor-analytics-worker.js
+# contained a Discord webhook URL, so rotate that webhook in Discord as well.
+calloutproxyworker.js
+jupiterproxyworker.js
+visitor-analytics-worker.js
+infofetchworker.js
+poolkeepaliveworker.js
+byrealLP
+# Build scripts and their config (run locally, not part of the site)
+build-blog.js
+build-seo.js
+seo-pages.js
+# Blog sources: posts are published as static pages at /blog/<slug>
+blog/posts
+blog/README.md
+# Scratch files, previews and exports - kept in the folder, not published
+Claude outputs
+save.txt
+saveportfolio.
+benchmarks.json
+_cape_diff_preview.png
+_cape_diff_2048_preview.png
+SEO-CHANGES.md

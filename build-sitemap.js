@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 
 const ORIGIN = 'https://cain.finance';
 
@@ -60,6 +61,7 @@ const EXCLUDED = {
   'cain-finance-300x250.html':           'ad creative',
   'cain-finance-300x600.html':           'ad creative',
   'cain-finance-320x50.html':            'ad creative',
+  'index copy.html':                     'old copy of the homepage - kept for reference, noindex',
 };
 
 function fileFor(entry) {
@@ -74,10 +76,24 @@ function publicUrl(entry) {
   return entry.url.replace(/\.html$/, '');
 }
 
-function lastmod(file) {
-  try { return fs.statSync(path.join(__dirname, file)).mtime.toISOString().slice(0, 10); }
-  catch (_) { return null; }
+/* lastmod = the day the page's content last changed: today if it has uncommitted edits,
+   else its last git commit. (A file's modification time changes on every checkout,
+   so Google learns to ignore it.) */
+const today = new Date().toISOString().slice(0, 10);
+function git(cmd) {
+  try { return execSync(cmd, { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); }
+  catch (_) { return ''; }
 }
+function lastmod(file) {
+  if (!fs.existsSync(path.join(__dirname, file))) return null;
+  if (git(`git status --porcelain -- "${file}"`)) return today;
+  return git(`git log -1 --format=%cs -- "${file}"`) ||
+    fs.statSync(path.join(__dirname, file)).mtime.toISOString().slice(0, 10);
+}
+
+/* Blog posts: static pages written by build-blog.js from blog/posts.json */
+let POSTS = [];
+try { POSTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'blog', 'posts.json'), 'utf8')).posts || []; } catch (_) {}
 
 /* ── Sanity: every .html must be classified ────────────────────────────────── */
 const onDisk = fs.readdirSync(__dirname).filter(f => f.endsWith('.html'));
@@ -101,7 +117,17 @@ const urls = PUBLIC.map(e => {
     `    <priority>${e.priority}</priority>`,
     '  </url>',
   ].filter(Boolean).join('\n');
-}).join('\n');
+}).join('\n') + POSTS.map(p => {
+  const lm = lastmod(path.join('blog', 'posts', p.file)) || p.date;
+  return [
+    '  <url>',
+    `    <loc>${ORIGIN}/blog/${encodeURIComponent(p.slug)}</loc>`,
+    lm ? `    <lastmod>${lm}</lastmod>` : null,
+    '    <changefreq>monthly</changefreq>',
+    '    <priority>0.6</priority>',
+    '  </url>',
+  ].filter(Boolean).join('\n');
+}).map(u => '\n' + u).join('');
 
 fs.writeFileSync(
   path.join(__dirname, 'sitemap.xml'),
@@ -141,7 +167,7 @@ fs.writeFileSync(
   ].join('\n')
 );
 
-console.log(`sitemap.xml   ${PUBLIC.length} public URLs`);
+console.log(`sitemap.xml   ${PUBLIC.length} public URLs + ${POSTS.length} blog posts`);
 console.log(`robots.txt    ${Object.keys(EXCLUDED).length} excluded pages`);
 if (unclassified.length) {
   console.log('\nNOT CLASSIFIED - add to PUBLIC or EXCLUDED in this file:');

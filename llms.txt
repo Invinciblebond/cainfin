@@ -1,0 +1,54 @@
+# Cain Finance
+
+> Cain Finance is a Solana liquidity-provision app: it routes USDC and SOL into Byreal concentrated-liquidity pools for tokenized stocks (xStocks) and crypto, non-custodially.
+
+Cain Finance runs on Solana. Deposits open a Byreal concentrated-liquidity position that stays in the user's own wallet; the pool earns trading fees while the price is inside the chosen range. Yields shown on the site are variable and not guaranteed.
+
+## Main
+
+- [Cain Finance: Solana LP Yield Aggregator for USDC](https://cain.finance/): Earn trading fees from Solana concentrated-liquidity pools for tokenized stocks (xStocks) and crypto. Non-custodial: the position stays in your wallet.
+- [Swap Tokens on Solana, Ethereum and Base](https://cain.finance/Swap): Swap tokens on Solana, Ethereum, Base and BNB Chain. Cain Finance compares several swap services and shows the best route first.
+- [Lend and Borrow on Solana (Jupiter Lend)](https://cain.finance/Lending): Earn variable interest or borrow against collateral through Jupiter Lend and Revert vaults, with live rates and your positions in one place.
+- [Your Liquidity Positions on Byreal](https://cain.finance/Portfolio): Track every open liquidity position across Byreal concentrated-liquidity pools in one place: value, range and fees earned.
+- [$CAIN Token: Price, Holders and Tokenomics](https://cain.finance/CainToken): Live $CAIN price, market cap, holders and fees earned, read from Solana, plus the allocation, utility and roadmap of the Cain Finance token.
+
+## Pools
+
+- [S&P 500 LP: SPYx/USDC Liquidity Pool on Solana](https://cain.finance/sp500lp): Earn trading fees on the SPYx/USDC Byreal pool (an S&P 500 tracker token). Live fee APR, TVL, range options, contracts and the risks of LPing.
+- [SOL/USDC Concentrated Liquidity Pool](https://cain.finance/solusdcvault): Earn trading fees on the SOL/USDC Byreal pool on Solana. Live fee APR, TVL, range options, contracts and the risks of providing liquidity.
+- [Byreal Pools: Live Fee APR, TVL and Volume](https://cain.finance/Pools): Every liquidity pool on Byreal in one place: trending pairs, live fee APR, liquidity and volume. Search any pair and open it on Cain.
+
+## Data
+
+- [Solana Yield Leaderboard: Live APY and TVL](https://cain.finance/YieldLeaderboard): Every Solana yield pool ranked by TVL and live APY, with Cain's Byreal pools benchmarked against the field.
+- [Solana and Polygon Wallet Lookup](https://cain.finance/WalletSearch): Look up any Solana or Polygon wallet: balances, tokens, Cain LP positions and Polymarket trade history in one search.
+- [Pump.fun Quant: Live Solana Memecoin Scanner](https://cain.finance/PumpFunQuant): Live pump.fun scanner on Solana: coins that double inside a minute, filtered for whales, snipers and thin volume, with creator and wallet analytics.
+
+## Blog
+
+- [Cain Finance Blog: Solana DeFi Yield Research](https://cain.finance/blog): Protocol updates, strategy breakdowns and research on how Cain routes liquidity across Solana pools for tokenized stocks and crypto.
+- [Introducing the Cain Finance Blog](https://cain.finance/blog/introducing-the-cain-blog): A new home for protocol updates, strategy breakdowns, and the thinking behind the vaults.
+- [How Cain Vaults Source Yield](https://cain.finance/blog/how-cain-vaults-source-yield): A plain-language look at where the returns come from - and where they don't.
+
+## Legal
+
+- [Risk Disclosure Statement](https://cain.finance/Riskdisclosurestatement): The risks of using Cain Finance liquidity pools, lending and swaps, including impermanent loss, smart-contract and market risk.
+- [Terms of Service](https://cain.finance/termsofservice): The terms governing your use of Cain Finance.
+- [Terms and Conditions](https://cain.finance/termsandconditions): Cain Finance terms and conditions.
+- [Earn Terms](https://cain.finance/Earnterms): Terms that apply to providing liquidity and earning yield through Cain Finance.
+- [Borrow Terms](https://cain.finance/BorrowTerms): Terms that apply when borrowing against collateral through Cain Finance.
+
+## Other
+
+- [Faucet](https://cain.finance/faucet): Claim a small amount of free tokens to try Cain Finance.
+- [Shop](https://cain.finance/shop): Support Cain Finance and unlock perks: free swaps, Discord roles and supporter tags.
+
+## Contact and profiles
+
+- Email: cain@cain.finance
+- https://x.com/CainFinance
+- https://discord.gg/k8STqQgFuM
+- https://github.com/Invinciblebond/cainfin
+- https://www.reddit.com/r/CainFinanceSolana/
+- https://pump.fun/profile/CainFinance
+- https://pump.fun/coin/C78HR46S9A1dSGBdneNhnTuGE7yENibWkKzsBgVbpump
