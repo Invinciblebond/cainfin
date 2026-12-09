@@ -158,12 +158,13 @@ window.cainLP = (function () {
   // Byreal swaps part of a one-token deposit through whichever exchange is cheapest at that moment, and its own
   // check fails on some of them (every HumidiFi route when tested) whatever the wallet holds. A new try gets a new
   // route. makeBody is called for each try so the price range stays current.
-  async function build(makeBody, { onTry, h, tries = MAX_TRIES } = {}) {
+  // `path`: /api/build-tx opens a new position, /api/build-increase-tx adds to one.
+  async function build(makeBody, { onTry, h, tries = MAX_TRIES, path = '/api/build-tx' } = {}) {
     const start = Date.now();
     for (let n = 1; n <= tries && (n === 1 || Date.now() - start < MAX_MS); n++) {
       if (n > 1) await new Promise(r => setTimeout(r, 1000));
       if (onTry) onTry(n);
-      const built = await post('/api/build-tx', await makeBody());
+      const built = await post(path, await makeBody());
       if (!built.unsignedTransactions?.length) {
         const em = String(built.error || 'Failed to build transaction');
         if (/41318/.test(em)) throw new Error('This deposit is too big for auto-swap here: the swap would move the price too much. Try a smaller amount, or turn auto-swap off and deposit both tokens.');

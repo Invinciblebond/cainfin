@@ -335,6 +335,45 @@ app.post('/api/build-close-tx', (req, res) => {
   }
 });
 
+// ─── Build unsigned INCREASE-liquidity transaction via CLI ────────────────────
+// Adds to an existing position (same NFT, same range).
+//   byreal-cli positions increase --nft-mint <addr> --base MintA|MintB --amount <amt> [--auto-swap]
+//     --unsigned-tx --wallet-address <addr> -o json
+// The CLI's --amount-usd mode fails for increase ("token price unavailable"), so both-token deposits also pass
+// --base/--amount: the CLI works out the other side from the position's range.
+app.post('/api/build-increase-tx', (req, res) => {
+  const { nftMint, walletAddress, base, amount, autoSwap } = req.body;
+  if (!isAddress(nftMint))       return res.status(400).json({ error: 'Valid nftMint required' });
+  if (!isAddress(walletAddress)) return res.status(400).json({ error: 'Valid walletAddress required' });
+  if (base !== 'MintA' && base !== 'MintB') return res.status(400).json({ error: "base must be 'MintA' or 'MintB'" });
+  if (!isNumeric(amount) || parseFloat(amount) <= 0) return res.status(400).json({ error: 'Valid token amount required' });
+  try {
+    const cmd = [
+      'byreal-cli positions increase',
+      `--nft-mint ${nftMint}`,
+      `--base ${base}`,
+      `--amount ${amount}`,
+      ...(autoSwap ? ['--auto-swap'] : []),
+      '--unsigned-tx',
+      `--wallet-address ${walletAddress}`,
+      '-o json',
+    ].join(' ');
+
+    const stdout = execSync(cmd, { encoding: 'utf8', timeout: 30000, env: { ...process.env } });
+
+    const parsed = extractCliJson(stdout);
+    if (!parsed) return res.status(500).json({ error: 'No JSON output from CLI', raw: stdout });
+    if (parsed.success === false || parsed.error) {
+      return res.status(400).json({ error: parsed.error?.message || 'CLI error', details: parsed });
+    }
+    res.json({ unsignedTransactions: parsed.unsignedTransactions });
+  } catch (e) {
+    const parsed = extractCliJson(e.stdout?.toString() || '');
+    if (parsed?.error) return res.status(400).json({ error: parsed.error.message || 'CLI error', details: parsed });
+    res.status(500).json({ error: e.message, stderr: e.stderr?.toString(), stdout: e.stdout?.toString() });
+  }
+});
+
 // ─── Verify transaction via Helius RPC (getSignatureStatuses) ────────────────
 // More reliable than Solscan: authoritative, no indexing lag, works immediately
 app.get('/api/verify-tx', async (req, res) => {

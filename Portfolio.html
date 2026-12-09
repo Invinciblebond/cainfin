@@ -100,28 +100,60 @@
   <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
 
 <style>
-  .full-analysis-hint {
-    position:relative;font-size:9px;color:var(--accent,#00e6a0);cursor:default;
-    background:rgba(0,0,0,0.55);border-radius:4px;padding:2px 6px;
-    opacity:0.75;transition:opacity .2s;white-space:nowrap;flex-shrink:0;
+  /* ── PROJECTED EARNINGS (collapsible full analysis) ── */
+  .proj { border-top:1px solid var(--border); }
+  .proj > summary {
+    list-style:none; cursor:pointer; display:flex; align-items:center; flex-wrap:wrap;
+    gap:10px 28px; padding:16px 18px; user-select:none;
   }
-  .full-analysis-hint:hover { opacity:1; }
-  .full-analysis-hint .fa-dropdown {
-    display:none;position:absolute;bottom:calc(100% + 6px);right:0;
-    width:240px;padding:10px 12px;border-radius:8px;
-    background:var(--card-bg,#1a1a2e);border:1px solid var(--border,#2a2a3e);
-    box-shadow:0 4px 16px rgba(0,0,0,0.45);
-    font-size:11px;line-height:1.45;color:var(--text2,#aaa);
-    white-space:normal;z-index:100;
-  }
-  .full-analysis-hint .fa-dropdown::after {
-    content:'';position:absolute;bottom:-5px;right:12px;
-    width:8px;height:8px;background:var(--card-bg,#1a1a2e);
-    border-right:1px solid var(--border,#2a2a3e);
-    border-bottom:1px solid var(--border,#2a2a3e);
-    transform:rotate(45deg);
-  }
-  .full-analysis-hint:hover .fa-dropdown { display:block; }
+  .proj > summary::-webkit-details-marker { display:none; }
+  .proj > summary:hover { background:rgba(255,255,255,0.02); }
+  .proj-title { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:#c8c8cc; }
+  .proj-nums { display:flex; gap:22px; flex-wrap:wrap; }
+  .proj-num { display:flex; flex-direction:column; gap:2px; }
+  .proj-num span { font-size:11px; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.06em; }
+  .proj-num b { font-family:var(--mono); font-size:18px; font-weight:600; color:#3fd68c; }
+  .proj-toggle { margin-left:auto; display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#e4e4e7;
+    border:1px solid var(--border2); border-radius:8px; padding:7px 12px; background:rgba(255,255,255,0.03); }
+  .proj-toggle svg { width:14px; height:14px; transition:transform .2s; }
+  .proj[open] .proj-toggle svg { transform:rotate(180deg); }
+  .proj-body { padding:4px 18px 20px; }
+  .pa-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .pa-pills { display:flex; gap:6px; }
+  .pa-pills button { font-size:13px; font-weight:600; padding:7px 14px; border-radius:8px; cursor:pointer;
+    border:1px solid var(--border2); background:rgba(255,255,255,0.03); color:#a1a1aa; }
+  .pa-pills button.on { background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3); }
+  .pa-chart { position:relative; height:360px; }
+  @media (max-width:700px) { .pa-chart { height:280px; } }
+  .pa-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:16px; }
+  @media (max-width:900px) { .pa-grid { grid-template-columns:repeat(2, 1fr); } }
+  .pa-stat { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+  .pa-stat span { display:block; font-size:12px; color:#a1a1aa; margin-bottom:6px; }
+  .pa-stat b { display:block; font-family:var(--mono); font-size:20px; font-weight:600; color:#fff; }
+  .pa-stat small { display:block; font-size:12px; color:#8a8a90; margin-top:4px; line-height:1.4; }
+  .pa-stat .up { color:#3fd68c; } .pa-stat .down { color:#ff6b6b; }
+  .pa-note { font-size:12px; color:#8a8a90; line-height:1.5; margin-top:14px; }
+  .pa-loading { display:flex; align-items:center; justify-content:center; gap:10px; height:200px; color:#a1a1aa; font-size:13px; }
+  .pa-loading .spinner { width:20px; height:20px; margin:0; }
+
+  /* ── ADD-LIQUIDITY MODAL ── */
+  .dep-modal { max-width:420px !important; }
+  .dep-seg { display:flex; gap:6px; margin-bottom:14px; }
+  .dep-seg button, .dep-pct button { flex:1; font-size:12px; font-weight:600; padding:8px 10px; border-radius:9px; cursor:pointer;
+    border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.03); color:#a1a1aa; }
+  .dep-seg button.on { background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3); }
+  .dep-box { border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:12px 14px; background:rgba(255,255,255,0.02); }
+  .dep-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .dep-box input { flex:1; min-width:0; background:none; border:none; outline:none; color:#fff; font-size:24px; font-weight:600; padding:4px 0; }
+  .dep-tok { font-family:var(--mono); font-size:14px; font-weight:600; color:#fff; }
+  .dep-pct { display:flex; gap:6px; margin-top:8px; }
+  .dep-pct button { flex:0 0 auto; padding:4px 10px; font-size:11px; }
+  .dep-kv { display:flex; justify-content:space-between; gap:12px; font-size:13px; color:#a1a1aa; margin-top:10px; }
+  .dep-kv b { color:#fff; font-family:var(--mono); font-weight:500; text-align:right; }
+  .dep-warn { font-size:12px; color:#fbbf24; margin-top:10px; line-height:1.45; }
+  .dep-go { width:100%; margin-top:16px; padding:13px; border-radius:12px; border:none; cursor:pointer;
+    background:#f2f2f2; color:#0d0d0f; font-weight:700; font-size:14px; }
+  .dep-go:disabled { opacity:.55; cursor:default; }
   /* ── Sidebar styles (from index.html) ── */
   #sidebar {
     width: 220px;
@@ -768,6 +800,7 @@ async function showNewPosition() {
 
 // ─── LOAD POSITIONS (ALL POOLS) ───────────────────────────────────────────────
 let positionsIndex = {};
+let cards = [];   // per card: { p, pool, detail, apr, tvl, inRange }, for the analysis and the add-liquidity form
 let pendingCloseBtn = null;
 
 async function loadAllPositions() {
@@ -848,11 +881,13 @@ async function loadAllPositions() {
       }
     });
 
-    // Render cards
+    // Render cards (the analysis is drawn when its dropdown is opened)
+    cards = [];
+    Object.values(_allCharts).forEach(c => { try { c.destroy(); } catch (_) {} });
+    _allCharts = {};
     positions.forEach((p, idx) => {
       const card = buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx);
       container.appendChild(card);
-      setTimeout(() => drawProjectionChart(p, poolAprMap, idx), 80);
     });
 
   } catch(e) {
@@ -925,6 +960,9 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
     const daysOpen = openTime ? Math.max(1, (Date.now() - otMs) / 86400000) : 7;
     aprNum = (feesNum / tvlNum / daysOpen) * 365 * 100;
   }
+
+  cards[idx] = { p, pool, detail, apr: aprNum, poolApr: poolAprMap[p.poolAddress] || 0, tvl: tvlNum, inRange, symA, symB, pair };
+  const earn = days => fmtUSD(tvlNum * (aprNum / 100) * days / 365);
 
   const card = document.createElement('div');
   card.className = 'pos-card ' + (inRange === true ? 'in-range' : inRange === false ? 'out-of-range' : '');
@@ -1007,7 +1045,7 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
               onclick="openCloseOptions('${p.nftMintAddress}', this)">
         Withdraw
       </button>
-      <button class="act-btn act-btn-disabled" disabled>Deposit</button>
+      <button class="act-btn act-btn-live" onclick="openDeposit(${idx})" ${p.nftMintAddress && detail.accountBase64 ? '' : 'disabled title="Pool data unavailable - refresh"'}>Deposit</button>
       <button class="act-btn act-btn-disabled" disabled>Collect Fees</button>
       <button class="act-btn act-btn-disabled" disabled>Move Range</button>
       <button class="act-btn act-btn-disabled" disabled>Auto-exit</button>
@@ -1020,24 +1058,21 @@ function buildPositionCard(p, poolMap, poolDetailMap, poolAprMap, idx) {
       </div>
     </div>
 
-    <!-- PROJECTED EARNINGS + CHART -->
-    <div style="border-top:1px solid var(--border);padding:12px 18px;display:flex;align-items:center;gap:18px;">
-      <div style="flex:1;min-width:0;height:80px;">
-        <canvas id="proj-chart-${idx}"></canvas>
-      </div>
-      <span class="full-analysis-hint">ⓘ Full Analysis<span class="fa-dropdown">If you want a full projected analysis including volatility reports, expected REAL returns with price included, you need to hold <strong style="color:var(--accent,#00e6a0);">5+ Cain tokens</strong> in your wallet.</span></span>
-      <div style="flex:0 0 auto;text-align:right;">
-        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text2);margin-bottom:6px;">Projected Earnings</div>
+    <!-- PROJECTED EARNINGS: summary, opens into the full analysis -->
+    <details class="proj" data-idx="${idx}" ontoggle="if (this.open) renderAnalysis(${idx})">
+      <summary>
+        <span class="proj-title">Projected earnings</span>
         ${aprNum > 0 && tvlNum > 0 ? `
-          <div style="display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:12px;">
-            <span style="color:var(--text2);">30d <span style="color:var(--green);">+${fmtUSD(tvlNum * (aprNum/100) / 12)}</span></span>
-            <span style="color:var(--text2);">90d <span style="color:var(--green);">+${fmtUSD(tvlNum * (aprNum/100) / 4)}</span></span>
-            <span style="color:var(--text2);">1yr <span style="color:var(--green);">+${fmtUSD(tvlNum * (aprNum/100))}</span></span>
-          </div>
-          <div style="font-size:9px;color:#444;margin-top:4px;">${aprNum.toFixed(2)}% APR · fees only</div>
-        ` : `<span style="font-size:11px;color:#444;">No APR data</span>`}
-      </div>
-    </div>
+          <span class="proj-nums">
+            <span class="proj-num"><span>30 days</span><b>+${earn(30)}</b></span>
+            <span class="proj-num"><span>90 days</span><b>+${earn(90)}</b></span>
+            <span class="proj-num"><span>1 year</span><b>+${earn(365)}</b></span>
+            <span class="proj-num"><span>Est. APR</span><b style="color:#fff">${aprNum.toFixed(2)}%</b></span>
+          </span>` : `<span style="font-size:13px;color:#a1a1aa;">${inRange === false ? 'Out of range: not earning fees right now' : 'No APR data yet'}</span>`}
+        <span class="proj-toggle">Full analysis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+      </summary>
+      <div class="proj-body" id="pa-${idx}"></div>
+    </details>
   `;
 
   return card;
@@ -1062,54 +1097,378 @@ function renderAllocation(positions, poolMap) {
   card.style.display = '';
 }
 
-// ─── PROJECTION CHART ─────────────────────────────────────────────────────────
+// ─── FULL ANALYSIS (free for everyone) ────────────────────────────────────────
+// Fees: the last 24h of this pool's fees for the position's range, the way Byreal works out APR. Price: 800 simulated
+// price paths built from the pool's own historical volatility, with no trend up or down. Fees only accrue on the
+// days a path is inside the range, and the position's value follows the CLMM maths at each price.
+const GECKO = 'https://api.geckoterminal.com/api/v2/networks/solana/pools/';
+const STABLE_RE = /^(USDC|USDT|USD1|PYUSD|USDS|USDG|FDUSD|DAI|USDE|USX|CASH|AUSD)$/i;
+const SIM_DAYS = 365, SIM_PATHS = 1500, HORIZONS = [30, 90, 180, 365];
+const volCache = {}, paHorizon = {};
 let _allCharts = {};
-function drawProjectionChart(p, poolAprMap, idx) {
-  const canvas = document.getElementById(`proj-chart-${idx}`);
-  if (!canvas) return;
-  const tvl = parseFloat(p.liquidityUsd || 0);
-  let aprPct = p.rangeApr ?? parseFloat(p.apr || p.feeApr || 0);
-  if (p.rangeApr == null && !aprPct && poolAprMap[p.poolAddress]) aprPct = poolAprMap[p.poolAddress];
-  if (p.rangeApr == null && !aprPct) {
-    const f = parseFloat(p.earnedUsd || 0);
-    if (f > 0 && tvl > 0) {
-      const t = p.openTime || p.createdAt || p.createTime;
-      const tMs = Number(t) > 1e12 ? Number(t) : Number(t) * 1000;
-      const d = t ? Math.max(1, (Date.now() - tMs) / 86400000) : 7;
-      aprPct = (f / tvl / d) * 365 * 100;
+
+// Annualised volatility of the pool price (A in B) from daily candles, or hourly ones while the pool is young
+function poolVolatility(addr) {
+  if (!volCache[addr]) {
+    const get = async (tf, limit) => {
+      const j = await fetch(`${GECKO}${addr}/ohlcv/${tf}?aggregate=1&limit=${limit}&currency=token`, { headers: { Accept: 'application/json' } }).then(r => r.json());
+      const closes = (j?.data?.attributes?.ohlcv_list || []).slice().sort((x, y) => x[0] - y[0]).map(c => +c[4]).filter(c => c > 0);
+      const rets = closes.slice(1).map((c, i) => Math.log(c / closes[i]));
+      if (rets.length < 3) return null;
+      const m = rets.reduce((a, b) => a + b, 0) / rets.length;
+      const sd = Math.sqrt(rets.reduce((a, b) => a + (b - m) ** 2, 0) / (rets.length - 1));
+      return { sigma: sd * Math.sqrt(tf === 'day' ? 365 : 8760), n: rets.length, tf };
+    };
+    volCache[addr] = (async () => {
+      const d = await get('day', 120).catch(() => null);
+      if (d && d.n >= 14) return d;
+      return (await get('hour', 500).catch(() => null)) || d;
+    })().then(v => { if (!v) delete volCache[addr]; return v; });
+  }
+  return volCache[addr];
+}
+
+function seeded(str) {
+  let a = 0; for (const ch of String(str)) a = Math.imul(a ^ ch.charCodeAt(0), 2654435761) >>> 0;
+  return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+// Value of the position and of just holding its tokens at price multiple m (m = 1 today)
+function positionModel(c, P) {
+  const r = { lo: Math.min(c.p.lowerTick, c.p.upperTick), hi: Math.max(c.p.lowerTick, c.p.upperTick) };
+  // The stable side keeps its dollar value; if neither side is a stable, prices are in B's terms
+  const stableA = STABLE_RE.test(P.a.symbol) && !STABLE_RE.test(P.b.symbol);
+  const usdAt = m => stableA ? [P.a.price, P.b.price / m] : [P.a.price * m, P.b.price];
+  const h0 = cainLP.holdsAt(P, r, P.root), [pa, pb] = usdAt(1);
+  const units = c.tvl / (h0.a * pa + h0.b * pb);
+  return {
+    r, lo: Math.pow(1.0001, r.lo), hi: Math.pow(1.0001, r.hi), raw0: P.root * P.root,
+    value: m => { const h = cainLP.holdsAt(P, r, P.root * Math.sqrt(m)), [a, b] = usdAt(m); return units * (h.a * a + h.b * b); },
+    hold: m => { const [a, b] = usdAt(m); return units * (h0.a * a + h0.b * b); },
+  };
+}
+
+function simulate(c, P, sigma, feeApr) {
+  const M = positionModel(c, P), N = SIM_PATHS, D = SIM_DAYS, rnd = seeded(c.p.nftMintAddress || c.p.poolAddress);
+  const feeDay = c.tvl * (feeApr / 100) / 365, sd = sigma / Math.sqrt(365), drift = -sd * sd / 2;
+  const total = Array.from({ length: D + 1 }, () => new Float64Array(N));
+  const vsHold = Array.from({ length: D + 1 }, () => new Float64Array(N));
+  const hold = Array.from({ length: D + 1 }, () => new Float64Array(N));
+  const feeSum = new Float64Array(D + 1), inCount = new Float64Array(D + 1);
+  for (let i = 0; i < N; i++) {
+    let x = 0, fees = 0;
+    total[0][i] = hold[0][i] = c.tvl;
+    for (let d = 1; d <= D; d++) {
+      let u = 0; while (!u) u = rnd();
+      x += drift + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd());
+      const m = Math.exp(x), raw = M.raw0 * m;
+      if (raw >= M.lo && raw < M.hi) { fees += feeDay; inCount[d]++; }
+      feeSum[d] += fees;
+      const v = M.value(m) + fees, h = M.hold(m);
+      total[d][i] = v; hold[d][i] = h; vsHold[d][i] = v - h;
     }
   }
-  const apr = aprPct / 100;
-  if (!tvl || !apr) return;
-  const daily = apr / 365, days = 365, labels = [], vals = [];
-  let bal = tvl;
-  for (let i = 0; i <= days; i++) {
-    labels.push(i % 90 === 0 || i === days ? (i === 0 ? 'Now' : i === days ? '1yr' : `${i/30|0}m`) : '');
-    vals.push(+bal.toFixed(2));
-    bal *= (1 + daily);
+  const pick = (arr, q) => arr[Math.min(N - 1, Math.floor(q * N))];
+  const out = { p10: [], p50: [], p90: [], hold50: [], fees: [], inRange: [], vsHold50: [], model: M, feeDay };
+  for (let d = 0; d <= D; d++) {
+    const t = total[d].slice().sort(), h = hold[d].slice().sort(), g = vsHold[d].slice().sort();
+    out.p10.push(pick(t, 0.1)); out.p50.push(pick(t, 0.5)); out.p90.push(pick(t, 0.9));
+    out.hold50.push(pick(h, 0.5)); out.vsHold50.push(d ? pick(g, 0.5) : 0);
+    out.fees.push(feeSum[d] / N); out.inRange.push(d ? inCount[d] / N : 1);
   }
-  if (_allCharts[idx]) try { _allCharts[idx].destroy(); } catch(_) {}
+  return out;
+}
+
+const money = (v, dp) => {
+  const a = Math.abs(v), d = dp ?? (a < 100 ? 2 : 0);
+  return (v < 0 ? '−$' : '$') + (a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+};
+const signed = v => (v >= 0 ? '+' : '') + money(v);
+const pct = (v, dp = 1) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(dp) + '%';
+
+async function renderAnalysis(idx) {
+  const box = document.getElementById('pa-' + idx), c = cards[idx];
+  if (!box || !c || box.dataset.state) return;
+  box.dataset.state = 'loading';
+  box.innerHTML = '<div class="pa-loading"><span class="spinner"></span>Running the analysis…</div>';
+  try {
+    if (!(c.tvl > 0)) throw new Error('This position has no value to project.');
+    let P = null; try { P = cainLP.readPool(c.detail); } catch (_) {}
+    const vol = P ? await poolVolatility(c.p.poolAddress) : null;
+    // Out of range earns nothing now; while back in range it earns about what the pool does
+    const feeApr = c.apr > 0 ? c.apr : (c.poolApr || 0);
+    c.analysis = { P, vol, feeApr, sim: P && vol ? simulate(c, P, vol.sigma, feeApr) : null };
+    box.innerHTML = `
+      <div class="pa-bar">
+        <div class="pa-pills" role="group" aria-label="Time horizon">${HORIZONS.map(d => `<button type="button" data-d="${d}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
+        <span style="font-size:12px;color:#8a8a90">Hover the chart for exact numbers · click a legend item to hide it</span>
+      </div>
+      <div class="pa-chart"><canvas id="pa-chart-${idx}" aria-label="Projected position value"></canvas></div>
+      <div class="pa-grid" id="pa-grid-${idx}"></div>
+      <p class="pa-note">${c.analysis.sim
+        ? `How this works: fees use the last 24 hours of trading fees for your range${c.apr > 0 ? '' : ' (the pool average, as your position is out of range)'}. The price is simulated ${SIM_PATHS} times from this pool's own ${vol.tf === 'day' ? 'daily' : 'hourly'} price history (${vol.n} ${vol.tf === 'day' ? 'days' : 'hours'}), with no trend up or down, and fees only count on days the price is inside your range. ${STABLE_RE.test(c.symA) && !STABLE_RE.test(c.symB) ? c.symA : c.symB} is assumed to keep its dollar value. Past volatility doesn't predict future moves, and this isn't financial advice.`
+        : `Price history for this pool isn't available right now, so only fee earnings are shown (assuming the price stays in your range). Open this again later for the full price analysis.`}</p>`;
+    box.querySelector('.pa-pills').onclick = e => { const d = +e.target.dataset.d; if (d) drawAnalysis(idx, d); };
+    box.dataset.state = 'done';
+    drawAnalysis(idx, paHorizon[idx] || 90);
+  } catch (e) {
+    delete box.dataset.state;
+    box.innerHTML = `<div class="pa-loading">${e.message || 'Analysis failed'} <button type="button" class="refresh-btn" onclick="renderAnalysis(${idx})">Retry</button></div>`;
+  }
+}
+
+const crosshair = {
+  id: 'paCross',
+  afterDatasetsDraw(ch) {
+    const a = ch.tooltip?.getActiveElements?.();
+    if (!a?.length) return;
+    const x = a[0].element.x, { top, bottom } = ch.chartArea, ctx = ch.ctx;
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.restore();
+  },
+};
+
+function drawAnalysis(idx, H) {
+  const c = cards[idx], A = c?.analysis, canvas = document.getElementById('pa-chart-' + idx);
+  if (!A || !canvas) return;
+  paHorizon[idx] = H;
+  document.querySelectorAll(`#pa-${idx} .pa-pills button`).forEach(b => b.classList.toggle('on', +b.dataset.d === H));
+  const S = A.sim, tvl = c.tvl, feeDay = tvl * (A.feeApr / 100) / 365;
+  const pts = f => Array.from({ length: H + 1 }, (_, d) => ({ x: d, y: f(d) }));
+  const line = (label, color, data, extra = {}) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.25, fill: false, ...extra });
+  const datasets = [];
+  if (S) {
+    datasets.push(line('Good case (1 in 10 do better)', 'rgba(55,121,237,0.55)', pts(d => S.p90[d]), { borderWidth: 1 }));
+    datasets.push(line('Bad case (1 in 10 do worse)', 'rgba(55,121,237,0.55)', pts(d => S.p10[d]), { borderWidth: 1, fill: '-1', backgroundColor: 'rgba(55,121,237,0.13)' }));
+    datasets.push(line('Expected value + fees (median)', '#5b9bff', pts(d => S.p50[d]), { borderWidth: 2.5 }));
+    datasets.push(line('Just holding the tokens', '#eda23c', pts(d => S.hold50[d]), { borderDash: [6, 4], borderWidth: 1.5 }));
+  }
+  datasets.push(line('Fees only (price stays in range)', '#3fd68c', pts(d => tvl + feeDay * d), { borderWidth: 2.5 }));
+  datasets.push(line("Today's value", 'rgba(255,255,255,0.35)', pts(() => tvl), { borderDash: [3, 4], borderWidth: 1, pointHoverRadius: 0 }));
+
+  const day = d => d === 0 ? 'Today' : `Day ${d} · ${new Date(Date.now() + d * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  const ticks = { color: '#b4b4ba', font: { size: 12, family: 'Geist, sans-serif' } };
+  if (_allCharts[idx]) try { _allCharts[idx].destroy(); } catch (_) {}
   _allCharts[idx] = new Chart(canvas.getContext('2d'), {
     type: 'line',
-    data: {
-      labels,
-      datasets: [{
-        data: vals, borderColor: 'rgba(0,255,136,0.85)', backgroundColor: 'rgba(0,255,136,0.06)',
-        borderWidth: 1.5, fill: true, tension: 0.3, pointRadius: 0,
-      }, {
-        data: Array(vals.length).fill(tvl), borderColor: 'rgba(255,255,255,0.15)',
-        borderWidth: 1, borderDash: [4,4], fill: false, pointRadius: 0,
-      }]
-    },
+    data: { datasets },
+    plugins: [crosshair],
     options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', align: 'start', labels: { color: '#d4d4d8', font: { size: 12 }, boxWidth: 14, boxHeight: 3, padding: 14, generateLabels: ch => Chart.defaults.plugins.legend.labels.generateLabels(ch).map(l => ({ ...l, fillStyle: ch.data.datasets[l.datasetIndex].borderColor })) } },
+        tooltip: {
+          backgroundColor: 'rgba(14,14,18,0.96)', borderColor: 'rgba(255,255,255,0.15)', borderWidth: 1, padding: 12,
+          titleFont: { size: 13, weight: '600' }, bodyFont: { size: 13, family: 'Geist Mono, monospace' }, bodySpacing: 6, boxPadding: 4,
+          filter: it => it.dataset.label !== "Today's value",
+          callbacks: {
+            title: items => day(items[0].parsed.x),
+            labelColor: it => ({ borderColor: it.dataset.borderColor, backgroundColor: it.dataset.borderColor }),
+            label: it => ` ${it.dataset.label}: ${money(it.parsed.y)} (${signed(it.parsed.y - tvl)})`,
+          },
+        },
+      },
       scales: {
-        x: { grid: { display: false }, ticks: { color: '#444', font: { size: 8 }, maxRotation: 0, callback: (v,i) => labels[i] || null } },
-        y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#444', font: { size: 8 }, callback: v => '$'+(v>=1000?(v/1000).toFixed(1)+'k':v.toFixed(0)) } }
-      }
-    }
+        x: { type: 'linear', min: 0, max: H, grid: { color: 'rgba(255,255,255,0.05)' },
+             ticks: { ...ticks, stepSize: H <= 30 ? 5 : H <= 90 ? 15 : H <= 180 ? 30 : 60, callback: v => v === 0 ? 'Today' : v + 'd' } },
+        y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { ...ticks, maxTicksLimit: 7, callback: v => money(v) } },
+      },
+    },
   });
+
+  // Numbers for the chosen horizon
+  const T = H / 365, cards8 = [];
+  const stat = (label, value, cls, sub) => cards8.push(`<div class="pa-stat"><span>${label}</span><b class="${cls || ''}">${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`);
+  stat(`Fees in ${H === 365 ? '1 year' : H + ' days'}`, signed(feeDay * H), 'up', `If the price stays in range · ${A.feeApr.toFixed(2)}% APR`);
+  if (S) {
+    const inAvg = S.inRange.slice(1, H + 1).reduce((a, b) => a + b, 0) / H;
+    const move = Math.exp(A.vol.sigma * Math.sqrt(T)) - 1, M = S.model;
+    const il = Math.min(M.value(1 + move) / M.hold(1 + move), M.value(1 / (1 + move)) / M.hold(1 / (1 + move))) - 1;
+    const res = v => `${signed(v - tvl)} <span style="font-size:13px;color:#a1a1aa">(${pct((v - tvl) / tvl)})</span>`;
+    stat('Expected fees', signed(S.fees[H]), 'up', `Allows for days out of range`);
+    stat('Time in range', Math.round(inAvg * 100) + '%', '', `Chance still in range on day ${H}: ${Math.round(S.inRange[H] * 100)}%`);
+    stat('Price volatility', (A.vol.sigma * 100).toFixed(0) + '% / yr', '', `Typical ${H}-day move: ±${(move * 100).toFixed(1)}%`);
+    stat('Expected result', res(S.p50[H]), S.p50[H] >= tvl ? 'up' : 'down', 'Value + fees, price included (median)');
+    stat('Bad case', res(S.p10[H]), S.p10[H] >= tvl ? 'up' : 'down', '1 in 10 outcomes are worse');
+    stat('Good case', res(S.p90[H]), S.p90[H] >= tvl ? 'up' : 'down', '1 in 10 outcomes are better');
+    stat('vs. just holding', signed(S.vsHold50[H]), S.vsHold50[H] >= 0 ? 'up' : 'down', `Fees minus impermanent loss · IL at a typical move: ${pct(il, 2)}`);
+  } else {
+    stat('Daily fees', signed(feeDay), 'up', 'At the current APR');
+    stat('Price analysis', 'Unavailable', '', 'No price history for this pool yet');
+  }
+  document.getElementById('pa-grid-' + idx).innerHTML = cards8.join('');
+}
+
+// ─── ADD LIQUIDITY: Byreal "increase" on the same position (same NFT, same range) ──
+const FEE_WALLET = 'Kd3Rfno1ja3ABNhWEFDBmb2FEzXPBSiUooopm98xHwZ', FEE_LAMPORTS = 2000000;   // same 0.002 SOL fee as a new deposit
+let dep = null;
+const $d = id => document.getElementById(id);
+
+function openDeposit(idx) {
+  const c = cards[idx];
+  if (!c || !c.p.nftMintAddress) return;
+  if (!window.cainWallet?.provider?.publicKey) { showToast('Connect your wallet first', 'red'); return; }
+  let P; try { P = cainLP.readPool(c.detail); } catch (_) { showToast('Pool data unavailable - refresh and try again', 'red'); return; }
+  const r = { lo: Math.min(c.p.lowerTick, c.p.upperTick), hi: Math.max(c.p.lowerTick, c.p.upperTick) };
+  // Out of range, a position is made of one token only, so it can only take that token
+  const only = cainLP.inRange(P, r) ? null : P.tick < r.lo ? 'a' : 'b';
+  dep = { c, P, r, only, mode: only ? 'only' : 'one', side: only || 'b', held: { a: null, b: null }, busy: false };
+  const sym = k => k === 'a' ? P.a.symbol : P.b.symbol;
+  const lo = cainLP.tickPrice(P, r.lo), hi = cainLP.tickPrice(P, r.hi);
+  const el = document.createElement('div');
+  el.className = 'close-overlay'; el.id = 'dep-overlay'; el.style.display = 'flex';
+  el.innerHTML = `
+    <div class="close-modal dep-modal" role="dialog" aria-modal="true" aria-label="Add liquidity">
+      <button type="button" class="close-modal-x" aria-label="Close" data-x>✕</button>
+      <div class="close-modal-title">Add liquidity</div>
+      <div class="close-modal-sub" style="color:#a1a1aa">${c.pair} · same range ${fmtPrice(lo)} → ${fmtPrice(hi)}</div>
+      ${only ? `<div class="dep-warn" style="margin:0 0 12px">This position is out of range, so it can only take ${sym(only)} right now.</div>`
+             : `<div class="dep-seg" id="dep-mode"><button type="button" data-mode="one">One token (auto-swap)</button><button type="button" data-mode="both">Both tokens</button></div>`}
+      <div class="dep-box">
+        <div class="dep-row">
+          <input id="dep-amt" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" aria-label="Amount">
+          ${only ? `<span class="dep-tok">${sym(only)}</span>` : `<div class="dep-seg" id="dep-side" style="margin:0;flex:0 0 auto"><button type="button" data-side="a">${sym('a')}</button><button type="button" data-side="b">${sym('b')}</button></div>`}
+        </div>
+        <div class="dep-row" style="font-size:12px;color:#a1a1aa;margin-top:4px"><span id="dep-usd">$0.00</span><span id="dep-bal" style="font-family:var(--mono)">Balance: -</span></div>
+        <div class="dep-pct"><button type="button" data-pct="25">25%</button><button type="button" data-pct="50">50%</button><button type="button" data-pct="100">Max</button></div>
+      </div>
+      <div class="dep-kv" id="dep-other-row" hidden><span>Also needed</span><b id="dep-other">-</b></div>
+      <div class="dep-kv"><span>Position after deposit</span><b id="dep-after">${fmtUSD(c.tvl)}</b></div>
+      <div class="dep-kv"><span>Extra fees per year</span><b id="dep-earn" style="color:#3fd68c">-</b></div>
+      <div class="dep-kv"><span>Cain fee</span><b>0.002 SOL</b></div>
+      <div class="dep-warn" id="dep-warn" hidden></div>
+      <button type="button" class="dep-go" id="dep-go">Add liquidity</button>
+    </div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click', e => {
+    if (dep.busy) return;
+    if (e.target === el || e.target.closest('[data-x]')) return closeDeposit();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) { dep.mode = b.dataset.mode; depRender(); }
+    else if (b.dataset.side) { dep.side = b.dataset.side; depRender(); }
+    else if (b.dataset.pct) { const v = cainLP.percent(dep.held[dep.side], +b.dataset.pct); if (v != null) { $d('dep-amt').value = v; depRender(); } }
+  });
+  $d('dep-amt').oninput = depRender;
+  $d('dep-go').onclick = depGo;
+  depRender();
+  depBalances();
+  setTimeout(() => $d('dep-amt')?.focus(), 50);
+}
+
+function closeDeposit() { $d('dep-overlay')?.remove(); dep = null; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dep && !dep.busy) closeDeposit(); });
+
+async function depBalances() {
+  const d = dep, owner = window.cainWallet?.provider?.publicKey?.toString();
+  if (!d || !owner) return;
+  await Promise.all([['a', 'MintA'], ['b', 'MintB']].map(async ([k, base]) => {
+    try { const h = await cainLP.holdings(owner, d.c.p.poolAddress, base); if (dep === d) { d.held[k] = h; depRender(); } } catch (_) {}
+  }));
+}
+
+function depCalc() {
+  const { P, r, mode, side } = dep, n = parseFloat($d('dep-amt').value) || 0;
+  if (!(n > 0)) return { n: 0, usd: 0 };
+  if (mode !== 'both') return { n, usd: n * P[side].price };
+  const e = cainLP.estimate(P, r, 0, true), o = side === 'a' ? 'b' : 'a';
+  const usd = n / (side === 'a' ? e.aPerUsd : e.bPerUsd);
+  return { n, usd, o, other: usd * (o === 'a' ? e.aPerUsd : e.bPerUsd) };
+}
+
+function depRender() {
+  if (!dep) return;
+  const { P, c, mode, side, held } = dep, x = depCalc(), sym = k => P[k].symbol;
+  document.querySelectorAll('#dep-mode button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  document.querySelectorAll('#dep-side button').forEach(b => b.classList.toggle('on', b.dataset.side === side));
+  $d('dep-bal').textContent = cainLP.label(held[side]);
+  $d('dep-usd').textContent = x.usd ? '≈ ' + fmtUSD(x.usd) : '$0.00';
+  $d('dep-after').textContent = fmtUSD(c.tvl + x.usd);
+  const feeApr = c.apr > 0 ? c.apr : 0;
+  $d('dep-earn').textContent = x.usd && feeApr ? '+' + fmtUSD(x.usd * feeApr / 100) : '-';
+  const row = $d('dep-other-row'), warn = $d('dep-warn');
+  row.hidden = mode !== 'both';
+  let msg = '';
+  if (mode === 'both' && x.other) {
+    const h = held[x.o], dec = P[x.o].decimals;
+    $d('dep-other').textContent = '≈ ' + cainLP.plain(x.other, Math.min(dec, 6)) + ' ' + sym(x.o);
+    const have = h && (h.isSol ? (h.sol ?? 0n) + (h.token ?? 0n) : h.token);
+    if (have != null && Number(have) / 10 ** dec < x.other) msg = `You may not have enough ${sym(x.o)} for this. Try a smaller amount or switch to "One token".`;
+  }
+  const h = held[side];
+  if (x.n && h) msg = cainLP.shortfall(h, x.n) || msg;
+  warn.hidden = !msg; warn.textContent = msg;
+}
+
+async function depGo() {
+  if (!dep || dep.busy) return;
+  const d = dep, x = depCalc();
+  if (!x.n) { showToast('Enter an amount to deposit', 'red'); return; }
+  const w = window.cainWallet, owner = w?.provider?.publicKey?.toString(), web3 = window.solanaWeb3;
+  if (!owner) { showToast('Connect your wallet first', 'red'); return; }
+  if (!web3?.VersionedTransaction) { showToast('Solana web3 not loaded - refresh the page', 'red'); return; }
+  const k = d.side, base = k === 'a' ? 'MintA' : 'MintB', auto = d.mode === 'one';
+  const btn = $d('dep-go'), box = document.querySelector('#dep-overlay .dep-modal');
+  const step = t => { btn.disabled = true; btn.textContent = t; };
+  d.busy = true; box.inert = true;
+  try {
+    step('Checking balance…');
+    const h = await cainLP.holdings(owner, d.c.p.poolAddress, base);
+    const short = cainLP.shortfall(h, x.n); if (short) throw new Error(short);
+
+    // Built and dry-run before any fee or signature
+    const unsigned = await cainLP.build(async () => ({
+      nftMint: d.c.p.nftMintAddress, walletAddress: owner, base, autoSwap: auto, amount: cainLP.plain(x.n, d.P[k].decimals),
+    }), { h, path: '/api/build-increase-tx', tries: auto ? undefined : 3,
+          onTry: n => step(n === 1 ? 'Building transaction…' : auto ? `Finding a swap route… (try ${n})` : `Building transaction… (try ${n})`) });
+
+    // Cain's fee, sent by the wallet itself (avoids Phantom's sign-and-relay warning)
+    step('Fetching blockhash…');
+    const bh = await fetch(`${BYREAL_API}/api/blockhash`).then(r => r.json());
+    if (!bh.blockhash) throw new Error(bh.error || 'Failed to fetch blockhash');
+    const { VersionedTransaction, TransactionMessage, SystemProgram, PublicKey } = web3, payer = new PublicKey(owner);
+    const feeTx = new VersionedTransaction(new TransactionMessage({
+      payerKey: payer, recentBlockhash: bh.blockhash,
+      instructions: [SystemProgram.transfer({ fromPubkey: payer, toPubkey: new PublicKey(FEE_WALLET), lamports: FEE_LAMPORTS })],
+    }).compileToV0Message());
+    step('Approve fee in wallet…');
+    if (typeof w.provider.signAndSendTransaction === 'function') {
+      const res = await w.provider.signAndSendTransaction(feeTx);
+      if (!(typeof res === 'string' ? res : res?.signature)) throw new Error('Failed to submit fee transaction');
+    } else {
+      const res = await fetch(`${BYREAL_API}/api/send-fee-tx`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transaction: bytesToB64((await w.provider.signTransaction(feeTx)).serialize()) }) }).then(r => r.json());
+      if (!res.signature) throw new Error(res.error || 'Failed to submit fee transaction');
+    }
+
+    // The deposit itself: signed here, sent through Byreal so it gets indexed
+    step('Approve deposit in wallet…');
+    const txs = unsigned.map(b64 => VersionedTransaction.deserialize(b64ToBytes(b64)));
+    let signedTxs;
+    if (txs.length > 1 && typeof w.provider.signAllTransactions === 'function') signedTxs = await w.provider.signAllTransactions(txs);
+    else { signedTxs = []; for (const t of txs) signedTxs.push(await w.provider.signTransaction(t)); }
+    const b64Txs = signedTxs.map(t => bytesToB64(t.serialize()));
+    step('Simulating…');
+    for (const transaction of b64Txs) {
+      const sim = await fetch(`${BYREAL_API}/api/simulate-tx`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transaction }) }).then(r => r.json());
+      if (sim.err) throw new Error(sim.logs?.some(l => l.includes('insufficient lamports')) ? 'Insufficient SOL for account rent - add a little SOL and retry.' : 'Simulation failed: ' + JSON.stringify(sim.err));
+    }
+    step('Submitting…');
+    const sent = await fetch(`${BYREAL_API}/api/send-tx`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transactions: b64Txs }) }).then(r => r.json());
+    let sig = sent.signatures?.at(-1);
+    if (!sig && sent.error) { try { sig = JSON.parse(sent.error)?.result?.data?.at(-1); } catch (_) {} }
+    if (!sig) throw new Error(sent.error || 'Failed to submit transaction');
+
+    d.busy = false; closeDeposit();
+    showToast(`Added ${fmtUSD(x.usd)} to ${d.c.pair} · ${sig.slice(0, 8)}…`, 'green');
+    // Byreal takes a few seconds to index the new amount
+    setTimeout(loadAllPositions, 6000); setTimeout(loadAllPositions, 25000);
+  } catch (e) {
+    const rejected = e?.code === 4001 || /reject|denied|cancel/i.test(String(e?.message || e));
+    showToast(rejected ? 'Transaction cancelled' : 'Failed: ' + (e.message || e), 'red');
+  } finally {
+    if (dep === d) { d.busy = false; box.inert = false; btn.disabled = false; btn.textContent = 'Add liquidity'; }
+  }
 }
 
 // ─── CLOSE POSITION FLOW ──────────────────────────────────────────────────────
