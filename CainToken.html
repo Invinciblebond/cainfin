@@ -248,6 +248,23 @@
   .ct-verify td { padding: 14px 16px; }
   .ct-topbar-status .ct-topbar-text { display: none; }
 }
+/* Treasury (live from the Cain Treasury bot) */
+#treasury .tr-chart { position: relative; height: 170px; margin: 4px 0 6px; }
+#treasury .tr-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#treasury .tr-chart .tr-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--green-dot); box-shadow: 0 0 0 4px rgba(63,214,140,.18); transform: translate(-50%,-50%); }
+#treasury .tr-axis { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); margin-bottom: 22px; }
+#treasury .tr-alloc { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; background: #1d1c1f; }
+#treasury .tr-alloc i { display: block; height: 100%; min-width: 3px; }
+#treasury .tr-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 12px 0 22px; font-size: 13px; color: var(--ink-secondary); }
+#treasury .tr-legend span { display: inline-flex; align-items: center; gap: 8px; }
+#treasury .tr-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+#treasury .tr-legend b { font-family: var(--font-mono); font-weight: 400; color: var(--ink-dim); font-size: 12px; }
+#treasury .tr-share { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+#treasury .tr-share .meter { width: 72px; }
+#treasury .tr-scroll { overflow-x: auto; }
+#treasury .tr-cell { display: inline-flex; flex-direction: column; align-items: flex-end; }
+#treasury .tr-cell .cell-sub { margin-top: 2px; }
+@media (max-width: 768px) { #treasury .kpi-grid > .kpi-cell:nth-child(odd) { padding-left: 0; } #treasury .tr-chart { height: 130px; } }
 </style>
 <link rel="stylesheet" href="/wallet-widget/dist/wallet-widget.css">
 <script>
@@ -381,6 +398,31 @@
         <p class="card-desc">Dev sells since launch. The developer wallet is public. Its balance and sell count update live on this page, so you don't have to take our word for it.</p>
       </section>
     </div>
+  </div>
+
+  <div>
+    <h2 class="card-title" style="font-size:24px;letter-spacing:-0.6px;margin:12px 0 16px">The <em class="serif">treasury</em></h2>
+    <section class="card" id="treasury" aria-label="Cain Finance treasury" data-tr>
+      <div class="card-header">
+        <div class="card-title-row"><span class="live-dot"></span><span>Assets held by the Cain Finance treasury</span></div>
+        <span class="muted small" data-tr="updated">Loading…</span>
+      </div>
+      <div class="kpi-grid c4 dz-flush">
+        <div class="kpi-cell"><span class="kpi-label">Total value</span><span class="kpi-value" data-tr="total">-</span><span class="kpi-sub">updated daily</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Daily change</span><span class="kpi-value" data-tr="change">-</span><span class="kpi-sub" data-tr="changePct">-</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Assets</span><span class="kpi-value" data-tr="count">-</span><span class="kpi-sub">on-chain and off-chain</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Largest position</span><span class="kpi-value" data-tr="largest">-</span><span class="kpi-sub" data-tr="largestSub">-</span></div>
+      </div>
+      <div class="tr-chart" role="img" aria-label="Treasury value over the last daily updates"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="tr-axis" data-tr="axis"></div>
+      <div class="tr-alloc" data-tr="alloc" aria-hidden="true"></div>
+      <div class="tr-legend" data-tr="legend"></div>
+      <div class="tr-scroll"><table class="tbl">
+        <thead><tr><th>Asset</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Value</th><th class="num">24h</th><th class="num">Share</th></tr></thead>
+        <tbody data-tr="rows"><tr><td colspan="6" class="muted">Loading treasury…</td></tr></tbody>
+      </table></div>
+      <p class="note" style="margin-top:12px" data-tr="note">Holdings are updated by the Cain Finance team; prices refresh daily.</p>
+    </section>
   </div>
 
   <div class="grid-2">
@@ -1333,6 +1375,104 @@
   else start();
 })();
 
+</script>
+<script id="cain-treasury-js">
+// Treasury card: reads the public snapshot the Cain Treasury Discord bot serves.
+// The bot only refreshes prices daily (or when the team edits holdings), so this is
+// one small cached request; repeat visits revalidate with an empty 304.
+(function () {
+  var API = 'https://cain-treasury-bot.onrender.com/treasury';
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var override = local && new URLSearchParams(location.search).get('treasury_api');
+  if (override) API = override;
+  var COLORS = ['#3779ed', '#7aa2f7', '#28568a', '#b8c8ff', '#1d3557', '#93b4ff', '#4c6fd6', '#5c7cfa'];
+  var root = document.getElementById('treasury');
+  if (!root) return;
+  var $ = function (k) { return root.querySelector('[data-tr="' + k + '"]'); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var grp = function (n, d) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  // $1,234<span class="dim">.56</span>
+  function usd(n, sign) {
+    var neg = n < 0, s = grp(Math.abs(n), 2).split('.');
+    return (sign ? (neg ? '-' : '+') : neg ? '-' : '') + '$' + s[0] + '<span class="dim">.' + s[1] + '</span>';
+  }
+  function price(n) {
+    if (n == null) return '<span class="dim">—</span>';
+    if (n >= 1) return usd(n);
+    var d = Math.min(12, Math.max(2, 1 - Math.floor(Math.log10(n)) + 2)); // 3 significant digits for tiny prices
+    var s = n.toFixed(d).split('.');
+    return '$' + s[0] + '<span class="dim">.' + s[1].replace(/0+$/, '').padEnd(2, '0') + '</span>';
+  }
+  function amount(n) {
+    if (Number.isInteger(n)) return grp(n, 0);
+    var s = grp(n, n < 1 ? 4 : 2).split('.');
+    return s[0] + '<span class="dim">.' + s[1] + '</span>';
+  }
+  function pct(n) { return n == null ? '<span class="dim">—</span>' : (n > 0 ? '+' : '') + n.toFixed(2) + '%'; }
+  var tone = function (n) { return n > 0 ? 'up' : n < 0 ? 'down' : 'muted'; };
+  var day = function (iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+
+  function chart(history, total) {
+    var pts = (history || []).slice(-24);
+    if (pts.length < 2) pts = [{ date: (pts[0] || {}).date, value: total }, { date: (pts[0] || {}).date, value: total }];
+    var vals = pts.map(function (p) { return p.value; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = max - min || Math.max(1, max * 0.02);
+    var xy = pts.map(function (p, i) { return [i / (pts.length - 1) * 1000, 190 - (p.value - min) / span * 170]; });
+    var line = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+    root.querySelector('.tr-chart svg').innerHTML =
+      '<defs><linearGradient id="trFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3779ed" stop-opacity=".32"/><stop offset="1" stop-color="#3779ed" stop-opacity="0"/></linearGradient></defs>' +
+      '<line x1="0" x2="1000" y1="20" y2="20" stroke="#202020" vector-effect="non-scaling-stroke"/><line x1="0" x2="1000" y1="105" y2="105" stroke="#202020" vector-effect="non-scaling-stroke"/><line x1="0" x2="1000" y1="190" y2="190" stroke="#202020" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + line + ' L1000 200 L0 200 Z" fill="url(#trFill)"/>' +
+      '<path d="' + line + '" fill="none" stroke="#3779ed" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+    var last = xy[xy.length - 1], dot = root.querySelector('.tr-dot') || root.querySelector('.tr-chart').appendChild(document.createElement('i'));
+    dot.className = 'tr-dot'; dot.style.left = '100%'; dot.style.top = (last[1] / 200 * 100) + '%';
+    var dated = (history || []).slice(-24).filter(function (p) { return p.date; });
+    var ticks = dated.length < 2 ? dated : [0, 0.25, 0.5, 0.75, 1].map(function (f) { return dated[Math.round(f * (dated.length - 1))]; })
+      .filter(function (p, i, a) { return a.indexOf(p) === i; });
+    $('axis').innerHTML = ticks.map(function (p) { return '<span>' + day(p.date) + '</span>'; }).join('');
+  }
+
+  function render(d) {
+    var a = d.assets || [], t = d.totals || {};
+    $('total').innerHTML = usd(t.value || 0);
+    $('change').innerHTML = '<span class="' + tone(t.change24h) + '">' + usd(t.change24h || 0, true) + '</span>';
+    $('changePct').innerHTML = '<span class="' + tone(t.changePct) + '">' + pct(t.changePct) + '</span> over 24h';
+    $('count').textContent = a.length;
+    if (a[0]) { $('largest').innerHTML = esc(a[0].symbol) + ' <span class="dim">' + a[0].share.toFixed(1) + '%</span>'; $('largestSub').textContent = 'of the treasury'; }
+    $('updated').textContent = 'Updated ' + new Date(d.updatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    chart(d.history, t.value);
+    $('alloc').innerHTML = a.map(function (x, i) { return '<i style="width:' + x.share + '%;background:' + COLORS[i % COLORS.length] + '"></i>'; }).join('');
+    $('legend').innerHTML = a.map(function (x, i) { return '<span><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + esc(x.symbol) + ' <b>' + x.share.toFixed(1) + '%</b></span>'; }).join('');
+    $('rows').innerHTML = a.map(function (x) {
+      var ch = x.change24hPct == null ? '<span class="dim">—</span>'
+        : '<span class="' + tone(x.change24hPct) + '">' + pct(x.change24hPct) + '</span><div class="cell-sub ' + tone(x.change24hUsd) + '">' + usd(x.change24hUsd || 0, true) + '</div>';
+      return '<tr><td><div class="row" style="gap:12px"><span class="asset-badge lg" style="background:#e6e6e6">' + esc(x.symbol.replace(/^\$/, '').charAt(0)) + '</span><div><div class="primary">' + esc(x.symbol) + '</div>' +
+        (x.subtitle ? '<div class="cell-sub">' + esc(x.subtitle) + '</div>' : '') + '</div></div></td>' +
+        '<td class="num mono primary"><span>' + amount(x.amount) + '</span></td><td class="num mono primary"><span>' + price(x.price) + '</span></td>' +
+        '<td class="num mono primary"><span>' + usd(x.value) + '</span></td><td class="num mono"><span class="tr-cell">' + ch + '</span></td>' +
+        '<td class="num"><span class="tr-share"><span class="primary">' + x.share.toFixed(1) + '%</span><span class="meter"><i style="width:' + Math.max(2, x.share) + '%"></i></span></span></td></tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">No assets listed yet.</td></tr>';
+    if (d.sources && d.sources.length) $('note').textContent = 'Holdings are updated by the Cain Finance team; prices refresh daily. Prices: ' + d.sources.join(', ') + '.';
+  }
+
+  var busy = false;
+  function load() {
+    if (busy) return; busy = true;
+    fetch(API, { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(render)
+      .catch(function () {
+        if (!root.dataset.loaded) { $('updated').textContent = 'Unavailable'; $('rows').innerHTML = '<tr><td colspan="6" class="muted">Treasury data is unavailable right now. Try again shortly.</td></tr>'; }
+      })
+      .then(function () { busy = false; root.dataset.loaded = '1'; });
+  }
+  // Fetch only once the card is near the screen, then again when the tab regains focus.
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: '400px' });
+    io.observe(root);
+  } else load();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && root.dataset.loaded) load(); });
+})();
 </script>
 <script src="/js/page-tabs.js"></script>
 <script>
