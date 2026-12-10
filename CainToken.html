@@ -1466,11 +1466,8 @@
       })
       .then(function () { busy = false; root.dataset.loaded = '1'; });
   }
-  // Fetch only once the card is near the screen, then again when the tab regains focus.
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: '400px' });
-    io.observe(root);
-  } else load();
+  // One small cached request on page load, and again when the tab regains focus.
+  load();
   document.addEventListener('visibilitychange', function () { if (!document.hidden && root.dataset.loaded) load(); });
 })();
 </script>
